@@ -1,5 +1,8 @@
 package com.project.volunteer.kc.authenticator
 
+import com.project.volunteer.kc.VolunteerUser
+import com.project.volunteer.kc.VolunteerUserAdapter
+import com.project.volunteer.kc.provider.VolunteerUserStorageProviderFactory
 import com.project.volunteer.kc.repository.BackendRepository
 import com.project.volunteer.kc.repository.CommonModels.Companion.FormAttributes
 import org.keycloak.authentication.AuthenticationFlowContext
@@ -10,6 +13,7 @@ import org.keycloak.models.KeycloakSession
 import org.keycloak.models.RealmModel
 import org.keycloak.models.UserModel
 import org.keycloak.models.utils.KeycloakModelUtils
+import org.keycloak.storage.UserStorageProvider
 
 private const val LOGIN_FORM_TPL = "volunteer_login.ftl"
 private const val LOGIN_TOKEN_PARAM = "login_token"
@@ -23,11 +27,12 @@ class LoginFormAuthenticator(
     if (!loginToken.isNullOrBlank()) {
       val backendUser = repository.consumeLoginToken(loginToken)
       if (backendUser != null && backendUser.isLoginAllowed()) {
-        val userModel = KeycloakModelUtils.findUserByNameOrEmail(
-          context.session,
-          context.realm,
-          backendUser.email
-        )
+        val userModel = wrapBackendUser(context, backendUser)
+          ?: KeycloakModelUtils.findUserByNameOrEmail(
+            context.session,
+            context.realm,
+            backendUser.email
+          )
         if (userModel != null && userModel.isEnabled) {
           context.clearUser()
           context.authenticationSession.setAuthNote(FormAttributes.USERNAME.value, backendUser.email)
@@ -55,9 +60,19 @@ class LoginFormAuthenticator(
       )
       return
     }
-    context.clearUser()
-    context.user = KeycloakModelUtils.findUserByNameOrEmail(context.session, context.realm, username)
+    if (context.user == null) {
+      context.user = KeycloakModelUtils.findUserByNameOrEmail(context.session, context.realm, username)
+    }
     context.success()
+  }
+
+  private fun wrapBackendUser(context: AuthenticationFlowContext, user: VolunteerUser): UserModel? {
+    val model = context.realm
+      .getComponentsStream(context.realm.id, UserStorageProvider::class.java.name)
+      .filter { it.providerId == VolunteerUserStorageProviderFactory.PROVIDER_ID }
+      .findFirst()
+      .orElse(null) ?: return null
+    return VolunteerUserAdapter(context.session, context.realm, model, user)
   }
 
   override fun requiresUser(): Boolean {

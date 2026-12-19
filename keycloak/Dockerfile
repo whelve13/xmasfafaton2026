@@ -16,7 +16,7 @@ RUN /opt/keycloak/bin/kc.sh build
 
 # Stage 3: runtime
 FROM quay.io/keycloak/keycloak:26.7.3
-ENV JAVA_TOOL_OPTIONS="-Xms128m -Xmx220m -XX:MaxMetaspaceSize=128m"
+ENV JAVA_TOOL_OPTIONS="-Xms192m -Xmx260m -XX:MetaspaceSize=96m -XX:MaxMetaspaceSize=128m -XX:+UseSerialGC"
 COPY --from=builder /opt/keycloak/ /opt/keycloak/
 COPY realm/ /opt/keycloak/data/import/
 ENTRYPOINT ["/opt/keycloak/bin/kc.sh"]
