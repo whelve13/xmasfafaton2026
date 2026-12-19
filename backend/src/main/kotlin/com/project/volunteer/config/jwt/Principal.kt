@@ -20,7 +20,7 @@ import org.springframework.security.oauth2.server.resource.authentication.Abstra
  * The raw [Jwt] is available via [getToken] (inherited).
  */
 class Principal(
-    /** Keycloak `sub` claim — stable user identifier. */
+    /** Internal users._id from the Keycloak external_id claim. */
     val userId: String,
 
     /** User's email from the `email` claim. */
@@ -52,7 +52,7 @@ class Principal(
     /** Convenience: full name if both parts exist. */
     val displayName: String = "$firstName $lastName"
 
-    /** Check if user has a specific realm role (e.g. "admin", "user"). */
+    /** Check an authority mapped from the custom role claim. */
     fun hasRealmRole(role: String): Boolean =
         authorities.any { it.authority == "ROLE_${role.uppercase()}" }
 

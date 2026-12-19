@@ -56,3 +56,4 @@ Append only. Newest at the bottom. Format:
 
 2026-12-19 22:19 | Ion | Mihai, Denis, Liviu | DONE | Local fix/resume-email-verification adds signup and Keycloak login links to /confirmare-otp, supports manual email entry and resend retries, and limits OTP recovery to pending registrations. No API changes.
 2026-12-19 22:34 | Ion | Mihai, Denis, Liviu | CONTRACT | fix/automatic-otp-redirect: createUser returns GraphQL code 409-005 for pending email verification. Signup opens the code screen with the submitted email and keeps the original OTP. Existing active accounts keep 409-001. Deploy backend and frontend together.
+2026-12-19 23:42 | Denis | Ion, Mihai, team | DONE | CSV import and planning now accept active NGO, moderator and admin owners. Event ownership remains mandatory, including for admins. The Angular shift route also accepts admin owners. Backend redeploy required after merge.

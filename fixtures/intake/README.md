@@ -29,7 +29,7 @@ A correction carries personId and optional displayName, email, phone, skip and w
 
 Morning starts at the first shift and ends at noon. Afternoon runs from noon to 16:00, including “după prânz”. Evening ends at closing. All day uses that day’s shift bounds. Explicit times are preserved. Dayless, negative and unclear answers need review. Confirm these conventions with mentors.
 
-The package follows the application’s current com.project.volunteer root. IntakeConfiguration accepts an IntakeStore bean for integration. Until the shared store and guard land, the fallback uses the event owner and active NGO role. The local/test memory fallback resets on restart. Set SHIFTS_STORE=mongo to exercise the Mongo adapter. It writes people and shifts in shiftEvents with a conditional revision check. Do not expose raw documents, private signup history or organizer fixtures on public endpoints.
+The package follows the application’s current com.project.volunteer root. IntakeConfiguration accepts an IntakeStore bean for integration. Import and planning require an active NGO, moderator or admin whose internal user ID (`external_id` in the access token) matches `events.createdBy`. A coordinator grant alone never allows imports. The local/test memory fallback resets on restart. Set SHIFTS_STORE=mongo to exercise the Mongo adapter. It writes people and shifts in shiftEvents with a conditional revision check. Do not expose raw documents, private signup history or organizer fixtures on public endpoints.
 
 ## Checks
 
