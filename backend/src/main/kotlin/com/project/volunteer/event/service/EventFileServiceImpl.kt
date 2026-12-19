@@ -8,7 +8,6 @@ import com.project.volunteer.event.EventNotFoundException
 import com.project.volunteer.event.repository.EventFileRepository
 import com.project.volunteer.storage.StorageNotFoundException
 import com.project.volunteer.storage.service.StorageService
-import java.io.FileNotFoundException
 import org.springframework.stereotype.Service
 import org.springframework.web.multipart.MultipartFile
 
@@ -28,7 +27,7 @@ class EventFileServiceImpl(
     override fun getById(id: String): EventFile {
         return eventFileRepository.findById(id)
             .orElseThrow {
-                FileNotFoundException("File not found: $id")
+                StorageNotFoundException("File not found: $id")
             }
     }
 
@@ -91,13 +90,13 @@ class EventFileServiceImpl(
         val existingFiles = eventFileRepository.findAllByEventId(eventId).filter { it.type == type }
         val startIndex = if (existingFiles.isEmpty()) 0 else (existingFiles.maxOf { it.index } + 1)
 
-        val uploadedDriveIds = mutableListOf<String>()
+        val uploadedFileIds = mutableListOf<String>()
         val savedFiles = mutableListOf<EventFile>()
 
         return try {
             files.forEachIndexed { i, file ->
                 val uploaded = storageService.upload(file = file, folderId = folderId)
-                uploadedDriveIds.add(uploaded.fileId)
+                uploadedFileIds.add(uploaded.fileId)
 
                 val saved = eventFileRepository.save(
                     EventFile(
@@ -114,7 +113,7 @@ class EventFileServiceImpl(
             }
             savedFiles
         } catch (exception: Exception) {
-            uploadedDriveIds.forEach { fileId ->
+            uploadedFileIds.forEach { fileId ->
                 runCatching { storageService.delete(fileId) }
             }
             savedFiles.forEach { saved ->
