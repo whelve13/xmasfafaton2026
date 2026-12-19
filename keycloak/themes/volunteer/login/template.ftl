@@ -17,7 +17,7 @@
         </#if>
 
         <#--title-->
-        <title>${msg("volLoginTitle")} · Cluster</title>
+        <title>Sign in to Cluster</title>
 
         <#--logo-->
         <link rel="icon" type="image/x-icon" href="${url.resourcesPath}/assets/vol_logo_header.ico?v=2"/>
@@ -31,10 +31,10 @@
     </head>
 
     <body>
-    <#assign clusterHomeUrl><#if (client.baseUrl)?has_content>${client.baseUrl}<#else>https://cluster.iustinr3.workers.dev/guest</#if></#assign>
+    <#assign clusterHomeUrl = ((client.baseUrl)?has_content)?then(client.baseUrl, "https://cluster.iustinr3.workers.dev/guest")>
     <div class="vol-form-wrapper">
         <header class="vol-header">
-            <a class="vol-header-brand" href="${clusterHomeUrl?trim}">
+            <a class="vol-header-brand" href="${clusterHomeUrl}">
                 <img class="vol-logo"
                      src="${url.resourcesPath}/assets/vol_logo_header.ico?v=2"
                      alt="Cluster"/>
@@ -69,17 +69,7 @@
             </div>
         </main>
 
-        <footer class="vol-footer">
-            <div class="vol-footer-inner">
-                <a class="vol-footer-brand" href="${clusterHomeUrl?trim}">
-                    <img class="vol-footer-logo"
-                         src="${url.resourcesPath}/assets/vol_logo_header.ico?v=2"
-                         alt="Cluster"/>
-                    <span class="vol-footer-brand-name">Cluster</span>
-                </a>
-                <span class="vol-rights">${msg("volFooterCopyright")}</span>
-            </div>
-        </footer>
+        <footer class="vol-footer" aria-hidden="true"></footer>
     </div>
     </body>
     </html>

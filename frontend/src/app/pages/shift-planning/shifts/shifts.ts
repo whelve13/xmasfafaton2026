@@ -3,11 +3,13 @@ import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { finalize } from 'rxjs';
+import { ShiftWorkflowNavComponent } from '../shift-workflow-nav.component';
 import {
   ApiErrorBody,
   Candidate,
   PersonRecord,
   PlanView,
+  PublicationView,
   Seat,
   ShiftPlanService,
   ShiftView,
@@ -27,6 +29,7 @@ const CANDIDATE_PREVIEW_LIMIT = 8;
 @Component({
   selector: 'app-shifts',
   standalone: true,
+  imports: [ShiftWorkflowNavComponent],
   templateUrl: './shifts.html',
   styleUrl: './shifts.scss',
 })
@@ -38,6 +41,8 @@ export class ShiftsComponent {
   readonly eventId = signal('');
   readonly plan = signal<PlanView | null>(null);
   readonly people = signal<PersonRecord[]>([]);
+  readonly publication = signal<PublicationView | null>(null);
+  readonly publishing = signal(false);
 
   readonly loading = signal(false);
   readonly reloading = signal(false);
@@ -158,6 +163,7 @@ export class ShiftsComponent {
           this.plan.set(view);
           this.noPlan.set(false);
           this.loadPeople(id);
+          this.loadPublication(id);
         },
         error: (err: unknown) => {
           this.handleLoadError(err);
@@ -550,6 +556,47 @@ export class ShiftsComponent {
       };
     }
     return { status: 0, message: 'An unexpected error occurred. Please try again.' };
+  }
+
+  private loadPublication(eventId: string): void {
+    this.api
+      .getPublication(eventId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (pub) => {
+          this.publication.set(pub);
+        },
+        error: () => {
+          // Non-blocking if schedule has not been published yet.
+        },
+      });
+  }
+
+  publishSchedule(): void {
+    const id = this.eventId();
+    if (!id || this.publishing()) return;
+    this.publishing.set(true);
+    this.errorBanner.set('');
+    this.api
+      .publishSchedule(id)
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.publishing.set(false)),
+      )
+      .subscribe({
+        next: (pub) => {
+          this.publication.set(pub);
+          this.statusMessage.set(
+            pub.publicId
+              ? `Schedule published (version ${pub.version}). Public calendar is ready at /schedule/${pub.publicId}`
+              : 'Schedule published.'
+          );
+        },
+        error: (err) => {
+          const parsed = this.extractError(err);
+          this.errorBanner.set(parsed.message);
+        },
+      });
   }
 
   private shiftLabel(view: PlanView, shiftId: string): string {

@@ -1,9 +1,10 @@
-import { CommonModule } from '@angular/common';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, PLATFORM_ID, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
+import { ShiftWorkflowNavComponent } from '../shift-workflow-nav.component';
 import {
   AttendanceStatus,
   CheckInService,
@@ -52,13 +53,14 @@ export function suggestLateTime(shiftStart: string): string {
 @Component({
   selector: 'app-check-in',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, ShiftWorkflowNavComponent],
   templateUrl: './check-in.html',
   styleUrl: './check-in.scss',
 })
 export class CheckInComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly api = inject(CheckInService);
+  private readonly platformId = inject(PLATFORM_ID);
 
   readonly eventId = signal<string>('');
   readonly loadingShifts = signal<boolean>(true);
@@ -207,7 +209,7 @@ export class CheckInComponent implements OnInit {
     };
 
     try {
-      const updated = await firstValueFrom(
+      const updatedRow = await firstValueFrom(
         this.api.markAttendance(id, {
           shiftId,
           personId: row.personId,
@@ -216,7 +218,7 @@ export class CheckInComponent implements OnInit {
           expectedRev: row.rev,
         })
       );
-      this.applyRosterUpdate(updated);
+      this.applyRowUpdate(updatedRow);
       this.latePickerPersonId.set(null);
       if (status !== 'PENDING') {
         this.undoAction.set(previous);
@@ -294,6 +296,40 @@ export class CheckInComponent implements OnInit {
     }
   }
 
+  async downloadHoursCsv(): Promise<void> {
+    const id = this.eventId();
+    if (!id || !isPlatformBrowser(this.platformId)) {
+      return;
+    }
+    this.errorMessage.set(null);
+    try {
+      const blob = await firstValueFrom(this.api.exportHoursCsv(id));
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = `hours-${id}.csv`;
+      anchor.click();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      this.errorMessage.set(this.extractError(err, 'Could not export hours CSV.'));
+    }
+  }
+
+  private applyRowUpdate(updatedRow: RosterRow): void {
+    const current = this.roster();
+    if (!current) {
+      return;
+    }
+    const rows = current.rows.map((r) => (r.personId === updatedRow.personId ? updatedRow : r));
+    const counts = {
+      pending: rows.filter((r) => r.status === 'PENDING').length,
+      present: rows.filter((r) => r.status === 'PRESENT').length,
+      late: rows.filter((r) => r.status === 'LATE').length,
+      absent: rows.filter((r) => r.status === 'ABSENT').length,
+    };
+    this.applyRosterUpdate({ ...current, rows, counts });
+  }
+
   private applyRosterUpdate(view: RosterView): void {
     this.roster.set(view);
     this.shifts.update((entries) =>
@@ -310,7 +346,6 @@ export class CheckInComponent implements OnInit {
       const hours = await firstValueFrom(this.api.getHours(eventId));
       this.eventHours.set(hours);
     } catch {
-      // Coordinators do not have access to organizer-only /hours; silently fall back to shift totals.
       this.eventHours.set(null);
     }
   }

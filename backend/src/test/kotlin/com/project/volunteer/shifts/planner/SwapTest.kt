@@ -14,7 +14,7 @@ class SwapTest {
 
     // Sam works S1, Alex and Rae work S2, Dee is free. Sam, Dee and Rae have accounts.
     private fun staffed() {
-        h.access.grant("E1", "owner", CoordinatorRequest("coord@example.invalid"))
+        h.access.grant("E1", "owner", CoordinatorRequest("coord@example.invalid", allShifts = true))
         h.access.link("E1", "owner", sam, LinkRequest("vol@example.invalid"))
         h.access.link("E1", "owner", dee, LinkRequest("vol2@example.invalid"))
         h.access.link("E1", "owner", rae, LinkRequest("vol3@example.invalid"))

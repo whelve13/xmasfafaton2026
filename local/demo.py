@@ -212,7 +212,7 @@ def story(tokens):
     note("a shift can also be edited in place with PUT /shift/{id}; assignments are re-checked")
 
     step(5, "Roles: grant a coordinator, link a volunteer account to Sam")
-    status, grant = call("PUT", base + "/coordinators", ngo, {"email": "moderator@example.test"})
+    status, grant = call("PUT", base + "/coordinators", ngo, {"email": "moderator@example.test", "allShifts": True})
     check(status == 200, "moderator@example.test is now a coordinator for this event only", str(grant))
     _, people = call("GET", base + "/people", ngo)
     ids = {p["displayName"]: p["personId"] for p in people}

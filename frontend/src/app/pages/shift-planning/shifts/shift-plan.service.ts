@@ -152,4 +152,26 @@ export class ShiftPlanService {
   getPeople(eventId: string): Observable<PersonRecord[]> {
     return this.http.get<PersonRecord[]>(`${this.baseUrl(eventId)}/people`);
   }
+
+  getPublication(eventId: string): Observable<PublicationView> {
+    return this.http.get<PublicationView>(`${this.baseUrl(eventId)}/publication`);
+  }
+
+  publishSchedule(eventId: string): Observable<PublicationView> {
+    return this.http.post<PublicationView>(`${this.baseUrl(eventId)}/publication`, {});
+  }
+
+  withdrawPublication(eventId: string): Observable<PublicationView> {
+    return this.http.delete<PublicationView>(`${this.baseUrl(eventId)}/publication`);
+  }
+}
+
+export interface PublicationView {
+  published: boolean;
+  active: boolean;
+  publicId: string | null;
+  path: string | null;
+  version: number;
+  publishedAt: number | null;
+  unpublishedChanges: boolean;
 }

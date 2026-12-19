@@ -75,10 +75,3 @@ users:
     - username: ngo
       password: ${LOCAL_ACCOUNT_4_PASSWORD}
       roles: NGO
-
-google:
-  drive:
-    application-name: volunteer-platform
-    #    root-folder-id: ${GOOGLE_DRIVE_ROOT_FOLDER_ID}
-    credentials-path: ${GOOGLE_DRIVE_CREDENTIALS_PATH}
-    tokens-path: ${GOOGLE_DRIVE_TOKENS_PATH}

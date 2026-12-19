@@ -1,15 +1,12 @@
 <main class="shifts-page">
+  <app-shift-workflow-nav [eventId]="eventId()" active="shifts" />
   <header class="page-header">
     <div class="header-text">
       <span class="eyebrow">Shift Planning</span>
       <h1>Shift Assignments</h1>
       @if (plan(); as current) {
         <p class="subtitle">
-          Event <code>{{ current.eventId }}</code>
-          <span class="dot" aria-hidden="true">·</span>
-          Plan v{{ current.version }}
-          <span class="dot" aria-hidden="true">·</span>
-          Import rev {{ current.revision }}
+          Event <code>{{ current.eventId }}</code>, plan version {{ current.version }}, import revision {{ current.revision }}
         </p>
       } @else if (eventId()) {
         <p class="subtitle">
@@ -25,7 +22,7 @@
         [disabled]="isBusy() || !eventId()"
         (click)="refresh()"
       >
-        {{ loading() ? 'Loading…' : 'Refresh' }}
+        {{ loading() ? 'Loading...' : 'Refresh' }}
       </button>
 
       <button
@@ -36,11 +33,32 @@
       >
         @if (isGenerating()) {
           <span class="spinner" aria-hidden="true"></span>
-          <span>Auto-Assigning…</span>
+          <span>Auto-Assigning...</span>
         } @else {
           <span>Auto-Assign Shifts</span>
         }
       </button>
+      <button
+        type="button"
+        class="action-btn action-secondary"
+        [disabled]="isBusy() || publishing() || !plan()"
+        (click)="publishSchedule()"
+      >
+        {{ publishing() ? 'Publishing...' : (publication()?.active ? 'Republish Schedule' : 'Publish Schedule') }}
+      </button>
+
+      @if (publication(); as pub) {
+        @if (pub.active && pub.publicId) {
+          <a
+            class="action-btn action-secondary"
+            [href]="'/schedule/' + pub.publicId"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Open Public Calendar
+          </a>
+        }
+      }
     </div>
   </header>
 
@@ -303,7 +321,7 @@
                             >
                               @for (dest of destinationShifts(sv.shift.shiftId); track dest.shift.shiftId) {
                                 <option [value]="dest.shift.shiftId">
-                                  {{ dest.shift.day }} {{ dest.shift.start }} · {{ dest.shift.post }} ({{ dest.assigned }}/{{ dest.shift.max }})
+                                  {{ dest.shift.day }} {{ dest.shift.start }}, {{ dest.shift.post }} ({{ dest.assigned }}/{{ dest.shift.max }})
                                 </option>
                               }
                             </select>

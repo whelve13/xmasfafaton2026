@@ -1,7 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap, ParamMap } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, ParamMap, provideRouter } from '@angular/router';
 import { BehaviorSubject } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { PersonRecord, PlanView } from './shift-plan.service';
@@ -107,6 +107,7 @@ describe('ShiftsComponent', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
+        provideRouter([]),
         {
           provide: ActivatedRoute,
           useValue: {
@@ -132,6 +133,18 @@ describe('ShiftsComponent', () => {
     const peopleReq = http.expectOne(`${baseUrl}/people`);
     expect(peopleReq.request.method).toBe('GET');
     peopleReq.flush(people);
+
+    const pubReq = http.expectOne(`${baseUrl}/publication`);
+    expect(pubReq.request.method).toBe('GET');
+    pubReq.flush({
+      published: false,
+      active: false,
+      publicId: null,
+      path: null,
+      version: 0,
+      publishedAt: null,
+      unpublishedChanges: false,
+    });
 
     fixture.detectChanges();
     return fixture;

@@ -127,40 +127,41 @@
   }
 }
 
-.ngo-card-links {
-  display: flex;
-  align-items: center;
+.ngo-card-ops {
+  padding: 0.75rem 1.25rem;
+  background: var(--color-warm-canvas, #f5f7fa);
+  border-top: 1px solid rgba(11, 22, 65, 0.06);
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
   gap: 0.5rem;
-  padding: 0.75rem 1.5rem;
-  background: var(--color-warm-canvas, #f3f9fc);
-  border-top: 1px solid var(--color-subtle-edge, #dce8f0);
 
-  .card-link-btn {
-    flex: 1;
+  .ops-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.35rem;
-    height: 36px;
-    padding: 0 0.75rem;
-    border: 1px solid var(--color-subtle-edge, #dce8f0);
-    border-radius: 4px;
-    background: var(--color-canvas, #ffffff);
-    color: var(--color-ink, #0f172a);
-    font-size: 0.8rem;
-    font-weight: 500;
+    gap: 0.3rem;
+    padding: 0.45rem 0.5rem;
+    border-radius: 8px;
+    border: 1px solid rgba(0, 103, 204, 0.18);
+    background: var(--color-white, #ffffff);
+    color: var(--color-ink, #0b1641);
+    font-size: 0.76rem;
+    font-weight: 700;
     text-decoration: none;
-    transition: border-color var(--transition-fast, 0.2s ease), color var(--transition-fast, 0.2s ease);
+    white-space: nowrap;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 
     mat-icon {
       font-size: 16px;
       width: 16px;
       height: 16px;
+      color: var(--color-blue, #0067cc);
     }
 
     &:hover {
-      border-color: var(--color-blue, #0099d6);
-      color: var(--color-blue, #0099d6);
+      background: var(--color-blue-tint, #dcecfa);
+      border-color: var(--color-blue, #0067cc);
+      color: var(--color-blue-deep, #00398f);
     }
   }
 }

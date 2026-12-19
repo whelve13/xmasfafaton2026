@@ -1,5 +1,6 @@
 package com.project.volunteer.users.service
 
+import com.project.volunteer.config.SecurityConfig
 import com.project.volunteer.notification.service.EmailService
 import com.project.volunteer.notification.service.OtpGenerator
 import com.project.volunteer.users.User
@@ -23,12 +24,14 @@ import org.mockito.Mockito.mock
 import org.mockito.Mockito.verify
 import org.mockito.Mockito.verifyNoInteractions
 import org.mockito.Mockito.`when`
+import org.springframework.boot.env.YamlPropertySourceLoader
 import org.springframework.context.ApplicationEventPublisher
 import org.springframework.core.io.ClassPathResource
 import org.springframework.data.mongodb.core.FindAndModifyOptions
 import org.springframework.data.mongodb.core.MongoTemplate
 import org.springframework.data.mongodb.core.query.Query
 import org.springframework.data.mongodb.core.query.Update
+import org.springframework.mock.env.MockEnvironment
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder
 
 class RegistrationAutoLoginTest {
@@ -146,10 +149,43 @@ class RegistrationAutoLoginTest {
 
     @Test
     fun prodConfigGrantsKeycloakServiceRole() {
-        val prodYaml = ClassPathResource("application-prod.yml").inputStream.bufferedReader().readText()
+        val env = MockEnvironment()
+            .withProperty("KC_SERVICE_PASSWORD", "test-pass")
+            .withProperty("MONGODB_URI", "mongodb://localhost:27017/test")
+            .withProperty("KC_ISSUER_URI", "http://localhost:8080/realms/volunteer")
+        YamlPropertySourceLoader()
+            .load("application-prod", ClassPathResource("application-prod.yml"))
+            .forEach { env.propertySources.addLast(it) }
+
+        val authorities = SecurityConfig().userDetailsService(env)
+            .loadUserByUsername("keycloak")
+            .authorities
+            .map { it.authority }
+            .toSet()
+
         assertTrue(
-            prodYaml.contains("KEYCLOAK_SERVICE"),
-            "application-prod.yml must grant KEYCLOAK_SERVICE role to the keycloak Basic account"
+            authorities.containsAll(setOf("ROLE_ADMIN", "ROLE_KEYCLOAK_SERVICE")),
+            "Expected ROLE_ADMIN and ROLE_KEYCLOAK_SERVICE, got: $authorities"
+        )
+    }
+
+    @Test
+    fun userDetailsServiceParsesYamlListRoles() {
+        val env = MockEnvironment()
+            .withProperty("users.credentials[0].username", "keycloak")
+            .withProperty("users.credentials[0].password", "test-pass")
+            .withProperty("users.credentials[0].roles[0]", "ADMIN")
+            .withProperty("users.credentials[0].roles[1]", "KEYCLOAK_SERVICE")
+
+        val authorities = SecurityConfig().userDetailsService(env)
+            .loadUserByUsername("keycloak")
+            .authorities
+            .map { it.authority }
+            .toSet()
+
+        assertTrue(
+            authorities.containsAll(setOf("ROLE_ADMIN", "ROLE_KEYCLOAK_SERVICE")),
+            "Expected ROLE_ADMIN and ROLE_KEYCLOAK_SERVICE from YAML list, got: $authorities"
         )
     }
 }

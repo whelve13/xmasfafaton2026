@@ -26,6 +26,17 @@ private fun PersonReview.rowFor(code: String) =
     (if (code == "UNKNOWN_AVAILABILITY") sources.firstOrNull { it.availability.isNotBlank() } else null)
         .let { (it ?: sources.first()).row }
 
+// Rows come newest first. Prefer the newest name written in normal case; a shouting or all-lowercase sheet entry
+// is only used when nothing better exists, and then it is capitalised word by word.
+internal fun displayName(namesNewestFirst: List<String>): String {
+    val names = namesNewestFirst.map { it.trim().replace(Regex("\\s+"), " ") }.filter(String::isNotEmpty)
+    val proper = names.firstOrNull { it != it.uppercase() && it != it.lowercase() }
+    if (proper != null) return proper
+    return names.firstOrNull().orEmpty().lowercase().split(' ').joinToString(" ") { word ->
+        word.split('-').joinToString("-") { part -> part.replaceFirstChar(Char::uppercaseChar) }
+    }
+}
+
 internal fun PersonReview.toPerson(skipped: Boolean = false): Person {
     val flags = buildList {
         if (email.isBlank() && phone.isBlank())

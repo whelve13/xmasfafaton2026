@@ -130,15 +130,33 @@ export const routes: Routes = [
       ),
   },
 
-  // Public — NO guards
+  // Public routes (no login required)
+  {
+    path: 'calendar',
+    loadComponent: () => import('./pages/public-schedule/public-schedule').then(m => m.PublicScheduleComponent),
+  },
   {
     path: APP_ROUTES.PUBLIC_SCHEDULE,
     loadComponent: () => import('./pages/public-schedule/public-schedule').then(m => m.PublicScheduleComponent),
   },
-// Organizer (NGO) only
+  {
+    path: `${APP_ROUTES.PUBLIC_SCHEDULE}/:publicId`,
+    loadComponent: () => import('./pages/public-schedule/public-schedule').then(m => m.PublicScheduleComponent),
+  },
+  {
+    path: 'program/:publicId',
+    loadComponent: () => import('./pages/public-schedule/public-schedule').then(m => m.PublicScheduleComponent),
+  },
+  // Volunteer personal shifts
+  {
+    path: 'my-shifts',
+    canActivate: [authGuard],
+    loadComponent: () => import('./pages/shift-planning/my-shifts/my-shifts').then(m => m.MyShiftsComponent),
+  },
+  // Organizer (NGO) shift planning & attendance
   {
     path: APP_ROUTES.EVENT_IMPORT,
-    redirectTo: APP_ROUTES.EVENT_SHIFT_IMPORT,
+    redirectTo: `/${APP_ROUTES.EVENT_SHIFT_IMPORT}`,
     pathMatch: 'full',
   },
   {
@@ -163,11 +181,10 @@ export const routes: Routes = [
         m => m.EnrolledVolunteersComponent
       ),
   },
-// Organizer (NGO) + Coordinator
   {
     path: APP_ROUTES.EVENT_CHECK_IN,
     canActivate: [authGuard, roleGuard],
-    data: { roles: [USER_ROLES.NGO, USER_ROLES.COORDINATOR] },
+    data: { roles: [USER_ROLES.NGO] },
     loadComponent: () => import('./pages/shift-planning/check-in/check-in').then(m => m.CheckInComponent),
   },
 

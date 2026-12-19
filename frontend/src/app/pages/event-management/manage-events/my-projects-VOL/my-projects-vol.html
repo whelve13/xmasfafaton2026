@@ -1,6 +1,16 @@
 <main class="my-projects-container">
   <header class="page-header">
     <h1 class="page-title">{{ 'NAV.MY_PROJECTS' | translate }}</h1>
+    <div class="header-links">
+      <a routerLink="/my-shifts" class="header-link-btn primary">
+        <mat-icon>schedule</mat-icon>
+        <span>{{ 'NAV.MY_SHIFTS' | translate }}</span>
+      </a>
+      <a routerLink="/calendar" class="header-link-btn">
+        <mat-icon>calendar_month</mat-icon>
+        <span>{{ 'NAV.CALENDAR' | translate }}</span>
+      </a>
+    </div>
   </header>
 
   @if (isLoading()) {

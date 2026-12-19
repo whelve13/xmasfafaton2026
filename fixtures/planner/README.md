@@ -16,17 +16,18 @@ Base `/api/v1/events/{eventId}/shifts`, all need a login unless noted.
 | Who | Call | Purpose |
 |---|---|---|
 | Organizer | `GET /plan` | Shifts, seats, `missing`, shortage `note`, eligible `candidates`, `summary.uncovered`, `version` |
+| Organizer | `POST /plan/compare` `{keepManual?}` | Read-only comparison of `MINIMUM` and `OPTIONAL_FILLED` staffing from one plan `version` and intake `revision`: seats, missing, optional seats filled, unassigned people |
 | Organizer | `POST /plan/generate` `{preview?, keepManual?, fillOptional?, expectedVersion?}` | Plan. `preview:true` saves nothing. Manual seats and seats with attendance are kept |
 | Organizer | `POST /plan/assignments` `{shiftId, personId}` | Manual assign. 409 `NOT_AVAILABLE`, `OVERLAP`, `FULL`, `ALREADY_ASSIGNED` |
 | Organizer | `DELETE /plan/assignments/{shiftId}/{personId}` | Remove. 409 `ATTENDANCE_RECORDED` if attendance exists |
 | Organizer | `POST /plan/assignments/move` `{personId, fromShiftId, toShiftId}` | Atomic move |
 | Organizer, coordinator | `GET /people` | Organizer: full records. Coordinator: `{personId, label}` only |
-| Organizer | `GET /access`, `PUT /coordinators` `{email, shiftIds?}`, `DELETE /coordinators/{userId}` | Coordinator access |
+| Organizer | `GET /access`, `PUT /coordinators` `{email, shiftIds?, allShifts?}` (scope is explicit: a non-empty `shiftIds`, or `allShifts: true`; an empty scope is refused with `SCOPE_REQUIRED`), `DELETE /coordinators/{userId}` | Coordinator access |
 | Organizer | `PUT /people/{personId}/account` `{email}`, `DELETE ...` | Link a participant to an account |
 | Organizer, coordinator | `GET /roster`, `GET /roster/{shiftId}` | Shifts in scope, rows with status, arrival, minutes, `rev` |
 | Organizer, coordinator | `POST /attendance` `{shiftId, personId, status, arrival?, departure?, expectedRev?}` | `PRESENT`, `LATE` (arrival required, after start), `ABSENT`, `PENDING` clears. Repeats change nothing |
 | Organizer | `PUT /shift/{shiftId}` `{day, start, end, post, min, max, confirm?}`, `DELETE /shift/{shiftId}?confirm=` | Create, edit or delete a shift. Works after assignments exist. If seats become impossible it answers 409 `WOULD_UNASSIGN` (lists names) until `confirm=true`. Recorded attendance blocks it (`ATTENDANCE_RECORDED`) |
-| Organizer, coordinator | `GET /roster/{shiftId}/replacements`, `POST /roster/{shiftId}/cover` `{personId}` | Quick swap: eligible people, and add one while the absent person keeps their seat and record |
+| Organizer, coordinator | `GET /roster/{shiftId}/replacements`, `POST /roster/{shiftId}/cover` `{personId, absentPersonId?}` | Cover an absence. This is the same as confirming a replacement (one record, one headcount, same capacity checks); the absent person keeps their seat and record. `absentPersonId` may be left out when exactly one absence is open |
 | Organizer, coordinator | `POST /roster/{shiftId}/scan` `{code}` | QR check-in. The volunteer's `checkInCode` comes from `GET /api/v1/shifts/mine`. Marks present once. Earlier marks are kept |
 | Volunteer (linked), organizer, coordinator | `GET /swaps` | Open offers. Volunteers see first names and `canTake` for themselves. Organizers and coordinators also get `offeredById`/`claimedById` |
 | Volunteer (linked) | `POST /swaps` `{shiftId}` | Offer one of your own seats. Organizer or coordinator in scope may add `personId` to offer for someone. 404 if not seated, 409 `ALREADY_OFFERED`, `ATTENDANCE_RECORDED` |
@@ -66,3 +67,11 @@ Send `expectedVersion` (from `plan.version`) to refuse a stale plan with 409 `ST
 ## Rehearsal result (checked on the Compose stack)
 
 `signup.csv` with `intake/demo.csv`: Sam takes S1, Alex and Rae take S2, nothing missing. Sam present, Alex late 09:15, Rae absent gives 225 min (3 h 45 min). Correcting Rae to present gives 405 min (6 h 45 min), also on the public link.
+
+
+## Backlog fixes (this branch)
+
+- The planner can no longer double-book. A person moved out of a blocking shift is reserved at the new shift before the refill, and the final plan is validated (no duplicate seat, overlap, unavailable person or overfull shift) before a preview or save; automatic seats that break a rule are dropped, pinned seats are kept.
+- `POST /roster/{shiftId}/cover` goes through the replacement logic. The public headcount lists only scheduled people, so it never exceeds the maximum; a replacement's hours still count in the public total once they are marked.
+- `GET /publication` returns `changes` (shift day, times, post and limit changes, volunteers added or removed) and `unpublishedChanges` is true for any of them, including a post rename alone.
+- Event attachments that look like volunteer signup sheets (CSV, text or Excel with name, email, phone, availability or age columns, or many email addresses) are refused with 422 `SIGNUP_SHEET_DETECTED`. Use the private import instead.

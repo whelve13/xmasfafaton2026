@@ -12,7 +12,7 @@ window.onload = () => {
         const seconds = remainingSeconds % 60;
 
         timerDisplay.textContent =
-            String(minutes) + 'min: ' +
+            String(minutes) + 'min ' +
             String(seconds).padStart(2, '0') + 'sec';
     }
 

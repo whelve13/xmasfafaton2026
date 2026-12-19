@@ -20,7 +20,7 @@ data class Attendance(
     val markedBy: String, val markedAt: Long, val rev: Int = 1
 )
 
-// Empty shiftIds means every shift of the event.
+// Stored form: empty shiftIds means every shift. The API only creates that through allShifts = true.
 data class Coordinator(val userId: String, val shiftIds: List<String> = emptyList())
 
 data class AccountLink(val personId: String, val userId: String)

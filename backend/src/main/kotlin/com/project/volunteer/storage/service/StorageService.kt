@@ -1,8 +1,9 @@
 package com.project.volunteer.storage.service
 
 import com.project.volunteer.storage.FileReference
-import org.springframework.web.multipart.MultipartFile
 import java.io.OutputStream
+import org.springframework.core.io.Resource
+import org.springframework.web.multipart.MultipartFile
 
 interface StorageService {
     fun upload(
@@ -14,6 +15,7 @@ interface StorageService {
         name: String,
         parentFolderId: String
     ): String
+    fun load(fileId: String): Resource
     fun download(
         fileId: String,
         outputStream: OutputStream
