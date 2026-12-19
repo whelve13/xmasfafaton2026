@@ -44,11 +44,17 @@ export class OtpConfirmationComponent implements OnInit, OnDestroy {
 
   private timerInterval: ReturnType<typeof setInterval> | null = null;
 
+  readonly emailProvided = signal(false);
+  readonly uncertain = signal(false);
   readonly confirmed = signal(false);
 
   ngOnInit(): void {
     const value = this.route.snapshot.queryParamMap.get('email') ?? history.state?.registrationEmail;
-    if (typeof value === 'string') this.email.set(value.trim());
+    if (typeof value === 'string' && value.trim()) {
+      this.email.set(value.trim());
+      this.emailProvided.set(true);
+      this.uncertain.set(history.state?.uncertain === true);
+    }
   }
 
   changeEmail(value: string): void {

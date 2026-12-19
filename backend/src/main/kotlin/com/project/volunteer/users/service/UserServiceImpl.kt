@@ -99,7 +99,7 @@ class UserServiceImpl(
 
         val email = input.email.trim().lowercase()
 
-        throwingExistsByEmail(email)
+        checkSelfRegistration(email)
 
         val otp = otpGenerator.generate()
 
@@ -324,11 +324,26 @@ class UserServiceImpl(
             }
     }
 
+    private fun checkSelfRegistration(email: String) {
+        userRepository.findByEmail(email).ifPresent { existing ->
+            if (existing.status == UserStatus.INACTIVE && existing.hasPendingRegistration()) {
+                throw BusinessException(
+                    message = "Email verification required",
+                    status = HttpStatus.CONFLICT,
+                    errorCode = ErrorCode.E409_005.value
+                )
+            }
+            throw UserConflictException("User with email $email already exists")
+        }
+    }
+
+    private fun User.hasPendingRegistration() = !registrationOtpHash.isNullOrBlank() && registrationExpiresAt != null
+
     private fun getInactiveUserByEmail(email: String): User {
         val email = email.trim().lowercase()
 
         return userRepository.findByEmailAndStatus(email)
-            .filter { !it.registrationOtpHash.isNullOrBlank() && it.registrationExpiresAt != null }
+            .filter { it.hasPendingRegistration() }
             .orElseThrow {
                 UserNotFoundException(email)
             }
