@@ -167,6 +167,12 @@ class ImportService(private val store: IntakeStore, private val clock: Clock = C
             added, next.skipped.size, preview.shifts.size)
     }
 
+    // Read-only: the CSV of problems found in the organizer's own, still valid preview.
+    fun issuesReport(event: String, actor: String, previewId: String): ByteArray {
+        store.requireOrganizer(event, actor)
+        return issuesCsv(activePreview(event, actor, previewId).preview)
+    }
+
     private fun activePreview(event: String, actor: String, previewId: String): Pending {
         val cached = synchronized(pending) { pending[previewId] }
         val valid = cached?.takeIf { it.event == event && it.actor == actor }
