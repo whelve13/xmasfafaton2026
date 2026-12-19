@@ -4,7 +4,6 @@
     "CALENDAR": "Calendar",
     "MY_SHIFTS": "Turele mele",
     "COORDINATOR": "Check-in coordonator",
-    "ABOUT": "Despre noi",
     "ORGANIZATIONS": "Organizații",
     "LOGIN": "Loghează-te",
     "BECOME_VOLUNTEER": "Devino membru",
@@ -284,12 +283,6 @@
     "ORGANIZATIONS_TITLE": "Pentru ONG-uri",
     "ADD_EVENT": "Publică Eveniment",
     "NGO_REGISTER": "Înregistrare ONG",
-    "GUIDELINES": "Ghidul Voluntariatului",
-    "RESOURCES": "Resurse Utile",
-    "ABOUT_TITLE": "Despre Noi",
-    "MISSION": "Misiune & Viziune",
-    "IMPACT": "Impact Comunitar",
-    "STORIES": "Povești de Succes",
     "CONTACT": "Contact & Suport",
     "NEWSLETTER_TITLE": "Abonează-te la Noutăți",
     "NEWSLETTER_DESC": "Primește săptămânal oportunități noi de voluntariat din localitatea ta.",
@@ -628,72 +621,6 @@
     "PRIVACY_TAB": "Confidențialitate",
     "SECURITY_TAB": "Securitate & Parolă",
     "SAVE_BTN": "Salvează Preferințele"
-  },
-  "ABOUT_PAGE": {
-    "BADGE": "Platforma Națională de Voluntariat",
-    "TITLE": "Construim punți între oameni generoși și cauze reale din Moldova",
-    "HERO_DESC": "CLUSTER este platforma civică digitală creată pentru a conecta oameni dornici să ajute cu organizațiile neguvernamentale care rezolvă cele mai presante nevoi ecologice, educaționale și sociale ale țării noastre.",
-    "EXPLORE_BTN": "Explorează Proiectele",
-    "BECOME_VOLUNTEER": "Devino Voluntar",
-    "MY_PROFILE": "Vezi Profilul Tău",
-    "TRUST_FREE": "100% Gratuit & Deschidere Civic Tech",
-    "TRUST_VERIFIED": "Organizații & Proiecte Acreditate",
-    "TRUST_CERTIFICATES": "Adeverințe Oficiale de Voluntariat",
-    "STATS": {
-      "VOLUNTEERS": "Voluntari Înregistrați",
-      "NGOS": "Organizații & ONG-uri Partenere",
-      "HOURS": "Ore de Voluntariat Atestate",
-      "PROJECTS": "Proiecte Comunitare Finalizate"
-    },
-    "MISSION_TITLE": "Misiunea Noastră",
-    "MISSION_DESC": "Să facilităm și să democratizăm voluntariatul în Moldova prin tehnologie modernă, eliminând barierele birocratice dintre dorința de a ajuta și acțiunea efectivă pe teren. Vrem ca fiecare tânăr și adult să găsească în câteva clicuri proiectul în care să creadă cu toată inima.",
-    "VISION_TITLE": "Viziunea Noastră",
-    "VISION_DESC": "O comunitate unită, empatică și rezilientă, în care implicarea civică este parte din educația și viața de zi cu zi a fiecărui cetățean, iar munca voluntarilor și a ONG-urilor este recunoscută la adevărata ei valoare societală.",
-    "VALUES": {
-      "TAG": "Ce Ne Definește",
-      "TITLE": "Valorile după care ne ghidăm",
-      "SUBTITLE": "Pilonii pe care construim comunitatea CLUSTER în fiecare zi.",
-      "SOLIDARITY_TITLE": "Solidaritate & Comunitate",
-      "SOLIDARITY_DESC": "Credem în puterea oamenilor uniți de același scop: sprijinirea celor aflați în dificultate și protejarea spațiilor comune.",
-      "TRANSPARENCY_TITLE": "Transparență & Încredere",
-      "TRANSPARENCY_DESC": "Fiecare oră este validată și confirmată oficial. Generăm adeverințe electronice sigure pentru școală, facultate și angajatori.",
-      "IMPACT_TITLE": "Impact Măsurabil",
-      "IMPACT_DESC": "Nu măsurăm doar prezența, ci rezultatele: mii de arbori plantați, tone de deșeuri reciclate și sute de zâmbete aduse comunităților.",
-      "INCLUSIVITY_TITLE": "Inclusivitate & Accesibilitate",
-      "INCLUSIVITY_DESC": "O platformă 100% gratuită, deschisă tuturor cetățenilor, indiferent de vârstă, pregătire sau domeniu de interes."
-    },
-    "HOW_IT_WORKS_TAG": "Pași Simpli",
-    "HOW_IT_WORKS": "Cum funcționează CLUSTER?",
-    "HOW_IT_WORKS_SUBTITLE": "Simplu, transparent și orientat spre acțiune.",
-    "STEP1_TITLE": "1. Descoperă Cauze",
-    "STEP1_DESC": "Filtrează evenimentele după interesul tău: ecologie, educație, asistență socială sau animale.",
-    "STEP2_TITLE": "2. Înscrie-te cu 1 Clic",
-    "STEP2_DESC": "Alegi evenimentul, confirmi participarea și primești toate detaliile organizatorice direct pe email.",
-    "STEP3_TITLE": "3. Generează Impact & Certificat",
-    "STEP3_DESC": "Participi la acțiune, îți validezi orele și descarci adeverința oficială de voluntar pentru CV.",
-    "VOLUNTEER_BOX": {
-      "BADGE": "Pentru Tine ca Voluntar",
-      "TITLE": "Fă o diferență reală și crește personal",
-      "BENEFIT1": "Acces gratuit la zeci de acțiuni civice din toată Moldova",
-      "BENEFIT2": "Portofoliu digital de voluntariat și contorizare automată a orelor",
-      "BENEFIT3": "Adeverințe electronice descărcabile recunoscute la studii",
-      "BENEFIT4": "Dezvoltare de abilități practice și networking valoros",
-      "BTN": "Înregistrează-te ca Voluntar"
-    },
-    "NGO_BOX": {
-      "BADGE": "Pentru Organizații & ONG-uri",
-      "TITLE": "Găsește voluntarii potriviți pentru misiunea ta",
-      "BENEFIT1": "Publicare nelimitată de apeluri și campanii de recrutare",
-      "BENEFIT2": "Panou dedicat de administrare voluntari și confirmare prezență",
-      "BENEFIT3": "Profil organizațional verificat și vizibilitate sporită în comunitate",
-      "BENEFIT4": "Canal direct de comunicare cu voluntarii confirmați",
-      "BTN": "Publică un Eveniment ONG"
-    },
-    "CTA_BANNER": {
-      "TITLE": "Fii tu schimbarea pe care vrei să o vezi în comunitatea ta!",
-      "DESC": "Alătură-te miilor de cetățeni activi care construiesc o Moldovă mai curată, mai empatică și mai unită.",
-      "BTN": "Găsește un Proiect Acum"
-    }
   },
   "LEGAL": {
     "HERO": {
