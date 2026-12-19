@@ -48,7 +48,6 @@
     "CALENDAR": "Calendar",
     "MY_SHIFTS": "My shifts",
     "COORDINATOR": "Coordinator check-in",
-    "ABOUT": "About us",
     "ORGANIZATIONS": "Organizations",
     "LOGIN": "Log in",
     "BECOME_VOLUNTEER": "Become a member",
@@ -61,6 +60,46 @@
     "SETTINGS": "Settings",
     "LOGOUT": "Log out",
     "MODERATOR_DASHBOARD": "Moderator Panel"
+  },
+  "CALENDAR_PAGE": {
+    "TITLE": "My Event Calendar",
+    "SUBTITLE": "All events you enrolled in and shifts assigned to you, framed on one calendar.",
+    "EXPORT_ALL_ICS": "Export shifts (.ics)",
+    "PREPARING_ICS": "Preparing…",
+    "REFRESH": "Refresh",
+    "AUTH_TITLE": "Sign in to view your calendar",
+    "AUTH_DESC": "Your enrolled events and assigned volunteer shifts load automatically once you sign in.",
+    "LOADING": "Loading your events and shifts...",
+    "RETRY": "Try again",
+    "EMPTY_TITLE": "Nothing on your calendar yet",
+    "EMPTY_DESC": "Once you enroll in an event or get assigned to a shift, it will appear right here.",
+    "VIEW_MONTH": "Month",
+    "VIEW_AGENDA": "Agenda",
+    "PREV_MONTH": "Previous month",
+    "NEXT_MONTH": "Next month",
+    "TODAY": "Today",
+    "NO_EVENTS_DAY": "No events or shifts scheduled for this day.",
+    "CHECKIN_CODE": "Check-in code",
+    "ADD_ICS": "Add (.ics)",
+    "OPEN_EVENT": "Open",
+    "UPCOMING_TITLE": "Upcoming",
+    "UNSCHEDULED_TITLE": "Missing event date",
+    "FILTERS": {
+      "ALL": "All",
+      "ENROLLED": "Enrolled",
+      "SHIFTS": "My shifts",
+      "COORDINATED": "Coordinating",
+      "ORGANIZED": "Organizing"
+    },
+    "KINDS": {
+      "ENROLLED": "Enrolled event",
+      "SHIFT": "Assigned shift",
+      "COORDINATED": "Coordinating",
+      "ORGANIZED": "Organizing"
+    },
+    "ERRORS": {
+      "LOAD_FAILED": "Could not load your event calendar. Please try again."
+    }
   },
   "SHIFT_UI": {
     "VOLUNTEERS": "Volunteers",
@@ -288,12 +327,6 @@
     "ORGANIZATIONS_TITLE": "For NGOs",
     "ADD_EVENT": "Publish Event",
     "NGO_REGISTER": "NGO Registration",
-    "GUIDELINES": "Volunteering Guide",
-    "RESOURCES": "Useful Resources",
-    "ABOUT_TITLE": "About Us",
-    "MISSION": "Mission & Vision",
-    "IMPACT": "Community Impact",
-    "STORIES": "Success Stories",
     "CONTACT": "Contact & Support",
     "NEWSLETTER_TITLE": "Subscribe to Updates",
     "NEWSLETTER_DESC": "Get weekly new volunteer opportunities in your locality.",
@@ -622,72 +655,6 @@
     "PRIVACY_TAB": "Privacy & Visibility",
     "SECURITY_TAB": "Security & Password",
     "SAVE_BTN": "Save Preferences"
-  },
-  "ABOUT_PAGE": {
-    "BADGE": "National Volunteering Platform",
-    "TITLE": "Building bridges between generous people and real causes in Moldova",
-    "HERO_DESC": "CLUSTER is the digital civic platform created to connect individuals eager to help with non-governmental organizations addressing our country's most urgent environmental, educational, and social needs.",
-    "EXPLORE_BTN": "Explore Projects",
-    "BECOME_VOLUNTEER": "Become a Volunteer",
-    "MY_PROFILE": "View Your Profile",
-    "TRUST_FREE": "100% Free & Civic Tech Openness",
-    "TRUST_VERIFIED": "Accredited Organizations & Projects",
-    "TRUST_CERTIFICATES": "Official Volunteering Certificates",
-    "STATS": {
-      "VOLUNTEERS": "Registered Volunteers",
-      "NGOS": "Partner NGOs & Organizations",
-      "HOURS": "Certified Volunteer Hours",
-      "PROJECTS": "Completed Community Projects"
-    },
-    "MISSION_TITLE": "Our Mission",
-    "MISSION_DESC": "To facilitate and democratize volunteering in Moldova through modern technology, removing bureaucratic barriers between the desire to help and concrete action on the ground. We want every young person and adult to find a cause they truly believe in within just a few clicks.",
-    "VISION_TITLE": "Our Vision",
-    "VISION_DESC": "A united, empathetic, and resilient community where civic engagement is an integral part of education and everyday life for every citizen, and the dedication of volunteers and NGOs is recognized for its true societal value.",
-    "VALUES": {
-      "TAG": "What Defines Us",
-      "TITLE": "Our Core Values",
-      "SUBTITLE": "The pillars on which we build the CLUSTER community every single day.",
-      "SOLIDARITY_TITLE": "Solidarity & Community",
-      "SOLIDARITY_DESC": "We believe in the power of people united by a common purpose: helping those in need and protecting shared spaces.",
-      "TRANSPARENCY_TITLE": "Transparency & Trust",
-      "TRANSPARENCY_DESC": "Every hour is verified and officially confirmed. We generate secure electronic certificates for schools, universities, and employers.",
-      "IMPACT_TITLE": "Measurable Impact",
-      "IMPACT_DESC": "We measure real outcomes, not just attendance: thousands of trees planted, tons of waste recycled, and hundreds of smiles brought to communities.",
-      "INCLUSIVITY_TITLE": "Inclusivity & Accessibility",
-      "INCLUSIVITY_DESC": "A 100% free platform open to all citizens, regardless of age, background, or field of interest."
-    },
-    "HOW_IT_WORKS_TAG": "Simple Steps",
-    "HOW_IT_WORKS": "How does CLUSTER work?",
-    "HOW_IT_WORKS_SUBTITLE": "Simple, transparent, and focused on action.",
-    "STEP1_TITLE": "1. Discover Causes",
-    "STEP1_DESC": "Filter events by your interests: ecology, education, social care, or animal welfare.",
-    "STEP2_TITLE": "2. Join with 1 Click",
-    "STEP2_DESC": "Select an event, confirm your participation, and receive all organizational details directly via email.",
-    "STEP3_TITLE": "3. Create Impact & Get Certified",
-    "STEP3_DESC": "Take action on the ground, validate your hours, and download an official volunteer certificate for your CV.",
-    "VOLUNTEER_BOX": {
-      "BADGE": "For You as a Volunteer",
-      "TITLE": "Make a real difference and grow personally",
-      "BENEFIT1": "Free access to dozens of civic initiatives across Moldova",
-      "BENEFIT2": "Digital volunteering portfolio and automatic hour tracking",
-      "BENEFIT3": "Downloadable electronic certificates recognized for academic credit",
-      "BENEFIT4": "Practical skills development and valuable community networking",
-      "BTN": "Register as a Volunteer"
-    },
-    "NGO_BOX": {
-      "BADGE": "For Organizations & NGOs",
-      "TITLE": "Find the right volunteers for your mission",
-      "BENEFIT1": "Unlimited publishing of volunteer recruitment calls and campaigns",
-      "BENEFIT2": "Dedicated dashboard for volunteer management and attendance tracking",
-      "BENEFIT3": "Verified organizational profile and increased visibility in the community",
-      "BENEFIT4": "Direct communication channel with confirmed volunteers",
-      "BTN": "Publish an NGO Event"
-    },
-    "CTA_BANNER": {
-      "TITLE": "Be the change you want to see in your community!",
-      "DESC": "Join thousands of active citizens building a cleaner, more empathetic, and united Moldova.",
-      "BTN": "Find a Project Now"
-    }
   },
   "LEGAL": {
     "HERO": {

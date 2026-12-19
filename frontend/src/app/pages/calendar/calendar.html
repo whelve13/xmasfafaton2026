@@ -1,0 +1,461 @@
+<main class="calendar-page">
+  <header class="calendar-hero">
+    <div class="hero-text">
+      <h1 class="hero-title">{{ 'CALENDAR_PAGE.TITLE' | translate }}</h1>
+      <p class="hero-subtitle">{{ 'CALENDAR_PAGE.SUBTITLE' | translate }}</p>
+    </div>
+
+    @if (authService.isAuthenticated()) {
+      <div class="hero-actions">
+        @if (hasShifts()) {
+          <button
+            type="button"
+            class="cal-btn cal-btn-primary"
+            [disabled]="downloadingKey() !== null"
+            (click)="downloadIcs()"
+          >
+            <mat-icon>{{ isDownloading('all') ? 'sync' : 'download' }}</mat-icon>
+            <span>
+              {{
+                isDownloading('all')
+                  ? ('CALENDAR_PAGE.PREPARING_ICS' | translate)
+                  : ('CALENDAR_PAGE.EXPORT_ALL_ICS' | translate)
+              }}
+            </span>
+          </button>
+        }
+        <button
+          type="button"
+          class="cal-btn cal-btn-outline"
+          [disabled]="isLoading()"
+          (click)="loadCalendar()"
+        >
+          <mat-icon>refresh</mat-icon>
+          <span>{{ 'CALENDAR_PAGE.REFRESH' | translate }}</span>
+        </button>
+      </div>
+    }
+  </header>
+
+  @if (!authService.isAuthenticated()) {
+    <section class="calendar-auth-card">
+      <div class="auth-icon-wrap">
+        <mat-icon>lock_open</mat-icon>
+      </div>
+      <h2>{{ 'CALENDAR_PAGE.AUTH_TITLE' | translate }}</h2>
+      <p>{{ 'CALENDAR_PAGE.AUTH_DESC' | translate }}</p>
+      <button type="button" class="cal-btn cal-btn-primary" (click)="login()">
+        <mat-icon>login</mat-icon>
+        <span>{{ 'NAV.LOGIN' | translate }}</span>
+      </button>
+    </section>
+  } @else if (isLoading()) {
+    <section class="calendar-loading">
+      <mat-spinner diameter="44"></mat-spinner>
+      <p>{{ 'CALENDAR_PAGE.LOADING' | translate }}</p>
+    </section>
+  } @else {
+    @if (loadError(); as err) {
+      <div class="calendar-alert error" role="alert">
+        <mat-icon>error_outline</mat-icon>
+        <span>{{ err }}</span>
+        <button type="button" class="cal-link-btn" (click)="loadCalendar()">
+          {{ 'CALENDAR_PAGE.RETRY' | translate }}
+        </button>
+      </div>
+    }
+
+    @if (icsError(); as err) {
+      <div class="calendar-alert error" role="alert">
+        <mat-icon>error_outline</mat-icon>
+        <span>{{ err }}</span>
+        <button
+          type="button"
+          class="alert-close"
+          aria-label="Dismiss"
+          (click)="icsError.set(null)"
+        >
+          ×
+        </button>
+      </div>
+    }
+
+    @if (allItems().length === 0) {
+      <section class="calendar-empty">
+        <div class="empty-icon-wrap">
+          <mat-icon>event_available</mat-icon>
+        </div>
+        <h2>{{ 'CALENDAR_PAGE.EMPTY_TITLE' | translate }}</h2>
+        <p>{{ 'CALENDAR_PAGE.EMPTY_DESC' | translate }}</p>
+        <a routerLink="/" class="cal-btn cal-btn-primary">
+          <mat-icon>explore</mat-icon>
+          <span>{{ 'MY_PROJECTS_PAGE.EXPLORE_BTN' | translate }}</span>
+        </a>
+      </section>
+    } @else {
+      <!-- Toolbar: Filters + View Toggle -->
+      <section class="calendar-toolbar">
+        <div class="filter-pills" role="group" aria-label="Calendar filters">
+          <button
+            type="button"
+            class="filter-pill"
+            [class.active]="activeFilter() === 'all'"
+            (click)="setFilter('all')"
+          >
+            {{ 'CALENDAR_PAGE.FILTERS.ALL' | translate }} ({{ allItems().length }})
+          </button>
+          <button
+            type="button"
+            class="filter-pill"
+            [class.active]="activeFilter() === 'enrolled'"
+            (click)="setFilter('enrolled')"
+          >
+            <span class="dot dot-enrolled"></span>
+            {{ 'CALENDAR_PAGE.FILTERS.ENROLLED' | translate }}
+          </button>
+          @if (hasShifts()) {
+            <button
+              type="button"
+              class="filter-pill"
+              [class.active]="activeFilter() === 'shift'"
+              (click)="setFilter('shift')"
+            >
+              <span class="dot dot-shift"></span>
+              {{ 'CALENDAR_PAGE.FILTERS.SHIFTS' | translate }}
+            </button>
+          }
+          @if (hasCoordinated()) {
+            <button
+              type="button"
+              class="filter-pill"
+              [class.active]="activeFilter() === 'coordinated'"
+              (click)="setFilter('coordinated')"
+            >
+              <span class="dot dot-coordinated"></span>
+              {{ 'CALENDAR_PAGE.FILTERS.COORDINATED' | translate }}
+            </button>
+          }
+          @if (hasOrganized()) {
+            <button
+              type="button"
+              class="filter-pill"
+              [class.active]="activeFilter() === 'organized'"
+              (click)="setFilter('organized')"
+            >
+              <span class="dot dot-organized"></span>
+              {{ 'CALENDAR_PAGE.FILTERS.ORGANIZED' | translate }}
+            </button>
+          }
+        </div>
+
+        <div class="view-toggle" role="group" aria-label="Calendar view mode">
+          <button
+            type="button"
+            class="view-btn"
+            [class.active]="viewMode() === 'month'"
+            (click)="setViewMode('month')"
+          >
+            <mat-icon>calendar_view_month</mat-icon>
+            <span>{{ 'CALENDAR_PAGE.VIEW_MONTH' | translate }}</span>
+          </button>
+          <button
+            type="button"
+            class="view-btn"
+            [class.active]="viewMode() === 'agenda'"
+            (click)="setViewMode('agenda')"
+          >
+            <mat-icon>view_agenda</mat-icon>
+            <span>{{ 'CALENDAR_PAGE.VIEW_AGENDA' | translate }}</span>
+          </button>
+        </div>
+      </section>
+
+      @if (viewMode() === 'month') {
+        <div class="calendar-workspace">
+          <!-- Month Calendar Frame -->
+          <section class="calendar-frame" aria-label="Monthly calendar">
+            <div class="month-nav">
+              <h2 class="month-title">{{ monthTitle() }}</h2>
+              <div class="month-controls">
+                <button
+                  type="button"
+                  class="nav-icon-btn"
+                  (click)="prevMonth()"
+                  [attr.aria-label]="'CALENDAR_PAGE.PREV_MONTH' | translate"
+                >
+                  <mat-icon>chevron_left</mat-icon>
+                </button>
+                <button type="button" class="today-btn" (click)="goToToday()">
+                  {{ 'CALENDAR_PAGE.TODAY' | translate }}
+                </button>
+                <button
+                  type="button"
+                  class="nav-icon-btn"
+                  (click)="nextMonth()"
+                  [attr.aria-label]="'CALENDAR_PAGE.NEXT_MONTH' | translate"
+                >
+                  <mat-icon>chevron_right</mat-icon>
+                </button>
+              </div>
+            </div>
+
+            <div class="weekday-row" aria-hidden="true">
+              @for (day of weekdayLabels(); track day) {
+                <div class="weekday-cell">{{ day }}</div>
+              }
+            </div>
+
+            <div class="days-grid" role="grid">
+              @for (cell of calendarCells(); track cell.dateKey) {
+                <button
+                  type="button"
+                  class="day-cell"
+                  [class.outside]="!cell.inCurrentMonth"
+                  [class.today]="cell.isToday"
+                  [class.selected]="selectedDateKey() === cell.dateKey"
+                  [class.has-items]="cell.items.length > 0"
+                  [attr.aria-label]="cell.dateKey + ' (' + cell.items.length + ')'"
+                  (click)="selectCell(cell)"
+                >
+                  <div class="day-cell-top">
+                    <span class="day-num">{{ cell.dayNumber }}</span>
+                    @if (cell.items.length > 0) {
+                      <span class="day-count-badge">{{ cell.items.length }}</span>
+                    }
+                  </div>
+
+                  <div class="day-chips">
+                    @for (item of cell.items.slice(0, 3); track item.id) {
+                      <span
+                        class="day-chip"
+                        [attr.data-kind]="item.kind"
+                        [class.highlighted]="selectedItemId() === item.id"
+                        (click)="selectChip(item, $event)"
+                        [title]="item.title + (item.subtitle ? ' — ' + item.subtitle : '')"
+                      >
+                        @if (item.timeRange) {
+                          <span class="chip-time">{{ item.timeRange.split('–')[0] }}</span>
+                        }
+                        <span class="chip-text">
+                          {{ item.kind === 'shift' && item.subtitle ? item.subtitle : item.title }}
+                        </span>
+                      </span>
+                    }
+                    @if (cell.items.length > 3) {
+                      <span class="more-chips">+{{ cell.items.length - 3 }}</span>
+                    }
+                  </div>
+                </button>
+              }
+            </div>
+          </section>
+
+          <!-- Side Panel: Selected Day + Upcoming -->
+          <aside class="calendar-sidebar">
+            <section class="sidebar-card">
+              <div class="sidebar-card-head">
+                <h2 class="selected-day-title">{{ selectedDayLabel() }}</h2>
+                <span class="selected-day-count">
+                  {{ selectedDayItems().length }}
+                </span>
+              </div>
+
+              @if (selectedDayItems().length === 0) {
+                <div class="day-empty">
+                  <mat-icon>event_note</mat-icon>
+                  <p>{{ 'CALENDAR_PAGE.NO_EVENTS_DAY' | translate }}</p>
+                </div>
+              } @else {
+                <div class="detail-list">
+                  @for (item of selectedDayItems(); track item.id) {
+                    <article
+                      class="detail-card"
+                      [attr.data-kind]="item.kind"
+                      [class.highlighted]="selectedItemId() === item.id"
+                    >
+                      <div class="detail-card-top">
+                        <span class="kind-pill" [attr.data-kind]="item.kind">
+                          {{ 'CALENDAR_PAGE.KINDS.' + item.kind.toUpperCase() | translate }}
+                        </span>
+                        <span class="status-tag">{{ item.statusLabel }}</span>
+                      </div>
+
+                      <h3 class="detail-title">{{ item.title }}</h3>
+                      @if (item.subtitle || item.subtitleKey) {
+                        <p class="detail-subtitle">
+                          {{ item.subtitleKey ? (item.subtitleKey | translate) : item.subtitle }}
+                        </p>
+                      }
+
+                      <div class="detail-meta">
+                        @if (item.timeRange) {
+                          <div class="meta-line">
+                            <mat-icon>schedule</mat-icon>
+                            <span>{{ item.timeRange }}</span>
+                          </div>
+                        }
+                        @if (item.location) {
+                          <div class="meta-line">
+                            <mat-icon>location_on</mat-icon>
+                            <span>{{ item.location }}</span>
+                          </div>
+                        }
+                        @if (item.checkInCode) {
+                          <div class="meta-line code-line">
+                            <mat-icon>qr_code_2</mat-icon>
+                            <span>{{ 'CALENDAR_PAGE.CHECKIN_CODE' | translate }}: <code>{{ item.checkInCode }}</code></span>
+                          </div>
+                        }
+                      </div>
+
+                      @if (item.description) {
+                        <p class="detail-desc">{{ item.description }}</p>
+                      }
+
+                      <div class="detail-actions">
+                        @if (item.canDownloadIcs) {
+                          <button
+                            type="button"
+                            class="cal-btn cal-btn-soft cal-btn-sm"
+                            [disabled]="downloadingKey() !== null"
+                            (click)="downloadIcs(item.eventId, item.shiftId)"
+                          >
+                            <mat-icon>
+                              {{
+                                isDownloading(item.shiftId ? item.eventId + ':' + item.shiftId : 'event:' + item.eventId)
+                                  ? 'sync'
+                                  : 'event'
+                              }}
+                            </mat-icon>
+                            <span>{{ 'CALENDAR_PAGE.ADD_ICS' | translate }}</span>
+                          </button>
+                        }
+                        @if (item.routeLink) {
+                          <a [routerLink]="item.routeLink" class="cal-btn cal-btn-ghost cal-btn-sm">
+                            <mat-icon>open_in_new</mat-icon>
+                            <span>{{ 'CALENDAR_PAGE.OPEN_EVENT' | translate }}</span>
+                          </a>
+                        }
+                      </div>
+                    </article>
+                  }
+                </div>
+              }
+            </section>
+
+            @if (upcomingItems().length > 0) {
+              <section class="sidebar-card">
+                <h2 class="sidebar-section-title">{{ 'CALENDAR_PAGE.UPCOMING_TITLE' | translate }}</h2>
+                <ul class="upcoming-list">
+                  @for (item of upcomingItems(); track item.id) {
+                    <li>
+                      <button
+                        type="button"
+                        class="upcoming-row"
+                        (click)="jumpToDate(item.dateKey!, item.id)"
+                      >
+                        <span class="dot" [attr.data-kind]="item.kind"></span>
+                        <div class="upcoming-text">
+                          <strong>{{ item.title }}</strong>
+                          <span>
+                            {{ formatShortDate(item.dateKey) }}
+                            @if (item.timeRange) { · {{ item.timeRange }} }
+                            @if (item.subtitle || item.subtitleKey) {
+                              · {{ item.subtitleKey ? (item.subtitleKey | translate) : item.subtitle }}
+                            }
+                          </span>
+                        </div>
+                        <mat-icon>chevron_right</mat-icon>
+                      </button>
+                    </li>
+                  }
+                </ul>
+              </section>
+            }
+
+            @if (unscheduledItems().length > 0) {
+              <section class="sidebar-card">
+                <h2 class="sidebar-section-title">{{ 'CALENDAR_PAGE.UNSCHEDULED_TITLE' | translate }}</h2>
+                <ul class="unscheduled-list">
+                  @for (item of unscheduledItems(); track item.id) {
+                    <li class="unscheduled-row">
+                      <strong>{{ item.title }}</strong>
+                      @if (item.subtitle) {
+                        <span>{{ item.subtitle }} @if (item.timeRange) { · {{ item.timeRange }} }</span>
+                      }
+                    </li>
+                  }
+                </ul>
+              </section>
+            }
+          </aside>
+        </div>
+      } @else {
+        <!-- Agenda View -->
+        <section class="agenda-list" aria-label="Agenda view">
+          @for (group of agendaGroups(); track group.dateKey) {
+            <div class="agenda-group" [class.today]="group.isToday">
+              <div class="agenda-date-header">
+                <h3>{{ group.label }}</h3>
+                @if (group.isToday) {
+                  <span class="today-pill">{{ 'CALENDAR_PAGE.TODAY' | translate }}</span>
+                }
+              </div>
+              <div class="agenda-items">
+                @for (item of group.items; track item.id) {
+                  <article class="detail-card" [attr.data-kind]="item.kind">
+                    <div class="detail-card-top">
+                      <span class="kind-pill" [attr.data-kind]="item.kind">
+                        {{ 'CALENDAR_PAGE.KINDS.' + item.kind.toUpperCase() | translate }}
+                      </span>
+                      <span class="status-tag">{{ item.statusLabel }}</span>
+                    </div>
+                    <h3 class="detail-title">{{ item.title }}</h3>
+                    @if (item.subtitle || item.subtitleKey) {
+                      <p class="detail-subtitle">
+                        {{ item.subtitleKey ? (item.subtitleKey | translate) : item.subtitle }}
+                      </p>
+                    }
+                    <div class="detail-meta">
+                      @if (item.timeRange) {
+                        <div class="meta-line">
+                          <mat-icon>schedule</mat-icon>
+                          <span>{{ item.timeRange }}</span>
+                        </div>
+                      }
+                      @if (item.location) {
+                        <div class="meta-line">
+                          <mat-icon>location_on</mat-icon>
+                          <span>{{ item.location }}</span>
+                        </div>
+                      }
+                    </div>
+                    <div class="detail-actions">
+                      @if (item.canDownloadIcs) {
+                        <button
+                          type="button"
+                          class="cal-btn cal-btn-soft cal-btn-sm"
+                          [disabled]="downloadingKey() !== null"
+                          (click)="downloadIcs(item.eventId, item.shiftId)"
+                        >
+                          <mat-icon>event</mat-icon>
+                          <span>{{ 'CALENDAR_PAGE.ADD_ICS' | translate }}</span>
+                        </button>
+                      }
+                      @if (item.routeLink) {
+                        <a [routerLink]="item.routeLink" class="cal-btn cal-btn-ghost cal-btn-sm">
+                          <mat-icon>open_in_new</mat-icon>
+                          <span>{{ 'CALENDAR_PAGE.OPEN_EVENT' | translate }}</span>
+                        </a>
+                      }
+                    </div>
+                  </article>
+                }
+              </div>
+            </div>
+          }
+        </section>
+      }
+    }
+  }
+</main>

@@ -83,13 +83,13 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/otp-confirmation/otp-confirmation').then(m => m.OtpConfirmationComponent)
   },
   {
-    path: APP_ROUTES.ABOUT,
-    loadComponent: () => import('./pages/about/about').then(m => m.AboutComponent)
-  },
-  {
     path: APP_ROUTES.PROJECTS,
     canActivate: [authGuard],
     loadComponent: () => import('./pages/event-management/manage-events/my-projects-VOL/my-projects-vol').then(m => m.MyProjectsVolComponent)
+  },
+  {
+    path: APP_ROUTES.CALENDAR,
+    loadComponent: () => import('./pages/calendar/calendar').then(m => m.CalendarComponent)
   },
   {
     path: APP_ROUTES.PROFILE,
@@ -132,10 +132,6 @@ export const routes: Routes = [
 
   // Public routes (no login required)
   {
-    path: 'calendar',
-    loadComponent: () => import('./pages/public-schedule/public-schedule').then(m => m.PublicScheduleComponent),
-  },
-  {
     path: APP_ROUTES.PUBLIC_SCHEDULE,
     loadComponent: () => import('./pages/public-schedule/public-schedule').then(m => m.PublicScheduleComponent),
   },
@@ -160,7 +156,7 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./pages/shift-planning/coordinator-events/coordinator-events').then(m => m.CoordinatorEventsComponent),
   },
-  // Organizer (NGO / Moderator) shift planning & attendance
+  // Organizer routes. The backend checks event ownership.
   {
     path: APP_ROUTES.EVENT_IMPORT,
     redirectTo: `/${APP_ROUTES.EVENT_SHIFT_IMPORT}`,
@@ -169,7 +165,7 @@ export const routes: Routes = [
   {
     path: APP_ROUTES.EVENT_SHIFTS,
     canActivate: [authGuard, roleGuard],
-    data: { roles: [USER_ROLES.NGO, USER_ROLES.MODERATOR] },
+    data: { roles: [USER_ROLES.NGO, USER_ROLES.MODERATOR, USER_ROLES.ADMIN] },
     children: [
       {
         path: '',

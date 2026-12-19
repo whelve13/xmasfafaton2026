@@ -4,7 +4,7 @@ Builds on the intake import (`fixtures/intake/README.md`). Everything is REST an
 
 ## Roles per event
 
-- **Organizer** is the event owner (active NGO). Plans, imports, sees contacts and age, grants access, publishes.
+- **Organizer** is the event owner with an active NGO, moderator or admin account. Plans, imports, sees contacts and age, grants access, publishes. Admins and moderators have no automatic access to another owner’s plan.
 - **Coordinator** is granted by the organizer for one event, optionally for chosen shifts only. Reads the roster (first names) and records attendance. Never receives contact, age or source rows.
 - **Volunteer** is a participant the organizer linked to an account. Reads only their own shifts and minutes.
 - **Anonymous** reads the published schedule.

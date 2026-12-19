@@ -41,7 +41,7 @@ data class CalendarShift(
     val status: String
 )
 
-private fun resolveShiftDate(day: String, baseDate: LocalDate?): LocalDate? = when (day.trim().uppercase()) {
+internal fun resolveShiftDate(day: String, baseDate: LocalDate?): LocalDate? = when (day.trim().uppercase()) {
     "SAT" -> baseDate?.with(TemporalAdjusters.nextOrSame(DayOfWeek.SATURDAY))
     "SUN" -> baseDate?.with(TemporalAdjusters.nextOrSame(DayOfWeek.SUNDAY))
     else -> try {

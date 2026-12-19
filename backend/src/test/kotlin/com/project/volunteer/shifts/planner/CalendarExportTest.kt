@@ -155,4 +155,23 @@ class CalendarExportTest {
         assertEquals(409, error.status)
         assertEquals("EVENT_DATE_MISSING", error.code)
     }
+
+    @Test fun mineAndCoordinatedIncludeResolvedDatesAndLocation() {
+        h.plans.generate("E1", "owner", GenerateRequest())
+        h.access.link("E1", "owner", h.personId("Sam"), LinkRequest("vol@example.invalid"))
+        h.access.grant("E1", "owner", CoordinatorRequest("coord@example.invalid", listOf("S1")))
+
+        val mine = attendanceWithMeta.mine("vol")
+        assertEquals(1, mine.size)
+        assertEquals("Festivalul de Crăciun, Chișinău", mine.first().title)
+        assertEquals("2026-12-18", mine.first().startDate)
+        assertEquals("Piața Marii Adunări, nr. 1; cort A", mine.first().location)
+        assertEquals("2026-12-19", mine.first().shifts.first().date)
+
+        val coord = attendanceWithMeta.coordinated("coord")
+        assertEquals(1, coord.size)
+        assertFalse(coord.first().allShifts)
+        assertEquals("2026-12-18", coord.first().startDate)
+        assertEquals("Piața Marii Adunări, nr. 1; cort A", coord.first().location)
+    }
 }
