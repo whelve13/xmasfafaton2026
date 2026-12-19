@@ -25,6 +25,9 @@ spring:
     properties:
       mail.smtp.auth: ${MAIL_SMTP_AUTH:true}
       mail.smtp.starttls.enable: ${MAIL_SMTP_STARTTLS:true}
+      mail.smtp.connectiontimeout: 5000
+      mail.smtp.timeout: 5000
+      mail.smtp.writetimeout: 5000
 
 storage:
   local:
@@ -34,4 +37,6 @@ users:
   credentials:
     - username: keycloak
       password: ${KC_SERVICE_PASSWORD}
-      roles: ADMIN,KEYCLOAK_SERVICE
+      roles:
+        - ADMIN
+        - KEYCLOAK_SERVICE
