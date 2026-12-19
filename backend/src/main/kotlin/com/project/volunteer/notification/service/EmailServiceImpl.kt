@@ -18,6 +18,7 @@ import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.core.io.ByteArrayResource
 import org.springframework.core.io.ClassPathResource
+import org.springframework.mail.MailException
 import org.springframework.mail.javamail.JavaMailSender
 import org.springframework.mail.javamail.MimeMessageHelper
 import org.springframework.scheduling.annotation.Async
@@ -220,6 +221,11 @@ class EmailServiceImpl(
         try {
             sendEmail(to, subject, content, inlineImages)
         } catch (ex: MessagingException) {
+            status = EmailStatus.FAILED
+            errorMessage = ex.message
+            log.error("Failed to send email to: {} with subject: '{}'. Error: {}", to, subject, ex.message, ex)
+            throw ex
+        } catch (ex: MailException) {
             status = EmailStatus.FAILED
             errorMessage = ex.message
             log.error("Failed to send email to: {} with subject: '{}'. Error: {}", to, subject, ex.message, ex)
