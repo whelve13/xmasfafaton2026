@@ -1,4 +1,4 @@
-# Volunteer · local development
+# xmasfafaton2026 · Volunteer · local development
 
 Install Docker Desktop or Docker Engine with Compose v2 and BuildKit. Start Docker, open a terminal in this directory and run
 
