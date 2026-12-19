@@ -27,11 +27,31 @@ internal class Generator(
     fun run(fillOptional: Boolean): List<Assignment> {
         fillMinimum()
         if (fillOptional) fillOptional()
-        return shifts.sortedBy { it.shiftId }.flatMap { s ->
+        val plan = shifts.sortedBy { it.shiftId }.flatMap { s ->
             seats.getValue(s.shiftId).sorted().map { id ->
                 Assignment(s.shiftId, id, sources[s.shiftId to id] ?: Source.AUTO)
             }
         }
+        return enforce(plan)
+    }
+
+    // Last line of defence: the plan must have no duplicate seat, overlap, unavailable person or
+    // overfull shift. Any automatic seat that breaks a rule is dropped (pinned seats are always kept), so an
+    // unexpected search path can only cost coverage, never produce an invalid plan.
+    private fun enforce(plan: List<Assignment>): List<Assignment> {
+        val byShift = shifts.associateBy { it.shiftId }
+        val byPerson = people.associateBy { it.personId }
+        val kept = mutableListOf<Assignment>()
+        for (seat in plan.sortedBy { if (it.personId to it.shiftId in pinned) 0 else 1 }) {
+            val shift = byShift[seat.shiftId]
+            val person = byPerson[seat.personId]
+            val pinnedSeat = seat.personId to seat.shiftId in pinned
+            val bad = shift == null || kept.any { it.shiftId == seat.shiftId && it.personId == seat.personId } ||
+                (!pinnedSeat && (person == null || refusal(person, shift, kept.filter { it.personId == seat.personId }
+                    .mapNotNull { byShift[it.shiftId] }, kept.count { it.shiftId == seat.shiftId }) != null))
+            if (!bad) kept += seat
+        }
+        return kept.sortedWith(compareBy({ it.shiftId }, { it.personId }))
     }
 
     private fun seated(shift: Shift) = seats.getValue(shift.shiftId).size
@@ -66,18 +86,20 @@ internal class Generator(
         return open != null || candidates.any { displace(it, shift, visited, banned) }
     }
 
-    // Move the person out of the single shift that blocks them, then refill that shift.
+    // Move the person out of the single shift that blocks them, then refill that shift. The person is
+    // reserved at the target first, so the refill (which may move others in turn) can never use them
+    // twice. A failed attempt leaves no trace.
     private fun displace(person: Person, shift: Shift, visited: Set<String>, banned: MutableSet<Pair2>): Boolean {
         val blocker = held(person.personId).filter { it.collides(shift) }.singleOrNull()
         val pair = person.personId to blocker?.shiftId.orEmpty()
         if (blocker == null || blocker.shiftId in visited || pair in pinned) return false
         seats.getValue(blocker.shiftId).remove(person.personId)
+        seats.getValue(shift.shiftId).add(person.personId)
         banned += pair
         val refilled = tryFill(blocker, visited + blocker.shiftId, banned)
-        if (refilled) {
-            seats.getValue(shift.shiftId).add(person.personId)
-        } else {
+        if (!refilled) {
             banned -= pair
+            seats.getValue(shift.shiftId).remove(person.personId)
             seats.getValue(blocker.shiftId).add(person.personId)
         }
         return refilled

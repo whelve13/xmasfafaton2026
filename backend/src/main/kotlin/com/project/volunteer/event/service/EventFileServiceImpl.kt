@@ -5,6 +5,7 @@ import com.project.volunteer.event.EventConflictException
 import com.project.volunteer.event.EventFile
 import com.project.volunteer.event.EventFileType
 import com.project.volunteer.event.EventNotFoundException
+import com.project.volunteer.event.rejectSignupSheets
 import com.project.volunteer.event.repository.EventFileRepository
 import com.project.volunteer.storage.StorageNotFoundException
 import com.project.volunteer.storage.service.StorageService
@@ -44,6 +45,7 @@ class EventFileServiceImpl(
         language: LanguageApi
     ): EventFile {
 
+        rejectSignupSheets(listOf(file))
         val event = eventService.getById(eventId, language)
         validateFileLimit(eventId, type)
 
@@ -81,6 +83,7 @@ class EventFileServiceImpl(
     ): List<EventFile> {
         if (files.isEmpty()) return emptyList()
 
+        rejectSignupSheets(files)
         val event = eventService.getById(eventId, language)
         validateFileLimit(eventId, type, files.size)
 
