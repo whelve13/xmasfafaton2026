@@ -101,15 +101,20 @@ class PlanKit(
 
     // Told only after the save went through, and never able to undo it.
     private fun announce(plan: Plan, next: PlanState) {
-        val after = Plan(plan.event, plan.snapshot, next).assignments
-        if (after == plan.assignments) return
+        val before = personShifts(plan)
+        val after = personShifts(Plan(plan.event, plan.snapshot, next))
+        if (before == after) return
         try {
-            listener.assignmentsChanged(plan.event, plan.assignments, after, plan.snapshot)
+            listener.assignmentsChanged(plan.event, before, after, plan.snapshot)
         } catch (@Suppress("TooGenericExceptionCaught") e: RuntimeException) {
             org.slf4j.LoggerFactory.getLogger(PlanKit::class.java)
                 .warn("Plan listener failed for event {}: {}", plan.event, e.javaClass.simpleName)
         }
     }
+
+    private fun personShifts(plan: Plan): Map<String, List<Shift>> = plan.allAssignments()
+        .groupBy({ it.personId }, { plan.shifts.getValue(it.shiftId) })
+        .mapValues { (_, shifts) -> shifts.sortedBy { it.shiftId } }
 
     // A conflict on either counter reloads the intake data and the plan, then recomputes the change.
     private fun trySave(event: String, expected: Long, intakeRevision: Long, next: PlanState): Boolean = try {

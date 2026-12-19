@@ -1,0 +1,30 @@
+spring:
+  mongodb:
+    uri: ${ION_TEST_URI:mongodb://127.0.0.1:27017/volunteer_ci}
+    database: volunteer_ci
+    username: ""
+    password: ""
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://127.0.0.1:18080/realms/test
+          jwk-set-uri: http://127.0.0.1:18080/realms/test/protocol/openid-connect/certs
+  mail:
+    host: 127.0.0.1
+    port: 1025
+    sender: volunteer@example.test
+    username: ""
+    password: ""
+    properties:
+      mail.smtp.auth: false
+      mail.smtp.starttls.enable: false
+shifts:
+  store: mongo
+  notifications:
+    enabled: false
+users:
+  credentials:
+    - username: keycloak
+      password: Volunteer123!
+      roles: KEYCLOAK_SERVICE

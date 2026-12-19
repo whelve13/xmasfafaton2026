@@ -38,6 +38,9 @@ spring:
           auth: true
           starttls:
             enable: true
+          connectiontimeout: 10000
+          timeout: 30000
+          writetimeout: 30000
   messages:
     basename: templates/i18n/messages
     encoding: UTF-8
