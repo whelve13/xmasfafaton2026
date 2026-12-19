@@ -1,0 +1,128 @@
+:host {
+  display: block;
+}
+
+.publish-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 1rem;
+  border: 1px solid var(--color-subtle-edge, #e0e0e1);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.pp-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+
+  h3 {
+    margin: 0 0 0.2rem;
+    font-size: 1.05rem;
+  }
+}
+
+.pp-status {
+  font-size: 0.85rem;
+  color: #5c6370;
+}
+.pp-live {
+  color: #146c43;
+  font-weight: 600;
+}
+
+.pp-error {
+  padding: 0.6rem 0.8rem;
+  border-radius: 8px;
+  background: #fdecea;
+  color: #8a1c14;
+  font-size: 0.9rem;
+}
+
+.pp-link {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+
+  input {
+    flex: 1 1 220px;
+    min-width: 0;
+    padding: 0.55rem 0.7rem;
+    border: 1px solid var(--color-subtle-edge, #e0e0e1);
+    border-radius: 8px;
+    font-size: 0.9rem;
+  }
+}
+
+.pp-changes {
+  padding: 0.7rem 0.85rem;
+  border-radius: 8px;
+  background: #fff7e0;
+  font-size: 0.9rem;
+
+  ul {
+    margin: 0.4rem 0 0;
+    padding-left: 1.1rem;
+  }
+}
+.pp-kind {
+  font-weight: 600;
+}
+.pp-note {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #5c6370;
+}
+
+.pp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.pp-confirm {
+  font-size: 0.85rem;
+  color: #8a1c14;
+}
+
+.pp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0.5rem 0.95rem;
+  border: 1px solid #1a56db;
+  border-radius: 8px;
+  background: #fff;
+  color: #1a56db;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+}
+.pp-primary {
+  background: #1a56db;
+  color: #fff;
+}
+.pp-ghost {
+  border-color: var(--color-subtle-edge, #c9ccd1);
+  color: #33384a;
+}
+.pp-danger {
+  background: #b42318;
+  border-color: #b42318;
+  color: #fff;
+}
+
+@media (max-width: 640px) {
+  .pp-btn {
+    flex: 1 1 auto;
+  }
+}

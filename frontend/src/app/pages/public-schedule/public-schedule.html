@@ -41,7 +41,10 @@
       </div>
 
       <div class="hero-actions">
-        <button type="button" class="btn-outline" (click)="copyPublicLink()">
+        <button type="button" class="hero-btn" [disabled]="refreshing()" (click)="refresh()">
+          {{ refreshing() ? 'Refreshing...' : 'Refresh' }}
+        </button>
+        <button type="button" class="hero-btn" (click)="copyPublicLink()">
           {{ copiedLink() ? 'Link Copied!' : 'Copy Share Link' }}
         </button>
       </div>
@@ -209,6 +212,22 @@
         }
       </section>
     }
+
+    <!-- Sticky totals footer (mobile) -->
+    <footer class="sticky-totals" aria-label="Totals">
+      <div>
+        <span class="stat-lbl">Volunteer hours</span>
+        <strong>{{ sched.totals.workedLabel }}</strong>
+      </div>
+      <div>
+        <span class="stat-lbl">Coverage</span>
+        <strong>{{ sched.totals.assignedSeats }}/{{ sched.totals.requiredSeats }}</strong>
+      </div>
+      <div [class.text-shortage]="sched.totals.missingSeats > 0">
+        <span class="stat-lbl">Missing</span>
+        <strong>{{ sched.totals.missingSeats }}</strong>
+      </div>
+    </footer>
 
     <!-- Shift Detail Drawer -->
     @if (activeShift(); as detail) {

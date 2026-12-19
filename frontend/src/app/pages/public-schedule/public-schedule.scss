@@ -616,3 +616,90 @@
     grid-template-columns: 54px 1fr;
   }
 }
+
+.sticky-totals {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .schedule-shell {
+    padding-bottom: 5rem;
+    overflow-x: hidden;
+  }
+  .hero-actions {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  .controls-right,
+  .day-tabs {
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+  .search-field {
+    width: 100%;
+    min-width: 0;
+  }
+  .agenda-card {
+    flex-direction: column;
+  }
+  .agenda-top {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .coverage-pill {
+    font-size: 0.95rem;
+    padding: 0.35rem 0.75rem;
+  }
+  .sticky-totals {
+    display: flex;
+    justify-content: space-around;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 20;
+    padding: 0.65rem 0.75rem;
+    background: #fff;
+    border-top: 1px solid var(--color-subtle-edge, #e0e0e1);
+    box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.08);
+    text-align: center;
+
+    div {
+      display: flex;
+      flex-direction: column;
+    }
+    .stat-lbl {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #5c6370;
+    }
+    strong {
+      font-size: 1.15rem;
+    }
+  }
+}
+
+.schedule-hero {
+  .hero-title,
+  .hero-sub,
+  .meta-timestamp {
+    color: #ffffff;
+  }
+  .hero-btn {
+    min-height: 42px;
+    padding: 0 1.1rem;
+    border-radius: 10px;
+    border: 1.5px solid #ffffff;
+    font-weight: 700;
+    cursor: pointer;
+    background: rgba(255, 255, 255, 0.14);
+    border-color: #ffffff;
+    color: #ffffff;
+
+    &:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.26);
+    }
+  }
+}

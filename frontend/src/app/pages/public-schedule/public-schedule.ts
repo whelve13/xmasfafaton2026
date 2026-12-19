@@ -27,6 +27,23 @@ const DAY_ORDER: Record<string, number> = {
   FRIDAY: 5,
   SATURDAY: 6,
   SUNDAY: 7,
+  MON: 1,
+  TUE: 2,
+  WED: 3,
+  THU: 4,
+  FRI: 5,
+  SAT: 6,
+  SUN: 7,
+};
+
+const DAY_LABELS: Record<string, string> = {
+  MON: 'Monday',
+  TUE: 'Tuesday',
+  WED: 'Wednesday',
+  THU: 'Thursday',
+  FRI: 'Friday',
+  SAT: 'Saturday',
+  SUN: 'Sunday',
 };
 
 export function parseTimeToMinutes(hhmm: string): number {
@@ -41,6 +58,10 @@ export function formatDayLabel(day: string): string {
   const clean = day.trim();
   if (!clean) {
     return 'Day';
+  }
+  const known = DAY_LABELS[clean.toUpperCase()];
+  if (known) {
+    return known;
   }
   return clean.charAt(0).toUpperCase() + clean.slice(1).toLowerCase();
 }
@@ -124,6 +145,7 @@ export class PublicScheduleComponent implements OnInit {
   readonly coverageFilter = signal<CoverageFilter>('ALL');
   readonly activeShift = signal<PublicShift | null>(null);
   readonly copiedLink = signal<boolean>(false);
+  readonly refreshing = signal<boolean>(false);
 
   readonly formatDay = formatDayLabel;
   readonly getInitials = initialsOf;
@@ -224,6 +246,10 @@ export class PublicScheduleComponent implements OnInit {
       this.route.snapshot.queryParamMap.get('publicId') ??
       this.route.snapshot.queryParamMap.get('id');
 
+    if (isPlatformBrowser(this.platformId) && window.matchMedia?.('(max-width: 640px)').matches) {
+      this.viewMode.set('agenda');
+    }
+
     if (paramId) {
       this.publicIdInput.set(paramId);
       void this.loadSchedule(paramId);
@@ -247,12 +273,37 @@ export class PublicScheduleComponent implements OnInit {
     } catch (err) {
       this.schedule.set(null);
       if (err instanceof HttpErrorResponse && err.status === 404) {
-        this.errorMessage.set('This public schedule was not found or has been withdrawn.');
+        this.errorMessage.set('This schedule is not available. The link may be wrong or the organizer withdrew it.');
       } else {
         this.errorMessage.set('Could not load the public schedule. Please check the link and try again.');
       }
     } finally {
       this.loading.set(false);
+    }
+  }
+
+  /** Refetches the published schedule; worked hours update live, names stay frozen until republished. */
+  async refresh(): Promise<void> {
+    const id = this.schedule()?.publicId ?? this.publicIdInput().trim();
+    if (!id || this.refreshing()) {
+      return;
+    }
+    this.refreshing.set(true);
+    const day = this.selectedDay();
+    try {
+      const data = await firstValueFrom(this.api.getSchedule(id));
+      this.schedule.set(data);
+      this.errorMessage.set(null);
+      this.selectedDay.set(this.days().includes(day) ? day : (this.days()[0] ?? ''));
+    } catch (err) {
+      this.schedule.set(null);
+      this.errorMessage.set(
+        err instanceof HttpErrorResponse && err.status === 404
+          ? 'This schedule is not available. The link may be wrong or the organizer withdrew it.'
+          : 'Could not refresh the schedule. Please try again.'
+      );
+    } finally {
+      this.refreshing.set(false);
     }
   }
 
