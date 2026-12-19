@@ -51,6 +51,13 @@
             }
           },
           "configurations": {
+            "local": {
+              "server": false,
+              "ssr": false,
+              "outputMode": "static",
+              "optimization": { "scripts": true, "styles": true, "fonts": false },
+              "outputHashing": "all"
+            },
             "production": {
               "fileReplacements": [
                 {
