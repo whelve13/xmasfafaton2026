@@ -1,4 +1,48 @@
 {
+  "ENROLLED_VOLUNTEERS": {
+    "BACK": "Back",
+    "EYEBROW": "Event attendance",
+    "TITLE": "Enrolled volunteers",
+    "SUBTITLE": "Attendance updates automatically when a volunteer's QR code is scanned. Unscanned entries become absent once the event ends.",
+    "REFRESH_ARIA": "Refresh list",
+    "FILTER_ARIA": "Filter by attendance status",
+    "FILTERS": {
+      "ALL": "All",
+      "PENDING": "Pending",
+      "PRESENT": "Present",
+      "LATE": "Late",
+      "ABSENT": "Absent"
+    },
+    "SEARCH_PLACEHOLDER": "Search by name, source...",
+    "LOADING": "Loading enrolled volunteers...",
+    "EMPTY_TITLE": "No volunteers found",
+    "EMPTY_NONE": "No one is enrolled yet. Volunteers can sign up through the portal.",
+    "EMPTY_FILTERED": "Try clearing the search query or selecting a different status filter.",
+    "TABLE": {
+      "VOLUNTEER": "Volunteer",
+      "EMAIL": "Email",
+      "SOURCE": "Source",
+      "STATUS": "Status",
+      "CHECKED_IN": "Checked in"
+    },
+    "SOURCES": {
+      "PORTAL": "Portal",
+      "CSV": "CSV",
+      "BOTH": "Portal + CSV"
+    },
+    "STATUSES": {
+      "PENDING": "Pending",
+      "PRESENT": "Present",
+      "LATE": "Late",
+      "ABSENT": "Absent"
+    },
+    "ERRORS": {
+      "MISSING_EVENT_ID": "Missing event identifier in the URL.",
+      "FORBIDDEN": "You do not have permission to view enrolled volunteers for this event.",
+      "LOAD_FAILED": "Could not load enrolled volunteers.",
+      "UNEXPECTED": "An unexpected error occurred. Please try again."
+    }
+  },
   "NAV": {
     "PROJECTS": "Projects",
     "CALENDAR": "Calendar",
