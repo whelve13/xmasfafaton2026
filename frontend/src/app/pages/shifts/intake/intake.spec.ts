@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { TranslationService } from '../../../service/translation.service';
 import { IntakePage } from './intake';
 
 describe('IntakePage', () => {
@@ -16,6 +17,7 @@ describe('IntakePage', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideRouter([]),
+        { provide: TranslationService, useValue: { translate: (key: string) => key } },
         {
           provide: ActivatedRoute,
           useValue: {
@@ -30,6 +32,12 @@ describe('IntakePage', () => {
   });
 
   afterEach(() => http.verify());
+
+  function loadRoster() {
+    const request = http.expectOne(path + '/roster-data');
+    expect(request.request.method).toBe('GET');
+    request.flush([]);
+  }
 
   function preview() {
     const fixture = TestBed.createComponent(IntakePage);
@@ -61,6 +69,7 @@ describe('IntakePage', () => {
       ],
     });
     fixture.detectChanges();
+    loadRoster();
     return fixture;
   }
 
@@ -88,6 +97,7 @@ describe('IntakePage', () => {
     expect(req.request.body.expectedRevision).toBe(3);
     expect(req.request.body.corrections[0].windows[0].start).toBe('09:00');
     req.flush({ revision: 4, imported: 1, added: 1, skipped: 0, shifts: 1 });
+    loadRoster();
     expect(revisions).toEqual([4]);
     expect(page.preview()).toBeNull();
   });
@@ -197,6 +207,7 @@ describe('IntakePage', () => {
       ],
     });
     fixture.detectChanges();
+    loadRoster();
     return fixture;
   }
 
@@ -344,6 +355,7 @@ describe('IntakePage', () => {
     expect(claraEdit.skip).toBe(true);
     expect(claraEdit.email).toBeUndefined();
     req.flush({ revision: 1, imported: 1, added: 0, skipped: 3, shifts: 2 });
+    loadRoster();
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('0 noi');
     expect(fixture.nativeElement.textContent).toContain('1 voluntari disponibili');
@@ -396,6 +408,7 @@ describe('IntakePage', () => {
     );
     expect(claraEdit.windows).toEqual([{ day: 'SAT', start: '10:00', end: '14:00' }]);
     req.flush({ revision: 2, imported: 3, added: 1, skipped: 1, shifts: 2 });
+    loadRoster();
   });
 
   it('keeps edited volunteer visible under an active filter until editing is finished or card closed', () => {

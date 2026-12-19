@@ -58,7 +58,9 @@ class EventTrashController(
                 lastModifiedBy = actor
             )
         )
-        return ResponseEntity.ok(mapOf("id" to eventId, "status" to EventStatus.DRAFT.name, "trashedAt" to now.toString()))
+        return ResponseEntity.ok(
+            mapOf("id" to eventId, "status" to EventStatus.DRAFT.name, "trashedAt" to now.toString())
+        )
     }
 
     @PostMapping("/{eventId}/recover")

@@ -18,6 +18,7 @@ export interface MyShiftItem {
   status: string;
   minutes: number;
   checkInCode?: string | null;
+  date?: string | null;
 }
 
 export interface MyEventShifts {
@@ -26,6 +27,17 @@ export interface MyEventShifts {
   shifts: MyShiftItem[];
   totalMinutes: number;
   total: string;
+  startDate?: string | null;
+  location?: string | null;
+}
+
+export interface CoordinatedEvent {
+  eventId: string;
+  title: string | null;
+  allShifts?: boolean;
+  shiftIds: string[];
+  startDate?: string | null;
+  location?: string | null;
 }
 
 export function extractIcsFileName(
@@ -68,6 +80,10 @@ export class MyShiftsService {
 
   getMine(): Observable<MyEventShifts[]> {
     return this.http.get<MyEventShifts[]>(`${this.base}/mine`);
+  }
+
+  getCoordinated(): Observable<CoordinatedEvent[]> {
+    return this.http.get<CoordinatedEvent[]>(`${this.base}/coordinated`);
   }
 
   downloadIcs(eventId?: string, shiftId?: string): Observable<HttpResponse<Blob>> {
