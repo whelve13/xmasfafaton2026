@@ -78,12 +78,33 @@ class EnrollmentFeatureTest {
         users: List<User> = emptyList()
     ): Harness {
         val enrollmentStore = initialEnrollments.toMutableList()
-        var nextId = 1
         val sentEmails = mutableListOf<Pair<String, String>>()
         val failEmails = mutableSetOf<String>()
-        val usersById = users.associateBy { it.id }
 
-        val enrollmentRepo = Proxy.newProxyInstance(
+        val eventService = Proxy.newProxyInstance(
+            EventService::class.java.classLoader,
+            arrayOf(EventService::class.java)
+        ) { _, method, _ -> error("Unexpected EventService call: ${method.name}") } as EventService
+
+        val userService = Proxy.newProxyInstance(
+            UserService::class.java.classLoader,
+            arrayOf(UserService::class.java)
+        ) { _, method, _ -> error("Unexpected UserService call: ${method.name}") } as UserService
+
+        val service = EnrollmentServiceImpl(
+            enrollmentRepository = enrollmentRepository(enrollmentStore),
+            eventRepository = eventRepository(),
+            eventService = eventService,
+            userRepository = userRepository(users),
+            userService = userService,
+            emailService = emailService(sentEmails, failEmails)
+        )
+        return Harness(service, enrollmentStore, sentEmails, failEmails)
+    }
+
+    private fun enrollmentRepository(enrollmentStore: MutableList<Enrollment>): EnrollmentRepository {
+        var nextId = 1
+        return Proxy.newProxyInstance(
             EnrollmentRepository::class.java.classLoader,
             arrayOf(EnrollmentRepository::class.java)
         ) { _, method, args ->
@@ -109,8 +130,10 @@ class EnrollmentFeatureTest {
                 else -> error("Unexpected EnrollmentRepository call: ${method.name}")
             }
         } as EnrollmentRepository
+    }
 
-        val eventRepo = Proxy.newProxyInstance(
+    private fun eventRepository(): EventRepository {
+        return Proxy.newProxyInstance(
             EventRepository::class.java.classLoader,
             arrayOf(EventRepository::class.java)
         ) { _, method, args ->
@@ -119,8 +142,11 @@ class EnrollmentFeatureTest {
                 else -> error("Unexpected EventRepository call: ${method.name}")
             }
         } as EventRepository
+    }
 
-        val userRepo = Proxy.newProxyInstance(
+    private fun userRepository(users: List<User>): UserRepository {
+        val usersById = users.associateBy { it.id }
+        return Proxy.newProxyInstance(
             UserRepository::class.java.classLoader,
             arrayOf(UserRepository::class.java)
         ) { _, method, args ->
@@ -130,18 +156,12 @@ class EnrollmentFeatureTest {
                 else -> error("Unexpected UserRepository call: ${method.name}")
             }
         } as UserRepository
+    }
 
-        val eventService = Proxy.newProxyInstance(
-            EventService::class.java.classLoader,
-            arrayOf(EventService::class.java)
-        ) { _, method, _ -> error("Unexpected EventService call: ${method.name}") } as EventService
-
-        val userService = Proxy.newProxyInstance(
-            UserService::class.java.classLoader,
-            arrayOf(UserService::class.java)
-        ) { _, method, _ -> error("Unexpected UserService call: ${method.name}") } as UserService
-
-        val emailService = Proxy.newProxyInstance(
+    private fun emailService(
+        sentEmails: MutableList<Pair<String, String>>, failEmails: MutableSet<String>
+    ): EmailService {
+        return Proxy.newProxyInstance(
             EmailService::class.java.classLoader,
             arrayOf(EmailService::class.java)
         ) { _, method, args ->
@@ -156,16 +176,6 @@ class EnrollmentFeatureTest {
                 else -> error("Unexpected EmailService call: ${method.name}")
             }
         } as EmailService
-
-        val service = EnrollmentServiceImpl(
-            enrollmentRepository = enrollmentRepo,
-            eventRepository = eventRepo,
-            eventService = eventService,
-            userRepository = userRepo,
-            userService = userService,
-            emailService = emailService
-        )
-        return Harness(service, enrollmentStore, sentEmails, failEmails)
     }
 
     private data class Harness(
