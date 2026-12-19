@@ -4,6 +4,9 @@ import com.project.volunteer.event.repository.EventRepository
 import com.project.volunteer.shifts.intake.IntakeStore
 import com.project.volunteer.users.UserStatus
 import com.project.volunteer.users.repository.UserRepository
+import java.time.Clock
+import java.time.ZoneId
+import org.springframework.beans.factory.annotation.Value
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
@@ -55,8 +58,25 @@ class PlannerConfiguration {
         { id -> events.findById(id).map { it.details.title.ro }.orElse(null) }
 
     @Bean
-    fun attendanceService(kit: PlanKit, access: PlanAccess, store: PlanStore, events: EventRepository) =
-        AttendanceService(kit, access, store, titles(events))
+    fun attendanceService(
+        kit: PlanKit,
+        access: PlanAccess,
+        store: PlanStore,
+        events: EventRepository,
+        @Value("\${shifts.notifications.zone:$DEFAULT_SHIFT_TIMEZONE}") zone: String
+    ): AttendanceService {
+        val zoneId = ZoneId.of(zone)
+        val meta: (String) -> CalendarEventMeta = { id ->
+            events.findById(id).map {
+                CalendarEventMeta(
+                    title = it.details.title.ro,
+                    startDate = it.details.startTime.atZone(zoneId).toLocalDate(),
+                    location = it.details.location
+                )
+            }.orElse(CalendarEventMeta())
+        }
+        return AttendanceService(kit, access, store, titles(events), Clock.systemUTC(), meta, zoneId)
+    }
 
     @Bean
     fun publicationService(kit: PlanKit, access: PlanAccess, store: PlanStore, events: EventRepository) =

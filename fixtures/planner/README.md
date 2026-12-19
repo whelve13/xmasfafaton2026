@@ -40,6 +40,7 @@ Base `/api/v1/events/{eventId}/shifts`, all need a login unless noted.
 | Organizer | `GET /hours` | Minutes per person and event total (provisional) |
 | Organizer | `GET`, `POST`, `DELETE /publication` | State, publish or republish (same link), withdraw |
 | Volunteer | `GET /api/v1/shifts/mine` | Own shifts and minutes across events |
+| Volunteer | `GET /api/v1/shifts/mine.ics`, `/mine/{eventId}.ics`, `/mine/{eventId}/{shiftId}.ics` | RFC 5545 `.ics` calendar download for own assigned shifts (UTC from `shifts.notifications.zone`, default `Europe/Chisinau`, `-PT30M` reminder, no contacts or check-in codes) |
 | Coordinator | `GET /api/v1/shifts/coordinated` | Events and shift scope granted |
 | Anyone | `GET /api/v1/public/schedule/{publicId}` | Published shifts, first names, coverage, total minutes |
 
