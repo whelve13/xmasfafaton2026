@@ -1,6 +1,7 @@
 package com.project.volunteer.users.controller
 
 import com.project.volunteer.config.jwt.Principal
+import com.project.volunteer.users.ConsumeLoginTokenApi
 import com.project.volunteer.users.CreateUserApi
 import com.project.volunteer.users.LoginResponseApi
 import com.project.volunteer.users.LoginUserApi
@@ -115,6 +116,12 @@ class UserController(
     @Operation(summary = "Login user normally and checks ia 2FA is enabled")
     fun login(@Valid @RequestBody input: LoginUserApi): LoginResponseApi {
         return userService.login(input)
+    }
+
+    @PostMapping("/auth/login-token/consume")
+    @Operation(summary = "Consume a single-use post-registration login token")
+    fun consumeLoginToken(@Valid @RequestBody input: ConsumeLoginTokenApi): UserApi {
+        return userService.consumeLoginToken(input.token)
     }
 }
 

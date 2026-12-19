@@ -22,6 +22,14 @@ export type ValidateRegistrationOtpMutationVariables = Exact<{
 
 export type ValidateRegistrationOtpMutation = { validateRegistrationOtp: { id: string, email: string, status: Types.UserStatus } };
 
+export type ConfirmRegistrationOtpMutationVariables = Exact<{
+  email: string;
+  otp: string;
+}>;
+
+
+export type ConfirmRegistrationOtpMutation = { confirmRegistrationOtp: { loginToken: string, user: { id: string, email: string, status: Types.UserStatus } } };
+
 export type ResendRegistrationOtpMutationVariables = Exact<{
   email: string;
 }>;
@@ -88,6 +96,29 @@ export const ValidateRegistrationOtpDocument = gql`
   })
   export class ValidateRegistrationOtpGQL extends Apollo.Mutation<ValidateRegistrationOtpMutation, ValidateRegistrationOtpMutationVariables> {
     override document = ValidateRegistrationOtpDocument;
+    override client = 'public';
+    constructor(apollo: Apollo.Apollo) {
+      super(apollo);
+    }
+  }
+export const ConfirmRegistrationOtpDocument = gql`
+    mutation ConfirmRegistrationOtp($email: String!, $otp: String!) {
+  confirmRegistrationOtp(email: $email, otp: $otp) {
+    user {
+      id
+      email
+      status
+    }
+    loginToken
+  }
+}
+    `;
+
+  @Injectable({
+    providedIn: 'root'
+  })
+  export class ConfirmRegistrationOtpGQL extends Apollo.Mutation<ConfirmRegistrationOtpMutation, ConfirmRegistrationOtpMutationVariables> {
+    override document = ConfirmRegistrationOtpDocument;
     override client = 'public';
     constructor(apollo: Apollo.Apollo) {
       super(apollo);

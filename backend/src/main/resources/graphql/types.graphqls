@@ -23,6 +23,11 @@ type User {
     biography: String
 }
 
+type RegistrationConfirmation {
+    user: User!
+    loginToken: String!
+}
+
 type GenericPayload {
     status: GenericStatus
 }

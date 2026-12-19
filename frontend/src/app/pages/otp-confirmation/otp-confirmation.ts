@@ -6,8 +6,8 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { APP_ROUTES } from '../../config/routes.config';
 import {
+  ConfirmRegistrationOtpGQL,
   ResendRegistrationOtpGQL,
-  ValidateRegistrationOtpGQL,
 } from '../../core/graphql/services.public';
 import { CombinedGraphQLErrors } from '@apollo/client/errors';
 import { AuthService } from '../../service/auth.service';
@@ -27,7 +27,7 @@ import { AuthService } from '../../service/auth.service';
 })
 export class OtpConfirmationComponent implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
-  private readonly validateRegistrationOtpGQL = inject(ValidateRegistrationOtpGQL);
+  private readonly confirmRegistrationOtpGQL = inject(ConfirmRegistrationOtpGQL);
   private readonly resendRegistrationOtpGQL = inject(ResendRegistrationOtpGQL);
   private readonly authService = inject(AuthService);
 
@@ -78,7 +78,7 @@ export class OtpConfirmationComponent implements OnInit, OnDestroy {
     this.errorMessage.set(null);
     this.successMessage.set(null);
 
-    this.validateRegistrationOtpGQL
+    this.confirmRegistrationOtpGQL
       .mutate({
         variables: {
           email: this.email().trim(),
@@ -88,13 +88,17 @@ export class OtpConfirmationComponent implements OnInit, OnDestroy {
       .subscribe({
         next: (result) => {
           this.isLoading.set(false);
-          if (result.data?.validateRegistrationOtp) {
+          const confirmation = result.data?.confirmRegistrationOtp;
+          if (confirmation) {
             this.successMessage.set(
-              'Email verificat cu succes! Te redirecționăm la autentificare...',
+              'Email verificat cu succes! Te redirecționăm în aplicație...',
             );
             setTimeout(() => {
-              this.authService.login(`${window.location.origin}/`);
-            }, 1500);
+              this.authService.loginWithToken(
+                confirmation.loginToken,
+                `${window.location.origin}/`,
+              );
+            }, 800);
           } else if (result.error) {
             this.errorMessage.set(result.error.message);
           }

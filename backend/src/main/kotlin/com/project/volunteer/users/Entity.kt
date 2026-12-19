@@ -29,6 +29,9 @@ data class User(
     @Indexed(expireAfter = "0s")
     val registrationExpiresAt: Instant? = null,
     val registrationOtpAttempts: Int = 0,
+    @Indexed(sparse = true)
+    val registrationLoginTokenHash: String? = null,
+    val registrationLoginTokenExpiresAt: Instant? = null,
     val forceResetPassword: Boolean = false,
     val language: LanguageApi = LanguageApi.RO,
     val notificationsEnabled: Boolean = true,

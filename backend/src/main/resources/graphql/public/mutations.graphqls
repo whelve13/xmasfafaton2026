@@ -1,5 +1,6 @@
 type Mutation {
     createUser(input: CreateUserInput!): User!
     validateRegistrationOtp(email: String!, otp: String!): User!
+    confirmRegistrationOtp(email: String!, otp: String!): RegistrationConfirmation!
     resendRegistrationOtp(email: String!): Boolean!
 }

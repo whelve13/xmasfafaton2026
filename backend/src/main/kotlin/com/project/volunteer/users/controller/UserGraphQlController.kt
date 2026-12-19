@@ -3,6 +3,7 @@ package com.project.volunteer.users.controller
 import com.project.volunteer.config.jwt.Principal
 import com.project.volunteer.config.toLanguageApi
 import com.project.volunteer.graphql.model.CreateUserInputGQL
+import com.project.volunteer.graphql.model.RegistrationConfirmationGQL
 import com.project.volunteer.graphql.model.UpdateUserInputGQL
 import com.project.volunteer.graphql.model.UpdateUserPreferencesInputGQL
 import com.project.volunteer.graphql.model.UserGQL
@@ -26,6 +27,7 @@ import org.springframework.stereotype.Controller
 import org.springframework.web.bind.annotation.GetMapping
 
 @Controller
+@SuppressWarnings("TooManyFunctions")
 class UserGraphQlController(
     private val userService: UserService
 ) {
@@ -71,6 +73,21 @@ class UserGraphQlController(
                 otp = otp
             )
             .toUserGql()
+    }
+
+    @MutationMapping
+    fun confirmRegistrationOtp(
+        @Argument email: String,
+        @Argument otp: String
+    ): RegistrationConfirmationGQL {
+        val confirmation = userService.confirmRegistrationOtp(
+            email = email,
+            otp = otp
+        )
+        return RegistrationConfirmationGQL(
+            confirmation.user.toUserGql(),
+            confirmation.loginToken
+        )
     }
 
     @MutationMapping
