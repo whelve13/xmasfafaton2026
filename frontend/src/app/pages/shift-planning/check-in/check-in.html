@@ -1,0 +1,216 @@
+<section class="checkin-page" aria-label="Mobile Volunteer Check-In">
+  <header class="checkin-header">
+    <div class="header-top">
+      <div>
+        <h1 class="page-title">Shift Check-In</h1>
+        <p class="page-subtitle">Tap Present, Late, or Absent to record attendance and hours.</p>
+      </div>
+      <div class="hours-pill" aria-live="polite">
+        <span class="hours-label">Shift hours</span>
+        <strong class="hours-value">{{ shiftTotalLabel() }}</strong>
+        @if (eventHours(); as eh) {
+          <span class="hours-event-total">Event total: {{ eh.totalLabel }}</span>
+        }
+      </div>
+    </div>
+
+    @if (shifts().length > 0) {
+      <div class="shift-tabs" role="tablist" aria-label="Shifts">
+        @for (entry of shifts(); track entry.shift.shiftId) {
+          <button
+            type="button"
+            role="tab"
+            class="shift-tab"
+            [class.active]="selectedShiftId() === entry.shift.shiftId"
+            [attr.aria-selected]="selectedShiftId() === entry.shift.shiftId"
+            (click)="selectShift(entry.shift.shiftId)"
+          >
+            <span class="shift-post">{{ entry.shift.post }}</span>
+            <span class="shift-meta">{{ entry.shift.day }} · {{ entry.shift.start }}–{{ entry.shift.end }}</span>
+            <span class="shift-count">
+              {{ entry.counts.present + entry.counts.late }}/{{ entry.assigned }} checked in
+            </span>
+          </button>
+        }
+      </div>
+    }
+
+    <div class="toolbar">
+      <input
+        type="search"
+        class="search-input"
+        placeholder="Search volunteer by name..."
+        aria-label="Search volunteer"
+        [ngModel]="searchQuery()"
+        (ngModelChange)="searchQuery.set($event)"
+      />
+
+      <div class="filter-chips" role="group" aria-label="Filter by status">
+        @for (f of ['ALL', 'PENDING', 'PRESENT', 'LATE', 'ABSENT']; track f) {
+          <button
+            type="button"
+            class="filter-chip"
+            [class.active]="statusFilter() === f"
+            (click)="statusFilter.set($any(f))"
+          >
+            {{ f === 'ALL' ? 'All' : (f | titlecase) }}
+          </button>
+        }
+      </div>
+    </div>
+  </header>
+
+  @if (errorMessage(); as err) {
+    <div class="banner banner-error" role="alert">
+      <span>{{ err }}</span>
+      <button type="button" class="banner-close" (click)="errorMessage.set(null)" aria-label="Dismiss error">×</button>
+    </div>
+  }
+
+  @if (noticeMessage(); as note) {
+    <div class="banner banner-info" role="status">
+      <span>{{ note }}</span>
+      <button type="button" class="banner-close" (click)="noticeMessage.set(null)" aria-label="Dismiss notice">×</button>
+    </div>
+  }
+
+  @if (undoAction(); as undo) {
+    <div class="undo-bar" role="status">
+      <span>Updated <strong>{{ undo.label }}</strong>.</span>
+      <button type="button" class="undo-btn" (click)="undoLastAction()">Undo</button>
+    </div>
+  }
+
+  @if (loadingShifts() || loadingRoster()) {
+    <div class="state-box" aria-busy="true">Loading roster...</div>
+  } @else if (!roster()) {
+    <div class="state-box">No shifts available for check-in on this event.</div>
+  } @else if (filteredRows().length === 0) {
+    <div class="state-box">No volunteers match your search or filter.</div>
+  } @else {
+    <div class="roster-list">
+      @for (row of filteredRows(); track row.personId) {
+        <article class="volunteer-card" [attr.data-status]="row.status">
+          <div class="card-top">
+            <div class="volunteer-info">
+              <h2 class="volunteer-name">{{ row.label }}</h2>
+              <div class="volunteer-meta">
+                <span class="status-badge" [attr.data-status]="row.status">{{ row.status }}</span>
+                @if (row.arrival) {
+                  <span class="meta-chip">Arrived {{ row.arrival }}</span>
+                }
+                <span class="meta-chip hours-chip">{{ formatMinutes(row.minutes) }}</span>
+              </div>
+            </div>
+
+            @if (row.status !== 'PENDING') {
+              <button
+                type="button"
+                class="reset-btn"
+                [disabled]="isSaving(row.personId)"
+                (click)="markStatus(row, 'PENDING')"
+                title="Reset to pending"
+              >
+                Reset
+              </button>
+            }
+          </div>
+
+          <div class="action-grid">
+            <button
+              type="button"
+              class="action-btn btn-present"
+              [class.selected]="row.status === 'PRESENT'"
+              [disabled]="isSaving(row.personId)"
+              (click)="markStatus(row, 'PRESENT')"
+            >
+              Present
+            </button>
+
+            <button
+              type="button"
+              class="action-btn btn-late"
+              [class.selected]="row.status === 'LATE' || latePickerPersonId() === row.personId"
+              [disabled]="isSaving(row.personId)"
+              (click)="openLatePicker(row)"
+            >
+              Late
+            </button>
+
+            <button
+              type="button"
+              class="action-btn btn-absent"
+              [class.selected]="row.status === 'ABSENT'"
+              [disabled]="isSaving(row.personId)"
+              (click)="markStatus(row, 'ABSENT')"
+            >
+              Absent
+            </button>
+          </div>
+
+          @if (latePickerPersonId() === row.personId) {
+            <div class="late-picker">
+              <label class="late-label" [for]="'late-' + row.personId">Arrival time (HH:mm)</label>
+              <div class="late-controls">
+                <input
+                  [id]="'late-' + row.personId"
+                  type="time"
+                  class="time-input"
+                  [ngModel]="lateTimeInput()"
+                  (ngModelChange)="lateTimeInput.set($event)"
+                />
+                <button
+                  type="button"
+                  class="late-save-btn"
+                  [disabled]="isSaving(row.personId)"
+                  (click)="markStatus(row, 'LATE', lateTimeInput())"
+                >
+                  Save Late
+                </button>
+                <button type="button" class="late-cancel-btn" (click)="cancelLatePicker()">Cancel</button>
+              </div>
+            </div>
+          }
+
+          @if (row.status === 'ABSENT') {
+            <div class="absence-extra">
+              <button type="button" class="replacement-trigger" (click)="openReplacements()">
+                Find Conflict-Free Replacement
+              </button>
+            </div>
+          }
+        </article>
+      }
+    </div>
+  }
+
+  @if (replacementsShiftId()) {
+    <aside class="replacements-panel" aria-label="Eligible Replacements">
+      <div class="panel-header">
+        <h3>Conflict-Free Replacements</h3>
+        <button type="button" class="banner-close" (click)="closeReplacements()" aria-label="Close">×</button>
+      </div>
+      @if (loadingReplacements()) {
+        <p class="panel-note">Finding available volunteers...</p>
+      } @else if (replacements().length === 0) {
+        <p class="panel-note">No conflict-free replacements available for this shift.</p>
+      } @else {
+        <ul class="replacement-list">
+          @for (cand of replacements(); track cand.personId) {
+            <li class="replacement-item">
+              <span>{{ cand.name ?? cand.label ?? cand.personId }}</span>
+              <button
+                type="button"
+                class="cover-btn"
+                [disabled]="coveringId() !== null"
+                (click)="assignReplacement(cand)"
+              >
+                {{ coveringId() === cand.personId ? 'Adding...' : 'Cover Shift' }}
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    </aside>
+  }
+</section>
