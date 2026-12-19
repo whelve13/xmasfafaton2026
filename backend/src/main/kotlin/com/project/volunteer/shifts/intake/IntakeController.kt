@@ -5,7 +5,10 @@ import org.springframework.http.CacheControl
 import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
 import org.springframework.http.converter.HttpMessageNotReadableException
+import org.springframework.http.ContentDisposition
+import org.springframework.http.HttpHeaders
 import org.springframework.web.bind.annotation.ExceptionHandler
+import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
@@ -40,6 +43,19 @@ class IntakeController(private val service: ImportService) {
     fun commit(@PathVariable eventId: String, @RequestBody request: CommitRequest,
         principal: java.security.Principal?) =
         service.commit(eventId, actor(principal), request)
+
+    // Problems found in this organizer's own preview. Contains no names, contacts, ages, notes or raw answers.
+    @GetMapping("/preview/{previewId}/issues.csv")
+    fun issues(@PathVariable eventId: String, @PathVariable previewId: String,
+        principal: java.security.Principal?): ResponseEntity<ByteArray> {
+        val csv = service.issuesReport(eventId, actor(principal), previewId)
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+            .contentType(MediaType.parseMediaType("text/csv;charset=UTF-8"))
+            .header(HttpHeaders.CONTENT_DISPOSITION,
+                ContentDisposition.attachment().filename("probleme-import.csv").build().toString())
+            .header("X-Content-Type-Options", "nosniff")
+            .body(csv)
+    }
 
     @ExceptionHandler(IntakeError::class)
     fun problem(error: IntakeError) = ResponseEntity.status(error.status)

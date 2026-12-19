@@ -24,7 +24,7 @@ data class IntakeDraft(
 private val mail = Regex("""[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+""")
 internal fun emailKey(value: String) = value.trim().lowercase().takeIf { mail.matches(it) }
 internal fun phoneKey(value: String): String? {
-    val number = value.replace(Regex("""[\s\u00a0().-]"""), "")
+    val number = value.replace(Regex("""[\s\u00a0().-]"""), "").replace(Regex("^00(?=[1-9])"), "+")
     return when {
         number.matches(Regex("""0[1-9]\d{7}""")) -> "+373" + number.drop(1)
         number.matches(Regex("""\+?373[1-9]\d{7}""")) -> "+" + number.removePrefix("+")
@@ -37,7 +37,7 @@ internal fun Signup.keys() = listOfNotNull(emailKey(email), phoneKey(phone))
 
 private val timestamps = listOf("uuuu-MM-dd HH:mm[:ss]", "dd.MM.uuuu HH:mm[:ss]", "dd/MM/uuuu HH:mm[:ss]")
     .map { DateTimeFormatter.ofPattern(it).withResolverStyle(java.time.format.ResolverStyle.STRICT) }
-private fun timestamp(raw: String) = timestamps.firstNotNullOfOrNull {
+internal fun timestamp(raw: String) = timestamps.firstNotNullOfOrNull {
     runCatching { LocalDateTime.parse(raw.replace('T', ' '), it) }.getOrNull()
 }
 
@@ -96,7 +96,7 @@ private fun review(group: List<Signup>, parser: Availability,
     return PersonReview(
         id, name,
         newest { emailKey(it.email).orEmpty() }, newest { phoneKey(it.phone).orEmpty() },
-        newest(Signup::age), newest(Signup::shirt), newest(Signup::notes),
+        newest { validAge(it.age).orEmpty() }, newest(Signup::shirt), newest(Signup::notes),
         post.takeIf { fold(it) in posts }.orEmpty(), raw, windows, rows, matches, warnings
     )
 }
@@ -112,12 +112,14 @@ private fun personId(keys: List<String>, known: Map<String, String>, eventId: St
 
 internal fun parseSignups(volunteers: ByteArray, issues: MutableList<Issue>) =
     readCsv(volunteers, "volunteers", issues).map {
+        ignoredValues(it).forEach { message -> issues += Issue("volunteers", it.line, message) }
         Signup(it.line, it["timestamp"], it["name"], it["email"], it["phone"], it["age"],
             it["availability"], it["preferred post"], it["shirt"], it["notes"])
     }
 
 internal fun prepare(
-    volunteers: ByteArray, shifts: ByteArray, known: Map<String, String> = emptyMap(), eventId: String = "E-DEMO"
+    volunteers: ByteArray, shifts: ByteArray, known: Map<String, String> = emptyMap(), eventId: String = "E-DEMO",
+    anonymous: Map<Signup, List<String>> = emptyMap(), stored: Set<String> = emptySet()
 ): IntakeDraft {
     val issues = mutableListOf<Issue>()
     val slots = parseShifts(readCsv(shifts, "shifts", issues), issues)
@@ -126,7 +128,8 @@ internal fun prepare(
     if (rows.isEmpty()) invalid("Nu există înscrieri valide. Verificați rândurile și ghilimelele.")
     val parser = Availability(slots)
     val posts = slots.map { fold(it.post) }.toSet()
-    val people = mergePeople(rows).map { review(it, parser, posts, eventId, known) }
+    val people = reconcileAnonymous(
+        mergePeople(rows).map { review(it, parser, posts, eventId, known) }, anonymous, stored, eventId)
     if (people.distinctBy { it.personId }.size != people.size)
         invalid("O identitate existentă apare în grupuri separate. Verificați contactele.")
     val parseIssues = issues.toList()

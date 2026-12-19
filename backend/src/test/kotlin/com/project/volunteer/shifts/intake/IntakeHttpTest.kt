@@ -86,7 +86,7 @@ class IntakeHttpTest {
     }
 
     @Test fun isolatedMongoRoundTrip() {
-        val uri = System.getProperty("ion.test.uri").orEmpty()
+        val uri = (System.getProperty("ion.test.uri") ?: System.getenv("ION_TEST_URI")).orEmpty()
         assumeTrue(uri.startsWith("mongodb://127.0.0.1:"))
         MongoClients.create(uri).use { client ->
             val mongo = MongoTemplate(client, "ion_disposable")
