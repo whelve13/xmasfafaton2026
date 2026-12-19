@@ -213,3 +213,55 @@
     }
   }
 }
+
+.trash-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.65rem 1.25rem;
+  background: #fff6f2;
+  border-top: 1px solid #ffd5c2;
+  color: #b53808;
+  font-size: 0.8rem;
+  font-weight: 700;
+
+  mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.footer-btn.danger-btn {
+  background: #fee2e2;
+  color: #b91c1c;
+
+  &:hover {
+    background: #fecaca;
+  }
+}
+
+.icon-trash-btn {
+  flex: 0 0 auto;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(185, 28, 28, 0.22);
+  background: #ffffff;
+  color: #b91c1c;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+
+  mat-icon {
+    font-size: 19px;
+    width: 19px;
+    height: 19px;
+  }
+
+  &:hover {
+    background: #fef2f2;
+    border-color: #dc2626;
+  }
+}

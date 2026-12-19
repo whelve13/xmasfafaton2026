@@ -23,11 +23,12 @@ data class StoredPerson(
     val notes: String?, val sourceRows: List<Int>, val review: List<ReviewFlag>,
     val intake: PersonReview?, val skipped: Boolean = false,
     // Null on records written before these flags existed.
-    val manualWindows: Boolean? = null, val manualSkip: Boolean? = null
+    val manualWindows: Boolean? = null, val manualSkip: Boolean? = null,
+    val shirtSize: String? = null
 ) {
     constructor(p: Person, original: PersonReview, skip: Boolean, manualWindows: Boolean, manualSkip: Boolean) : this(
         p.personId, p.displayName, p.preferredPost, p.windows, p.email, p.phone, p.age,
-        p.notes, p.sourceRows, p.review, original, skip, manualWindows, manualSkip
+        p.notes, p.sourceRows, p.review, original, skip, manualWindows, manualSkip, p.shirtSize
     )
 }
 

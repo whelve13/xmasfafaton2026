@@ -357,11 +357,130 @@
       }
       <button
         type="button"
+        class="btn-cluster-primary"
         [disabled]="busy() || !files().volunteers || !files().shifts"
         (click)="load()"
       >
-        {{ busy() ? 'Se verifică…' : 'Verificați fișierele' }}
+        {{ busy() ? ('SHIFT_UI.SAVING' | translate) : ('SHIFT_UI.UPDATE_BTN' | translate) }}
       </button>
+    </section>
+
+    <section class="roster-editor-card" aria-label="Imported volunteers table">
+      <div class="roster-editor-head">
+        <div>
+          <h2>{{ 'SHIFT_UI.ROSTER_TITLE' | translate }} ({{ savedRoster().length }})</h2>
+          <p class="roster-editor-sub">{{ 'SHIFT_UI.ROSTER_SUBTITLE' | translate }}</p>
+        </div>
+        <div class="roster-editor-actions">
+          <button type="button" class="btn-cluster-outline" (click)="addManualVolunteer()">
+            + {{ 'SHIFT_UI.ADD_VOLUNTEER' | translate }}
+          </button>
+          <button
+            type="button"
+            class="btn-cluster-primary"
+            [disabled]="rosterSaving()"
+            (click)="saveManualRoster()"
+          >
+            {{ rosterSaving() ? ('SHIFT_UI.SAVING' | translate) : ('SHIFT_UI.UPDATE_BTN' | translate) }}
+          </button>
+        </div>
+      </div>
+
+      @if (rosterMessage()) {
+        <p class="callout callout-success" role="status">{{ 'SHIFT_UI.UPDATED_SUCCESS' | translate }}</p>
+      }
+
+      @if (rosterLoading()) {
+        <p class="roster-empty">{{ 'MY_PROJECTS_NGO.LOADING' | translate }}</p>
+      } @else if (savedRoster().length === 0) {
+        <p class="roster-empty">{{ 'SHIFT_UI.EMPTY_ROSTER' | translate }}</p>
+      } @else {
+        <div class="roster-table-wrap">
+          <table class="roster-table">
+            <thead>
+              <tr>
+                <th>{{ 'SHIFT_UI.COL_NAME' | translate }}</th>
+                <th>{{ 'SHIFT_UI.COL_EMAIL' | translate }}</th>
+                <th>{{ 'SHIFT_UI.COL_PHONE' | translate }}</th>
+                <th>{{ 'SHIFT_UI.COL_POST' | translate }}</th>
+                <th>{{ 'SHIFT_UI.COL_SHIRT' | translate }}</th>
+                <th>{{ 'SHIFT_UI.COL_NOTES' | translate }}</th>
+                <th>{{ 'SHIFT_UI.COL_ACTIONS' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of savedRoster(); track $index) {
+                <tr>
+                  <td>
+                    <input
+                      type="text"
+                      class="cell-input"
+                      [ngModel]="row.displayName"
+                      (ngModelChange)="updateRosterField($index, 'displayName', $event)"
+                    />
+                  </td>
+                  <td>
+                    <input
+                      type="email"
+                      class="cell-input"
+                      [ngModel]="row.email"
+                      (ngModelChange)="updateRosterField($index, 'email', $event)"
+                    />
+                  </td>
+                  <td>
+                    <input
+                      type="text"
+                      class="cell-input"
+                      [ngModel]="row.phone"
+                      (ngModelChange)="updateRosterField($index, 'phone', $event)"
+                    />
+                  </td>
+                  <td>
+                    <input
+                      type="text"
+                      class="cell-input"
+                      [ngModel]="row.preferredPost"
+                      (ngModelChange)="updateRosterField($index, 'preferredPost', $event)"
+                    />
+                  </td>
+                  <td>
+                    <select
+                      class="cell-input cell-select"
+                      [ngModel]="row.shirtSize"
+                      (ngModelChange)="updateRosterField($index, 'shirtSize', $event)"
+                    >
+                      <option value="">-</option>
+                      <option value="XS">XS</option>
+                      <option value="S">S</option>
+                      <option value="M">M</option>
+                      <option value="L">L</option>
+                      <option value="XL">XL</option>
+                      <option value="XXL">XXL</option>
+                    </select>
+                  </td>
+                  <td>
+                    <input
+                      type="text"
+                      class="cell-input"
+                      [ngModel]="row.notes"
+                      (ngModelChange)="updateRosterField($index, 'notes', $event)"
+                    />
+                  </td>
+                  <td>
+                    <button
+                      type="button"
+                      class="btn-row-remove"
+                      (click)="removeManualVolunteer($index)"
+                    >
+                      {{ 'SHIFT_UI.REMOVE' | translate }}
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
     </section>
   }
 </main>

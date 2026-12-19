@@ -1,10 +1,13 @@
-import { Component, computed, DestroyRef, inject, output, signal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, OnInit, output, signal } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute } from '@angular/router';
 import { environment } from '../../../../environments/environment';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { INTAKE_RO } from './labels.ro';
 import { ShiftWorkflowNavComponent } from '../../shift-planning/shift-workflow-nav.component';
+import { TranslatePipe } from '../../../common/pipes/translate-pipe';
 
 export type IntakeFilter = 'all' | 'ready' | 'blocking' | 'warnings' | 'merged' | 'skipped';
 export type VolunteerStatus = 'ready' | 'warning' | 'blocking' | 'skipped';
@@ -95,11 +98,11 @@ const BLOCKING_SERVER_WARNINGS = new Set([
 @Component({
   selector: 'app-intake',
   standalone: true,
-  imports: [ShiftWorkflowNavComponent],
+  imports: [CommonModule, FormsModule, ShiftWorkflowNavComponent, TranslatePipe],
   templateUrl: './intake.html',
   styleUrl: './intake.scss',
 })
-export class IntakePage {
+export class IntakePage implements OnInit {
   readonly labels = INTAKE_RO;
   private readonly http = inject(HttpClient);
   private readonly destroy = inject(DestroyRef);
@@ -123,6 +126,134 @@ export class IntakePage {
   readonly pinnedEdits = signal<Readonly<Record<string, { filter: IntakeFilter; search: string }>>>(
     {},
   );
+  readonly savedRoster = signal<
+    Array<{
+      personId?: string;
+      displayName: string;
+      email: string;
+      phone: string;
+      preferredPost: string;
+      shirtSize: string;
+      notes: string;
+    }>
+  >([]);
+  readonly rosterLoading = signal(false);
+  readonly rosterSaving = signal(false);
+  readonly rosterMessage = signal('');
+
+  ngOnInit(): void {
+    this.loadSavedRoster();
+  }
+
+  loadSavedRoster(): void {
+    const base = this.base();
+    if (!base) return;
+    this.rosterLoading.set(true);
+    this.http
+      .get<
+        Array<{
+          personId: string;
+          displayName: string;
+          email?: string | null;
+          phone?: string | null;
+          preferredPost?: string | null;
+          shirtSize?: string | null;
+          notes?: string | null;
+        }>
+      >(base + '/roster-data')
+      .pipe(takeUntilDestroyed(this.destroy))
+      .subscribe({
+        next: (list) => {
+          this.rosterLoading.set(false);
+          this.savedRoster.set(
+            (list ?? []).map((p) => ({
+              personId: p.personId,
+              displayName: p.displayName ?? '',
+              email: p.email ?? '',
+              phone: p.phone ?? '',
+              preferredPost: p.preferredPost ?? '',
+              shirtSize: p.shirtSize ?? '',
+              notes: p.notes ?? '',
+            }))
+          );
+        },
+        error: () => {
+          this.rosterLoading.set(false);
+        },
+      });
+  }
+
+  addManualVolunteer(): void {
+    this.rosterMessage.set('');
+    this.savedRoster.update((rows) => [
+      ...rows,
+      {
+        displayName: '',
+        email: '',
+        phone: '',
+        preferredPost: '',
+        shirtSize: '',
+        notes: '',
+      },
+    ]);
+  }
+
+  removeManualVolunteer(index: number): void {
+    this.rosterMessage.set('');
+    this.savedRoster.update((rows) => rows.filter((_, i) => i !== index));
+  }
+
+  updateRosterField(
+    index: number,
+    field: 'displayName' | 'email' | 'phone' | 'preferredPost' | 'shirtSize' | 'notes',
+    value: string
+  ): void {
+    this.savedRoster.update((rows) =>
+      rows.map((r, i) => (i === index ? { ...r, [field]: value } : r))
+    );
+  }
+
+  saveManualRoster(): void {
+    const base = this.base();
+    if (!base || this.rosterSaving()) return;
+    this.rosterSaving.set(true);
+    this.error.set('');
+    this.rosterMessage.set('');
+    this.http
+      .put<
+        Array<{
+          personId: string;
+          displayName: string;
+          email?: string | null;
+          phone?: string | null;
+          preferredPost?: string | null;
+          shirtSize?: string | null;
+          notes?: string | null;
+        }>
+      >(base + '/roster-data', { people: this.savedRoster() })
+      .pipe(takeUntilDestroyed(this.destroy))
+      .subscribe({
+        next: (saved) => {
+          this.rosterSaving.set(false);
+          this.savedRoster.set(
+            (saved ?? []).map((p) => ({
+              personId: p.personId,
+              displayName: p.displayName ?? '',
+              email: p.email ?? '',
+              phone: p.phone ?? '',
+              preferredPost: p.preferredPost ?? '',
+              shirtSize: p.shirtSize ?? '',
+              notes: p.notes ?? '',
+            }))
+          );
+          this.rosterMessage.set('UPDATED');
+        },
+        error: (e) => {
+          this.rosterSaving.set(false);
+          this.failed(e);
+        },
+      });
+  }
 
   readonly totalRowsCount = computed(() => this.preview()?.counts.rows ?? 0);
   readonly uniqueCount = computed(() => this.people().length);
@@ -479,6 +610,7 @@ export class IntakePage {
           this.reset();
           this.result.set(result);
           this.committed.emit(result.revision);
+          this.loadSavedRoster();
         },
         error: (e) => this.failed(e),
       });

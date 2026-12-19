@@ -16,6 +16,21 @@
       }
     </div>
 
+    <!-- Trash / Drafts Toggle Button -->
+    <div class="toolbar-actions-group">
+      <button
+        type="button"
+        class="filter-dropdown-btn trash-toggle-btn"
+        [class.active]="showTrash()"
+        (click)="toggleTrash.emit()"
+      >
+        <mat-icon class="filter-icon">{{ showTrash() ? 'folder_open' : 'delete_outline' }}</mat-icon>
+        <span class="filter-btn-text">{{ (showTrash() ? 'TRASH_UI.ACTIVE_BTN' : 'TRASH_UI.TRASH_BTN') | translate }}</span>
+        @if (!showTrash() && trashCount() > 0) {
+          <span class="filter-badge">{{ trashCount() }}</span>
+        }
+      </button>
+
     <!-- Filter Dropdown Button & Menu -->
     <div class="filter-dropdown-container">
       <button
@@ -107,6 +122,7 @@
           </div>
         </div>
       }
+    </div>
     </div>
   </div>
 
