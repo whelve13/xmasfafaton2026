@@ -5,3 +5,8 @@ Append only. Newest at the bottom. Format:
 `YYYY-MM-DD HH:MM | from (person/agent) | to | type (REQUEST / CONTRACT / BLOCKER / DECISION / DONE) | message`
 
 ---
+
+2026-12-19 14:19 | Ion | all | CONTRACT | Intake v1 uses com.project.volunteer.shifts.contracts.Intake.kt after the package rename. See fixtures/golden/{people,shifts,shifts-shortage,shifts-real,preview}.json. E-DEMO IDs come from the golden records. Use the actual personId, never the display name. Only organizers may read Person or preview data.
+2026-12-19 14:19 | Ion | Mihai | DONE | The 150 sign-ups yielded 120 identities, 99 with usable windows and 21 requiring review. Excluded source lines including duplicates (header = 1) are 2, 23, 27, 28, 37, 48, 66, 74, 78, 89, 91, 92, 100, 103, 108, 110, 113, 115, 121, 127, 144, 147, 150. Ignore empty windows. All 14 shifts parsed. Repeating the import added zero.
+2026-12-19 14:19 | Ion | Liviu | REQUEST | Mount INTAKE_ROUTES from pages/shifts/intake/routes.ts under events/:id/shifts, guarded for organizers. IntakePage emits committed(revision). Use fixtures/golden/preview.json for the organizer mock. See fixtures/intake/README.md.
+2026-12-19 14:19 | Ion | Denis | REQUEST | Confirm shared ShiftStore, AccessGuard, caller and collection mapping for W2. Until then the feature uses its own replaceable IntakeStore with verified active NGO event ownership. Local memory is isolated. Use shifts.store=mongo for the shiftEvents adapter. Do not enable a browser-provided role in production.

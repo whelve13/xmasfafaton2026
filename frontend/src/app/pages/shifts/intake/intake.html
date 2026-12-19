@@ -1,0 +1,222 @@
+<main>
+  <header>
+    <span>ORGANIZARE / IMPORT CSV</span>
+    <h1>{{ result() ? labels.done : preview() ? labels.review : labels.title }}</h1>
+    <p>
+      {{
+        result()
+          ? 'Datele sunt pregătite pentru planificare.'
+          : preview()
+            ? 'Verificați modificările înainte de confirmare. Previzualizarea expiră în 15 minute.'
+            : 'Încărcați cele două fișiere. Puteți verifica și corecta datele înainte de salvare.'
+      }}
+    </p>
+  </header>
+  @if (result(); as r) {
+    <section role="status">
+      <h2>{{ r.imported }} voluntari disponibili · {{ r.shifts }} ture</h2>
+      <p>{{ r.added }} noi · {{ r.skipped }} omiși · Versiunea {{ r.revision }}</p>
+      <button (click)="reset()">Alt import</button>
+    </section>
+  } @else if (preview(); as d) {
+    <div class="stats">
+      <div>
+        <b>{{ d.counts.rows }}</b
+        >Înscrieri
+      </div>
+      <div>
+        <b>{{ d.counts.identities }}</b
+        >Identități
+      </div>
+      <div>
+        <b>{{ d.counts.merged }}</b
+        >Duplicate unite
+      </div>
+      <div>
+        <b>{{ d.counts.review }}</b
+        >De verificat inițial
+      </div>
+    </div>
+    @if (d.issues.length) {
+      <section class="warn">
+        <h2>Probleme în fișiere ({{ d.issues.length }})</h2>
+        @for (i of d.issues; track $index) {
+          <p>
+            {{ i.file === 'shifts' ? 'Ture' : 'Voluntari' }}, rândul {{ i.row }} · {{ i.message }}
+          </p>
+        }
+      </section>
+    }
+    <details>
+      <summary>Ture valide ({{ d.shifts.length }})</summary>
+      @for (s of d.shifts; track s.shiftId) {
+        <p>
+          {{ s.shiftId }} · {{ s.day === 'SAT' ? 'Sâmbătă' : 'Duminică' }} {{ s.start }}–{{
+            s.end
+          }}
+          · {{ s.post }} · {{ s.min }}–{{ s.max }} persoane
+        </p>
+      }
+    </details>
+    <p>Confirmarea înlocuiește lista de înscrieri și ture. Turele deja alocate sunt protejate.</p>
+    <div class="tools">
+      <input
+        type="search"
+        placeholder="Căutați după nume"
+        aria-label="Căutați după nume"
+        [value]="search()"
+        (input)="search.set($any($event.target).value)"
+      />
+      <select
+        aria-label="Filtrați înscrierile"
+        [value]="filter()"
+        (change)="filter.set($any($event.target).value)"
+      >
+        <option value="all">Toate înscrierile</option>
+        <option value="review">De verificat</option>
+        <option value="merged">Duplicate unite</option>
+        <option value="skipped">Omiși la import</option>
+      </select>
+    </div>
+    @for (p of shown(); track p.personId) {
+      <details [class.attention]="!included(p)">
+        <summary>
+          <strong>{{ p.displayName || 'Fără nume' }}</strong>
+          @if (p.matches.length) {
+            <small>Unit prin {{ p.matches.join(' + ') }}</small>
+          }
+          @if (p.warnings.length) {
+            <small>Verificați</small>
+          }
+          <span>{{ !included(p) ? 'Omis' : p.edited ? 'Modificat' : p.availability }}</span>
+        </summary>
+        <fieldset [disabled]="busy()">
+          @for (warning of p.warnings; track warning) {
+            <p class="warn">{{ warning }}</p>
+          }
+          @for (source of p.sources; track source.row) {
+            <p class="source">
+              <strong>Rând {{ source.row }}</strong> · {{ source.timestamp }} · {{ source.name }} ·
+              {{ source.availability || 'Fără interval' }} · {{ source.email }} {{ source.phone }}
+              @if (source.age) {
+                · {{ source.age }} ani
+              }
+              {{ source.preferredPost }} {{ source.shirt }} {{ source.notes }}
+            </p>
+          }
+          <div class="fields">
+            <label
+              >Nume<input
+                [value]="p.displayName"
+                (input)="edit(p, { displayName: $any($event.target).value })"
+            /></label>
+            <label
+              >Email<input
+                type="email"
+                [value]="p.email"
+                (input)="edit(p, { email: $any($event.target).value })"
+            /></label>
+            <label
+              >Telefon<input
+                type="tel"
+                [value]="p.phone"
+                (input)="edit(p, { phone: $any($event.target).value })"
+            /></label>
+          </div>
+          <p>
+            Disponibilitate declarată: <b>{{ p.availability || 'Nespecificată' }}</b>
+          </p>
+          @for (w of p.windows; track $index; let i = $index) {
+            <div class="slot">
+              <select
+                aria-label="Zi"
+                [value]="w.day"
+                (change)="setSlot(p, i, { day: $any($event.target).value })"
+              >
+                <option value="SAT">Sâmbătă</option>
+                <option value="SUN">Duminică</option>
+              </select>
+              <input
+                type="time"
+                aria-label="Început"
+                [value]="w.start"
+                (change)="setSlot(p, i, { start: $any($event.target).value })"
+              />
+              <input
+                type="time"
+                aria-label="Sfârșit"
+                [value]="w.end"
+                (change)="setSlot(p, i, { end: $any($event.target).value })"
+              />
+              <button class="secondary" (click)="setSlot(p, i, null)">Eliminați</button>
+            </div>
+            @if (!w.start || !w.end || w.start >= w.end) {
+              <p class="warn">Ora de sfârșit trebuie să fie după început.</p>
+            }
+          }
+          <div class="tools">
+            <button class="secondary" (click)="addSlot(p)">+ Interval</button>
+            <label class="skip"
+              ><input
+                type="checkbox"
+                [checked]="p.skip"
+                (change)="edit(p, { skip: $any($event.target).checked })"
+              />Omiteți voluntarul</label
+            >
+          </div>
+        </fieldset>
+      </details>
+    } @empty {
+      <p>Nu există înscrieri pentru acest filtru.</p>
+    }
+    <footer>
+      <div>
+        {{ ready() }} disponibili · {{ people().length - ready() }} omiși
+        @if (invalid()) {
+          <p role="alert">Corectați intervalele orare.</p>
+        }
+        @if (error()) {
+          <p role="alert">{{ error() }}</p>
+        }
+      </div>
+      <button class="secondary" [disabled]="busy()" (click)="reset()">Anulați</button>
+      <button [disabled]="busy() || !ready() || invalid()" (click)="save()">
+        {{ busy() ? 'Se salvează…' : labels.confirm }}
+      </button>
+    </footer>
+  } @else {
+    <section>
+      <div class="files">
+        <label
+          >01 · Voluntari
+          <small>Nume complet, email sau telefon și disponibilitate</small>
+          <input
+            #vol
+            type="file"
+            accept=".csv,text/csv"
+            [disabled]="busy()"
+            (change)="pick('volunteers', vol)"
+          />
+        </label>
+        <label
+          >02 · Ture
+          <small>ID, zi, început, sfârșit, post, minim și maxim</small>
+          <input
+            #sh
+            type="file"
+            accept=".csv,text/csv"
+            [disabled]="busy()"
+            (change)="pick('shifts', sh)"
+          />
+        </label>
+      </div>
+      <p>CSV UTF-8 · virgulă sau punct și virgulă · maximum 1 MB per fișier</p>
+      @if (error()) {
+        <p role="alert">{{ error() }}</p>
+      }
+      <button [disabled]="busy() || !files().volunteers || !files().shifts" (click)="load()">
+        {{ busy() ? 'Se verifică…' : 'Verificați fișierele' }}
+      </button>
+    </section>
+  }
+</main>
