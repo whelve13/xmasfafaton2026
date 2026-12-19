@@ -386,6 +386,9 @@ fun EventTitleInputGQL.toEventTitleApi(): EventTitleApi =
 fun EventDescriptionInputGQL.toEventDescriptionApi(): EventDescriptionApi =
     EventDescriptionApi(ro = ro, en = en, ru = ru)
 
+fun EventApi.withoutContacts(): EventApi =
+    copy(details = details.copy(contactPhone = null, contactEmail = null))
+
 fun EventApi.toEventGql(): EventGQL {
     return EventGQL(
         id,

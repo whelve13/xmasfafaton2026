@@ -50,7 +50,7 @@ The monorepo began with fresh history. Google credential files and stored tokens
 
 ## Hackathon scope
 
-The app currently handles events and enrollment. The following shift workflow is planned.
+The app handles events and enrollment plus the shift workflow: CSV import, assignment, attendance and check-in, a public schedule, replacements and volunteer shift swaps. Event drafts, pending and rejected events are visible only to their owner, moderators and admins. Everyone else sees published events, and public event queries leave out organizer contacts. Only the event's own NGO or an admin may upload or delete its files.
 
 ## Technical acceptance plan
 
@@ -102,6 +102,18 @@ The output is a narrated list of ticks. It exits with 0 when every check passes.
 **Messy data.** The second half first saves a good roster, then sends a BOM file with CRLF and blank rows, Windows-1252 bytes, odd availability text, broken and unterminated rows, formula cells, an empty file, header-only and wrong-header files, binary noise, an oversized file, bad shift files and a non-upload request. Every answer must be below 500 with a readable `{code, message}`. The good roster must be unchanged afterwards. It ends with a deterministic synthetic sheet of 150 rows with duplicates, blanks and mixed availability. Importer messages are in Romanian and the planner's in English. Files that are not valid UTF-8 are refused with a clear message instead of being guessed.
 
 Run it on a second stack without touching the one on port 4200 by giving Compose another project name and ports, then set `DEMO_APP` and `DEMO_KEYCLOAK`. The Keycloak address must also be set in `KC_HOSTNAME` and `SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI`, and the app port must be 4200 or 4201 because of the realm's redirect list.
+
+## Reset between rehearsals
+
+`python3 local/demo.py` creates new events each run, so it never needs a reset. To go back to a clean stack with only the four demo accounts:
+
+```sh
+docker compose down -v
+docker compose up --build --wait
+python3 local/smoke.py
+```
+
+`down -v` also deletes the database and uploaded files, so use it only on the local stack. To keep your data and only restart the services use `docker compose restart backend`. Expected results for the rehearsal sheet are above (3 h 45 min, then 6 h 45 min after correcting Rae).
 
 ## Five-minute demo
 
