@@ -249,14 +249,14 @@ class ImportService(private val store: IntakeStore, private val clock: Clock = C
                 email = cleanEmail,
                 phone = cleanPhone,
                 age = cleanAge,
-                preferredPost = cleanPost,
+                shirt = cleanShirt,
                 notes = cleanNotes,
+                preferredPost = cleanPost,
                 availability = existing?.availability.orEmpty(),
                 windows = windows,
-                warnings = emptyList(),
-                conflicts = emptyList(),
-                merged = existing?.merged ?: false,
-                sources = sources
+                sources = sources,
+                matches = existing?.matches.orEmpty(),
+                warnings = emptyList()
             )
         }
         val next = IntakeSnapshot(
