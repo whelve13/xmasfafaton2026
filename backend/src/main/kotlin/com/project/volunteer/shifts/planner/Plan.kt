@@ -1,0 +1,84 @@
+package com.project.volunteer.shifts.planner
+
+import com.project.volunteer.shifts.contracts.Person
+import com.project.volunteer.shifts.contracts.Shift
+import com.project.volunteer.shifts.intake.IntakeError
+import com.project.volunteer.shifts.intake.IntakeSnapshot
+import com.project.volunteer.shifts.intake.IntakeStore
+
+internal const val HTTP_NOT_FOUND = 404
+internal const val HTTP_BAD_REQUEST = 400
+private const val MAX_TRIES = 5
+
+internal fun notFound(what: String): Nothing =
+    throw IntakeError("NOT_FOUND", "Unknown $what for this event.", HTTP_NOT_FOUND)
+
+internal fun conflict(code: String, message: String): Nothing = throw IntakeError(code, message, HTTP_CONFLICT)
+
+// The imported data plus the saved plan. Assignments that no longer match the roster or the
+// shifts (after a re-import) are ignored instead of trusted.
+internal class Plan(val event: String, val snapshot: IntakeSnapshot, val state: PlanState) {
+    val shifts: Map<String, Shift> = snapshot.shifts.associateBy { it.shiftId }
+    val people: Map<String, Person> = snapshot.roster().associateBy { it.personId }
+    val assignments: List<Assignment> = state.assignments
+        .filter { it.shiftId in shifts && it.personId in people }.distinctBy { it.shiftId to it.personId }
+    val labels: Map<String, String> by lazy { safeLabels(people.values) }
+
+    fun seats(shiftId: String) = assignments.filter { it.shiftId == shiftId }
+
+    fun held(personId: String, from: List<Assignment> = assignments) =
+        from.filter { it.personId == personId }.mapNotNull { shifts[it.shiftId] }
+
+    fun mark(shiftId: String, personId: String) =
+        state.attendance.firstOrNull { it.shiftId == shiftId && it.personId == personId }
+
+    fun recorded(a: Assignment) = mark(a.shiftId, a.personId) != null
+
+    fun minutes(a: Assignment) = shifts[a.shiftId]?.let { workedMinutes(it, mark(a.shiftId, a.personId)) } ?: 0
+
+    fun with(next: List<Assignment>) = Plan(event, snapshot, state.copy(assignments = next))
+
+    fun refusalFor(list: List<Assignment>, shiftId: String, personId: String): Refusal? {
+        val shift = shifts[shiftId] ?: notFound("shift")
+        val person = people[personId] ?: notFound("person")
+        val others = list.filter { it.shiftId == shiftId }.size
+        return refusal(person, shift, held(personId, list), others)
+    }
+}
+
+internal class Change<T>(val state: PlanState, val result: T)
+
+// Loads and saves plans. Every change re-reads and revalidates, so two requests competing for the
+// last seat cannot both win. The loser sees the real reason, not a generic failure.
+class PlanKit(private val intake: IntakeStore, private val store: PlanStore) {
+    internal fun load(event: String): Plan {
+        val snapshot = intake.read(event)
+        if (snapshot.shifts.isEmpty()) throw IntakeError(
+            "NO_PLAN", "Import volunteers and shifts for this event first.", HTTP_NOT_FOUND
+        )
+        return Plan(event, snapshot, store.read(event))
+    }
+
+    internal fun <T> update(event: String, block: (Plan) -> Change<T>): T {
+        repeat(MAX_TRIES) {
+            val plan = load(event)
+            val change = block(plan)
+            if (change.state == plan.state || trySave(event, plan.state.version, change.state)) return change.result
+        }
+        stale()
+    }
+
+    private fun trySave(event: String, expected: Long, next: PlanState): Boolean = try {
+        store.save(event, expected, next)
+        true
+    } catch (e: IntakeError) {
+        if (e.code != "STALE_REVISION") throw e
+        false
+    }
+
+    internal fun requireVersion(plan: Plan, expected: Long?) {
+        if (expected != null && expected != plan.state.version) {
+            conflict("STALE_PLAN", "The plan changed since you loaded it. Reload and retry.")
+        }
+    }
+}

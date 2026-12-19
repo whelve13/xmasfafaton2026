@@ -1,0 +1,170 @@
+package com.project.volunteer.shifts.planner
+
+import com.project.volunteer.config.jwt.Principal
+import com.project.volunteer.shifts.intake.IntakeError
+import org.springframework.http.CacheControl
+import org.springframework.http.ResponseEntity
+import org.springframework.http.converter.HttpMessageNotReadableException
+import org.springframework.web.bind.annotation.DeleteMapping
+import org.springframework.web.bind.annotation.ExceptionHandler
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.PutMapping
+import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RequestParam
+import org.springframework.web.bind.annotation.RestController
+import java.security.Principal as JavaPrincipal
+
+internal fun actorOf(principal: JavaPrincipal?): String = (principal as? Principal)?.userId
+    ?: throw IntakeError("LOGIN", "Sign in first.", HTTP_UNAUTHORIZED)
+
+private const val HTTP_UNAUTHORIZED = 401
+
+private fun <T : Any> fresh(body: T): ResponseEntity<T> =
+    ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(body)
+
+internal fun problem(error: IntakeError) = ResponseEntity.status(error.status).body(
+    buildMap<String, Any> {
+        put("code", error.code)
+        put("message", error.message)
+    }
+)
+
+// Planning and access, organizer only.
+@RestController
+@RequestMapping("/api/v1/events/{eventId}/shifts")
+class PlanController(private val plans: PlanService) {
+    @GetMapping("/plan")
+    fun plan(@PathVariable eventId: String, principal: JavaPrincipal?) =
+        fresh(plans.view(eventId, actorOf(principal)))
+
+    @PostMapping("/plan/generate")
+    fun generate(
+        @PathVariable eventId: String, @RequestBody(required = false) request: GenerateRequest?,
+        principal: JavaPrincipal?
+    ) = fresh(plans.generate(eventId, actorOf(principal), request ?: GenerateRequest()))
+
+    @PostMapping("/plan/assignments")
+    fun assign(@PathVariable eventId: String, @RequestBody request: SeatRequest, principal: JavaPrincipal?) =
+        fresh(plans.assign(eventId, actorOf(principal), request))
+
+    @DeleteMapping("/plan/assignments/{shiftId}/{personId}")
+    fun unassign(
+        @PathVariable eventId: String, @PathVariable shiftId: String, @PathVariable personId: String,
+        @RequestParam(required = false) expectedVersion: Long?, principal: JavaPrincipal?
+    ) = fresh(plans.unassign(eventId, actorOf(principal), shiftId, personId, expectedVersion))
+
+    @PostMapping("/plan/assignments/move")
+    fun move(@PathVariable eventId: String, @RequestBody request: MoveRequest, principal: JavaPrincipal?) =
+        fresh(plans.move(eventId, actorOf(principal), request))
+
+    // Organizers get contacts and age. Coordinators get ids and first names.
+    @GetMapping("/people")
+    fun people(@PathVariable eventId: String, principal: JavaPrincipal?) =
+        fresh(plans.people(eventId, actorOf(principal)))
+
+    @ExceptionHandler(IntakeError::class)
+    fun failure(error: IntakeError) = problem(error)
+
+    @ExceptionHandler(HttpMessageNotReadableException::class)
+    fun malformed() = problem(IntakeError("INVALID_INPUT", "The request body could not be read.", HTTP_BAD_REQUEST))
+}
+
+// Who may do what in this event: coordinators and the account links of participants. Organizer only.
+@RestController
+@RequestMapping("/api/v1/events/{eventId}/shifts")
+class AccessController(private val access: PlanAccess) {
+    @GetMapping("/access")
+    fun access(@PathVariable eventId: String, principal: JavaPrincipal?) =
+        fresh(access.view(eventId, actorOf(principal)))
+
+    @PutMapping("/coordinators")
+    fun grant(@PathVariable eventId: String, @RequestBody request: CoordinatorRequest, principal: JavaPrincipal?) =
+        fresh(access.grant(eventId, actorOf(principal), request))
+
+    @DeleteMapping("/coordinators/{userId}")
+    fun revoke(@PathVariable eventId: String, @PathVariable userId: String, principal: JavaPrincipal?) =
+        fresh(access.revoke(eventId, actorOf(principal), userId).let { mapOf("revoked" to true) })
+
+    @PutMapping("/people/{personId}/account")
+    fun link(
+        @PathVariable eventId: String, @PathVariable personId: String, @RequestBody request: LinkRequest,
+        principal: JavaPrincipal?
+    ) = fresh(access.link(eventId, actorOf(principal), personId, request))
+
+    @DeleteMapping("/people/{personId}/account")
+    fun unlink(@PathVariable eventId: String, @PathVariable personId: String, principal: JavaPrincipal?) =
+        fresh(access.unlink(eventId, actorOf(principal), personId).let { mapOf("unlinked" to true) })
+
+    @ExceptionHandler(IntakeError::class)
+    fun failure(error: IntakeError) = problem(error)
+
+    @ExceptionHandler(HttpMessageNotReadableException::class)
+    fun malformed() = problem(IntakeError("INVALID_INPUT", "The request body could not be read.", HTTP_BAD_REQUEST))
+}
+
+// Check-in, hours and publishing. Coordinators may use the roster and attendance endpoints.
+@RestController
+@RequestMapping("/api/v1/events/{eventId}/shifts")
+class AttendanceController(private val attendance: AttendanceService, private val publication: PublicationService) {
+    @GetMapping("/roster")
+    fun shifts(@PathVariable eventId: String, principal: JavaPrincipal?) =
+        fresh(attendance.roster(eventId, actorOf(principal)))
+
+    @GetMapping("/roster/{shiftId}")
+    fun roster(@PathVariable eventId: String, @PathVariable shiftId: String, principal: JavaPrincipal?) =
+        fresh(attendance.shiftRoster(eventId, actorOf(principal), shiftId))
+
+    @PostMapping("/attendance")
+    fun mark(@PathVariable eventId: String, @RequestBody request: MarkRequest, principal: JavaPrincipal?) =
+        fresh(attendance.mark(eventId, actorOf(principal), request))
+
+    @GetMapping("/hours")
+    fun hours(@PathVariable eventId: String, principal: JavaPrincipal?) =
+        fresh(attendance.hours(eventId, actorOf(principal)))
+
+    @GetMapping("/publication")
+    fun state(@PathVariable eventId: String, principal: JavaPrincipal?) =
+        fresh(publication.state(eventId, actorOf(principal)))
+
+    @PostMapping("/publication")
+    fun publish(@PathVariable eventId: String, principal: JavaPrincipal?) =
+        fresh(publication.publish(eventId, actorOf(principal)))
+
+    @DeleteMapping("/publication")
+    fun withdraw(@PathVariable eventId: String, principal: JavaPrincipal?) =
+        fresh(publication.withdraw(eventId, actorOf(principal)))
+
+    @ExceptionHandler(IntakeError::class)
+    fun failure(error: IntakeError) = problem(error)
+
+    @ExceptionHandler(HttpMessageNotReadableException::class)
+    fun malformed() = problem(IntakeError("INVALID_INPUT", "The request body could not be read.", HTTP_BAD_REQUEST))
+}
+
+// The signed-in user's own view across events.
+@RestController
+@RequestMapping("/api/v1/shifts")
+class MyShiftsController(private val attendance: AttendanceService) {
+    @GetMapping("/mine")
+    fun mine(principal: JavaPrincipal?) = fresh(attendance.mine(actorOf(principal)))
+
+    @GetMapping("/coordinated")
+    fun coordinated(principal: JavaPrincipal?) = fresh(attendance.coordinated(actorOf(principal)))
+
+    @ExceptionHandler(IntakeError::class)
+    fun failure(error: IntakeError) = problem(error)
+}
+
+// Anonymous. The link is a random token, and only published data leaves this class.
+@RestController
+@RequestMapping("/api/v1/public/schedule")
+class PublicScheduleController(private val publication: PublicationService) {
+    @GetMapping("/{publicId}")
+    fun schedule(@PathVariable publicId: String) = fresh(publication.schedule(publicId))
+
+    @ExceptionHandler(IntakeError::class)
+    fun failure(error: IntakeError) = problem(error)
+}

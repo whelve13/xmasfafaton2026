@@ -1,0 +1,46 @@
+# Shift planner API (backend)
+
+Builds on the intake import (`fixtures/intake/README.md`). Everything is REST and JSON. Errors are `{ "code", "message" }` with stable codes. Plan state is stored in the same `shiftEvents` document under `assignments`, `attendance`, `coordinators`, `links`, `publication` and `planVersion`. The intake revision, people and shifts are never written here. In the local profile the plan lives in memory, like the intake store.
+
+## Roles per event
+
+- **Organizer** is the event owner (active NGO). Plans, imports, sees contacts and age, grants access, publishes.
+- **Coordinator** is granted by the organizer for one event, optionally for chosen shifts only. Reads the roster (first names) and records attendance. Never receives contact, age or source rows.
+- **Volunteer** is a participant the organizer linked to an account. Reads only their own shifts and minutes.
+- **Anonymous** reads the published schedule.
+
+## Endpoints
+
+Base `/api/v1/events/{eventId}/shifts`, all need a login unless noted.
+
+| Who | Call | Purpose |
+|---|---|---|
+| Organizer | `GET /plan` | Shifts, seats, `missing`, shortage `note`, eligible `candidates`, `summary.uncovered`, `version` |
+| Organizer | `POST /plan/generate` `{preview?, keepManual?, fillOptional?, expectedVersion?}` | Plan. `preview:true` saves nothing. Manual seats and seats with attendance are kept |
+| Organizer | `POST /plan/assignments` `{shiftId, personId}` | Manual assign. 409 `NOT_AVAILABLE`, `OVERLAP`, `FULL`, `ALREADY_ASSIGNED` |
+| Organizer | `DELETE /plan/assignments/{shiftId}/{personId}` | Remove. 409 `ATTENDANCE_RECORDED` if attendance exists |
+| Organizer | `POST /plan/assignments/move` `{personId, fromShiftId, toShiftId}` | Atomic move |
+| Organizer, coordinator | `GET /people` | Organizer: full records. Coordinator: `{personId, label}` only |
+| Organizer | `GET /access`, `PUT /coordinators` `{email, shiftIds?}`, `DELETE /coordinators/{userId}` | Coordinator access |
+| Organizer | `PUT /people/{personId}/account` `{email}`, `DELETE ...` | Link a participant to an account |
+| Organizer, coordinator | `GET /roster`, `GET /roster/{shiftId}` | Shifts in scope, rows with status, arrival, minutes, `rev` |
+| Organizer, coordinator | `POST /attendance` `{shiftId, personId, status, arrival?, departure?, expectedRev?}` | `PRESENT`, `LATE` (arrival required, after start), `ABSENT`, `PENDING` clears. Repeats change nothing |
+| Organizer | `GET /hours` | Minutes per person and event total (provisional) |
+| Organizer | `GET`, `POST`, `DELETE /publication` | State, publish or republish (same link), withdraw |
+| Volunteer | `GET /api/v1/shifts/mine` | Own shifts and minutes across events |
+| Coordinator | `GET /api/v1/shifts/coordinated` | Events and shift scope granted |
+| Anyone | `GET /api/v1/public/schedule/{publicId}` | Published shifts, first names, coverage, total minutes |
+
+Send `expectedVersion` (from `plan.version`) to refuse a stale plan with 409 `STALE_PLAN`. Without it the server still revalidates every change, so two clients competing for the last seat cannot both win.
+
+## Rules
+
+- Eligible only when available for the whole shift (touching windows count as one), not already in the shift, not in an overlapping shift, and the shift is below its maximum. Intervals are half open, so back-to-back shifts are fine.
+- Generation fills minimum seats first, most constrained shift first, moving a blocked person out of the shift that blocks them when someone else can take that seat. Optional seats are then spread evenly. Ties break on ids, so results repeat. Impossible seats stay empty and the shift gets `missing = max(0, min - assigned)` plus a note.
+- Hours: present counts from the later of arrival and start to the earlier of departure and end. Late needs an arrival after the start. Absent and unmarked count 0. Marked shifts count as completed because the imported shifts carry weekdays, not dates. Confirm this with the mentors.
+- Public labels are first names. Duplicates become `Alex K.`, then `Alex K. #2`. A name that looks like a contact becomes `Volunteer`.
+- The published roster is frozen until republished. Only worked minutes follow attendance.
+
+## Rehearsal result (checked on the Compose stack)
+
+`signup.csv` with `intake/demo.csv`: Sam takes S1, Alex and Rae take S2, nothing missing. Sam present, Alex late 09:15, Rae absent gives 225 min (3 h 45 min). Correcting Rae to present gives 405 min (6 h 45 min), also on the public link.
