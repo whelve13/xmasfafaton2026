@@ -52,6 +52,10 @@ interface IntakeStore {
 internal fun conflict(current: Long? = null): Nothing = throw IntakeError("STALE_REVISION",
     "Datele s-au schimbat sau există deja alocări. Reîncărcați programul înainte de import.", CONFLICT, current)
 
+internal fun planExists(current: Long): Nothing = throw IntakeError("PLAN_EXISTS",
+    "Importul nu mai poate fi modificat, deoarece există deja un plan (alocări, prezență sau program publicat). " +
+        "Datele existente au fost păstrate.", CONFLICT, current)
+
 private fun checkContacts(address: String, number: String) {
     if (address.length > MAX_EMAIL || number.length > MAX_PHONE) invalid("Contact prea lung.")
     if (address.isNotEmpty() && emailKey(address) == null) invalid("Verificați adresa de email.")
@@ -159,8 +163,11 @@ class ImportService(private val store: IntakeStore, private val clock: Clock = C
             try {
                 store.save(event, state.revision, next.copy(revision = state.revision + 1))
             } catch (error: IntakeError) {
-                if (error.code == "STALE_REVISION") conflict(store.read(event).revision)
-                throw error
+                if (error.code != "STALE_REVISION") throw error
+                val current = store.read(event).revision
+                // Same revision but the save was refused: assignments, attendance or a publication exist.
+                if (current == state.revision) planExists(current)
+                conflict(current)
             }
         }
         return ImportResult(state.revision + (if (changed) 1 else 0), next.roster().size,

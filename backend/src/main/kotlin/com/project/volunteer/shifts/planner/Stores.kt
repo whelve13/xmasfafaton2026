@@ -34,8 +34,9 @@ class MongoPlanStore(private val mongo: MongoTemplate) : PlanStore {
     override fun read(event: String) =
         mongo.findById(event, PlanDocument::class.java)?.toState() ?: PlanState()
 
-    override fun save(event: String, expected: Long, next: PlanState) {
-        val guard = Criteria.where("eventId").`is`(event)
+    override fun save(event: String, expected: Long, intakeRevision: Long, next: PlanState) {
+        // One conditional update checks the event, the plan version and the intake revision together.
+        val guard = Criteria.where("eventId").`is`(event).and("revision").`is`(intakeRevision)
             .and("planVersion").`in`(if (expected == 0L) listOf(null, 0L) else listOf(expected))
         val update = Update().set("planVersion", expected + 1).set("assignments", next.assignments)
             .set("attendance", next.attendance).set("coordinators", next.coordinators)
@@ -57,15 +58,18 @@ class MongoPlanStore(private val mongo: MongoTemplate) : PlanStore {
     override fun publishedEvent(publicId: String) = events("publication.publicId", publicId).firstOrNull()
 }
 
-class MemoryPlanStore : PlanStore {
+// currentRevision lets the local store refuse plans built on older intake data. The check and the write
+// are not one atomic step across the two memory stores, so this is best effort for local runs only.
+class MemoryPlanStore(private val currentRevision: (String) -> Long? = { null }) : PlanStore {
     private val states = mutableMapOf<String, PlanState>()
 
     @Synchronized
     override fun read(event: String) = states[event] ?: PlanState()
 
     @Synchronized
-    override fun save(event: String, expected: Long, next: PlanState) {
+    override fun save(event: String, expected: Long, intakeRevision: Long, next: PlanState) {
         if (read(event).version != expected) stale()
+        if (currentRevision(event)?.let { it != intakeRevision } == true) stale()
         states[event] = next.copy(version = expected + 1)
     }
 

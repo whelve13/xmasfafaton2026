@@ -63,13 +63,16 @@ class PlanKit(private val intake: IntakeStore, private val store: PlanStore) {
         repeat(MAX_TRIES) {
             val plan = load(event)
             val change = block(plan)
-            if (change.state == plan.state || trySave(event, plan.state.version, change.state)) return change.result
+            val unchanged = change.state == plan.state
+            val saved = unchanged || trySave(event, plan.state.version, plan.snapshot.revision, change.state)
+            if (saved) return change.result
         }
         stale()
     }
 
-    private fun trySave(event: String, expected: Long, next: PlanState): Boolean = try {
-        store.save(event, expected, next)
+    // A conflict on either counter reloads the intake data and the plan, then recomputes the change.
+    private fun trySave(event: String, expected: Long, intakeRevision: Long, next: PlanState): Boolean = try {
+        store.save(event, expected, intakeRevision, next)
         true
     } catch (e: IntakeError) {
         if (e.code != "STALE_REVISION") throw e
