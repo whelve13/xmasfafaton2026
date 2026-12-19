@@ -1,6 +1,8 @@
 {
   "NAV": {
     "PROJECTS": "Projects",
+    "CALENDAR": "Calendar",
+    "MY_SHIFTS": "My shifts",
     "ABOUT": "About us",
     "ORGANIZATIONS": "Organizations",
     "LOGIN": "Log in",

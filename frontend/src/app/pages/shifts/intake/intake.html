@@ -1,6 +1,7 @@
 <main>
+  <app-shift-workflow-nav [eventId]="currentEventId()" active="import" />
   <header>
-    <span>ORGANIZARE / IMPORT CSV</span>
+    <span>Organizare / Import CSV</span>
     <h1>{{ result() ? labels.done : preview() ? labels.review : labels.title }}</h1>
     <p>
       {{
@@ -14,8 +15,8 @@
   </header>
   @if (result(); as r) {
     <section class="status-panel status-ready" role="status">
-      <h2>{{ r.imported }} voluntari disponibili · {{ r.shifts }} ture</h2>
-      <p>{{ r.added }} noi · {{ r.skipped }} omiși · Versiunea {{ r.revision }}</p>
+      <h2>{{ r.imported }} voluntari disponibili, {{ r.shifts }} ture</h2>
+      <p>{{ r.added }} noi, {{ r.skipped }} omiși, versiunea {{ r.revision }}</p>
       <button type="button" (click)="reset()">Alt import</button>
     </section>
   } @else if (preview(); as d) {
@@ -61,7 +62,7 @@
         <summary>Observații din fișierele CSV ({{ d.issues.length }})</summary>
         @for (i of d.issues; track $index) {
           <p class="issue-row">
-            <strong>{{ i.file === 'shifts' ? 'Ture' : 'Voluntari' }}, rândul {{ i.row }}</strong> ·
+            <strong>{{ i.file === 'shifts' ? 'Ture' : 'Voluntari' }}, rândul {{ i.row }}</strong>,
             {{ i.message }}
           </p>
         }
@@ -72,8 +73,8 @@
       <summary>{{ labels.stats.shifts }} ({{ validShiftsCount() }})</summary>
       @for (s of d.shifts; track s.shiftId) {
         <p class="shift-row">
-          <strong>{{ s.shiftId }}</strong> · {{ s.day === 'SAT' ? 'Sâmbătă' : 'Duminică' }}
-          {{ s.start }}–{{ s.end }} · {{ s.post }} · {{ s.min }}–{{ s.max }} persoane
+          <strong>{{ s.shiftId }}</strong>, {{ s.day === 'SAT' ? 'Sâmbătă' : 'Duminică' }}
+          {{ s.start }} - {{ s.end }}, {{ s.post }}, {{ s.min }} - {{ s.max }} persoane
         </p>
       }
     </details>
@@ -175,25 +176,25 @@
           }
           @for (source of p.sources; track source.row) {
             <p class="source">
-              <strong>Rând {{ source.row }}</strong> · {{ source.timestamp || 'Fără dată' }} ·
-              {{ source.name || 'Fără nume' }} · {{ source.availability || 'Fără interval' }}
+              <strong>Rând {{ source.row }}</strong>, {{ source.timestamp || 'Fără dată' }},
+              {{ source.name || 'Fără nume' }}, {{ source.availability || 'Fără interval' }}
               @if (source.email) {
-                · {{ source.email }}
+                , {{ source.email }}
               }
               @if (source.phone) {
-                · {{ source.phone }}
+                , {{ source.phone }}
               }
               @if (source.age) {
-                · {{ source.age }} ani
+                , {{ source.age }} ani
               }
               @if (source.preferredPost) {
-                · {{ source.preferredPost }}
+                , {{ source.preferredPost }}
               }
               @if (source.shirt) {
-                · Mărime {{ source.shirt }}
+                , Mărime {{ source.shirt }}
               }
               @if (source.notes) {
-                · {{ source.notes }}
+                , {{ source.notes }}
               }
             </p>
           }
@@ -300,11 +301,11 @@
     <footer>
       <div aria-live="polite">
         <p class="footer-summary">
-          <strong class="text-ready">{{ ready() }} disponibili</strong> ·
+          <strong class="text-ready">{{ ready() }} disponibili</strong>,
           <strong [class.text-blocking]="needsCorrectionCount() > 0">
             {{ needsCorrectionCount() }} necesită corectare
           </strong>
-          · {{ manualSkippedCount() }} omiși manual
+          , {{ manualSkippedCount() }} omiși manual
         </p>
         @if (invalid()) {
           <p class="callout callout-blocking" role="alert">{{ invalidMessage() }}</p>
@@ -328,7 +329,7 @@
     <section>
       <div class="files">
         <label>
-          01 · Voluntari
+          01. Voluntari
           <small>Nume complet, email sau telefon și disponibilitate</small>
           <input
             #vol
@@ -339,7 +340,7 @@
           />
         </label>
         <label>
-          02 · Ture
+          02. Ture
           <small>ID, zi, început, sfârșit, post, minim și maxim</small>
           <input
             #sh
@@ -350,7 +351,7 @@
           />
         </label>
       </div>
-      <p>CSV UTF-8 · virgulă sau punct și virgulă · maximum 1 MB per fișier</p>
+      <p>CSV UTF-8, virgulă sau punct și virgulă, maximum 1 MB per fișier</p>
       @if (error()) {
         <p class="callout callout-blocking" role="alert">{{ error() }}</p>
       }

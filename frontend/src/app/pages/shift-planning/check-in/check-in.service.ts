@@ -89,8 +89,12 @@ export class CheckInService {
     );
   }
 
-  markAttendance(eventId: string, request: MarkAttendanceRequest): Observable<RosterView> {
-    return this.http.post<RosterView>(`${this.base(eventId)}/attendance`, request);
+  markAttendance(eventId: string, request: MarkAttendanceRequest): Observable<RosterRow> {
+    return this.http.post<RosterRow>(`${this.base(eventId)}/attendance`, request);
+  }
+
+  exportHoursCsv(eventId: string): Observable<Blob> {
+    return this.http.get(`${this.base(eventId)}/hours.csv`, { responseType: 'blob' });
   }
 
   getHours(eventId: string): Observable<HoursView> {

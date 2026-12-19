@@ -1,5 +1,6 @@
 import { Component, computed, input, output } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { TranslatePipe } from '../../../../../../common/pipes/translate-pipe';
 import { GetEventsCreatedByCurrentUserQuery } from '../../../../../../core/graphql/services.private';
@@ -11,7 +12,7 @@ type NgoEvent = GetEventsCreatedByCurrentUserQuery['getEventsCreatedByCurrentUse
 @Component({
   selector: 'app-ngo-event-card',
   standalone: true,
-  imports: [CommonModule, DatePipe, MatIconModule, TranslatePipe],
+  imports: [CommonModule, DatePipe, RouterLink, MatIconModule, TranslatePipe],
   templateUrl: './ngo-event-card.component.html',
   styleUrl: './ngo-event-card.component.scss',
 })
