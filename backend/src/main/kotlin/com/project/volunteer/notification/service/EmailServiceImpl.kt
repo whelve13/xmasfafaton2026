@@ -4,6 +4,8 @@ import com.project.volunteer.config.LanguageApi
 import com.project.volunteer.notification.EmailLog
 import com.project.volunteer.notification.EmailStatus
 import com.project.volunteer.notification.EmailSubject
+import com.project.volunteer.notification.ShiftLine
+import com.project.volunteer.notification.ShiftNoticeKind
 import com.project.volunteer.notification.TemplateKeys
 import com.project.volunteer.notification.TemplateName
 import com.project.volunteer.notification.repository.EmailLogRepository
@@ -160,6 +162,31 @@ class EmailServiceImpl(
             content = content,
             inlineImages = mapOf(TemplateKeys.QR_CODE.value to qrBytes)
         )
+    }
+
+    @Async
+    override fun sendShiftNotification(
+        to: String,
+        kind: ShiftNoticeKind,
+        eventTitle: String,
+        shifts: List<ShiftLine>,
+        previous: List<ShiftLine>,
+        language: LanguageApi
+    ) {
+        val templateName = TemplateName.SHIFT_NOTIFICATION.value
+        val content = renderContent(
+            templateName = templateName,
+            language = language,
+            model = mapOf(
+                "kind" to kind.key,
+                TemplateKeys.EVENT_TITLE.value to eventTitle,
+                "shifts" to shifts,
+                "previous" to previous
+            )
+        )
+        val subject = messageResolver.get("email.shift.${kind.key}.title", language.value)
+
+        dispatchEmail(to = to, subject = subject, content = content, templateName = templateName)
     }
 
     private fun renderContent(templateName: String, model: Map<String, Any>? = null, language: LanguageApi): String {

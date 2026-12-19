@@ -1,0 +1,41 @@
+#set($subject = $messages.get("email.shift.${kind}.title", $locale))
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8"/>
+    #parse("shared/styles.vm")
+</head>
+
+<body>
+
+    #parse("shared/header.vm")
+
+<div class="page">
+    <div class="content">
+        <h1 class="title">$messages.get("email.shift.${kind}.title", $locale)</h1>
+        <p class="content">$messages.get("email.shift.${kind}.content", $locale): <strong>$eventTitle</strong></p>
+
+        #if($previous && !$previous.isEmpty())
+        <p class="subtitle">$messages.get("email.shift.previous", $locale)</p>
+        <p class="content">
+            #foreach($line in $previous)
+            $line.day, $line.start - $line.end &middot; <strong>$line.post</strong><br/>
+            #end
+        </p>
+        #end
+
+        #if($shifts && !$shifts.isEmpty())
+        <p class="subtitle">$messages.get("email.shift.current", $locale)</p>
+        <p class="content">
+            #foreach($line in $shifts)
+            $line.day, $line.start - $line.end &middot; <strong>$line.post</strong><br/>
+            #end
+        </p>
+        #end
+
+        <p class="subtitle">$messages.get("email.shift.help", $locale)</p>
+    </div>
+</div>
+
+</body>
+</html>

@@ -1,6 +1,8 @@
 package com.project.volunteer.notification.service
 
 import com.project.volunteer.config.LanguageApi
+import com.project.volunteer.notification.ShiftLine
+import com.project.volunteer.notification.ShiftNoticeKind
 
 interface EmailService {
     fun sendEnrollmentConfirmation(
@@ -36,6 +38,16 @@ interface EmailService {
         to: String,
         firstName: String,
         otp: String,
+        language: LanguageApi
+    )
+
+    // shifts: the volunteer's shifts the message is about. previous: the shifts they lost (CHANGED only).
+    fun sendShiftNotification(
+        to: String,
+        kind: ShiftNoticeKind,
+        eventTitle: String,
+        shifts: List<ShiftLine>,
+        previous: List<ShiftLine>,
         language: LanguageApi
     )
 }

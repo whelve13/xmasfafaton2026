@@ -36,7 +36,7 @@ class PlannerConfiguration {
     internal fun accounts(users: UserRepository): Accounts = UserAccounts(users)
 
     @Bean
-    fun planKit(intake: IntakeStore, store: PlanStore) = PlanKit(intake, store)
+    fun planKit(intake: IntakeStore, store: PlanStore, listener: PlanListener) = PlanKit(intake, store, listener)
 
     @Bean
     fun planAccess(intake: IntakeStore, store: PlanStore, accounts: Accounts, kit: PlanKit) =
