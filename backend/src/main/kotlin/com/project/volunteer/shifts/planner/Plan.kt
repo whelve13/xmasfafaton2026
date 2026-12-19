@@ -18,7 +18,9 @@ internal fun conflict(code: String, message: String): Nothing = throw IntakeErro
 // The imported data plus the saved plan. Assignments that no longer match the roster or the
 // shifts (after a re-import) are ignored instead of trusted.
 internal class Plan(val event: String, val snapshot: IntakeSnapshot, val state: PlanState) {
-    val shifts: Map<String, Shift> = snapshot.shifts.associateBy { it.shiftId }
+    val shifts: Map<String, Shift> = (snapshot.shifts.filter {
+        it.shiftId !in state.removedShifts && state.customShifts.none { c -> c.shiftId == it.shiftId }
+    } + state.customShifts).associateBy { it.shiftId }
     val people: Map<String, Person> = snapshot.roster().associateBy { it.personId }
     val assignments: List<Assignment> = state.assignments
         .filter { it.shiftId in shifts && it.personId in people }.distinctBy { it.shiftId to it.personId }
@@ -38,10 +40,11 @@ internal class Plan(val event: String, val snapshot: IntakeSnapshot, val state: 
 
     fun with(next: List<Assignment>) = Plan(event, snapshot, state.copy(assignments = next))
 
-    fun refusalFor(list: List<Assignment>, shiftId: String, personId: String): Refusal? {
+    // absent seats do not count against the maximum when someone covers for them.
+    fun refusalFor(list: List<Assignment>, shiftId: String, personId: String, absent: Int = 0): Refusal? {
         val shift = shifts[shiftId] ?: notFound("shift")
         val person = people[personId] ?: notFound("person")
-        val others = list.filter { it.shiftId == shiftId }.size
+        val others = list.filter { it.shiftId == shiftId }.size - absent
         return refusal(person, shift, held(personId, list), others)
     }
 }
@@ -53,7 +56,7 @@ internal class Change<T>(val state: PlanState, val result: T)
 class PlanKit(private val intake: IntakeStore, private val store: PlanStore) {
     internal fun load(event: String): Plan {
         val snapshot = intake.read(event)
-        if (snapshot.shifts.isEmpty()) throw IntakeError(
+        if (snapshot.shifts.isEmpty() && store.read(event).customShifts.isEmpty()) throw IntakeError(
             "NO_PLAN", "Import volunteers and shifts for this event first.", HTTP_NOT_FOUND
         )
         return Plan(event, snapshot, store.read(event))

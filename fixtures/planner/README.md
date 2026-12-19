@@ -25,6 +25,10 @@ Base `/api/v1/events/{eventId}/shifts`, all need a login unless noted.
 | Organizer | `PUT /people/{personId}/account` `{email}`, `DELETE ...` | Link a participant to an account |
 | Organizer, coordinator | `GET /roster`, `GET /roster/{shiftId}` | Shifts in scope, rows with status, arrival, minutes, `rev` |
 | Organizer, coordinator | `POST /attendance` `{shiftId, personId, status, arrival?, departure?, expectedRev?}` | `PRESENT`, `LATE` (arrival required, after start), `ABSENT`, `PENDING` clears. Repeats change nothing |
+| Organizer | `PUT /shift/{shiftId}` `{day, start, end, post, min, max, confirm?}`, `DELETE /shift/{shiftId}?confirm=` | Create, edit or delete a shift. Works after assignments exist. If seats become impossible it answers 409 `WOULD_UNASSIGN` (lists names) until `confirm=true`. Recorded attendance blocks it (`ATTENDANCE_RECORDED`) |
+| Organizer, coordinator | `GET /roster/{shiftId}/replacements`, `POST /roster/{shiftId}/cover` `{personId}` | Quick swap: eligible people, and add one while the absent person keeps their seat and record |
+| Organizer, coordinator | `POST /roster/{shiftId}/scan` `{code}` | QR check-in. The volunteer's `checkInCode` comes from `GET /api/v1/shifts/mine`. Marks present once. Earlier marks are kept |
+| Organizer | `GET /hours.csv` | Name, shift, status and minutes per assignment. No contacts. Formula characters are neutralized |
 | Organizer | `GET /hours` | Minutes per person and event total (provisional) |
 | Organizer | `GET`, `POST`, `DELETE /publication` | State, publish or republish (same link), withdraw |
 | Volunteer | `GET /api/v1/shifts/mine` | Own shifts and minutes across events |
@@ -34,6 +38,9 @@ Base `/api/v1/events/{eventId}/shifts`, all need a login unless noted.
 Send `expectedVersion` (from `plan.version`) to refuse a stale plan with 409 `STALE_PLAN`. Without it the server still revalidates every change, so two clients competing for the last seat cannot both win.
 
 ## Rules
+
+- Shift edits are stored as an overlay in the plan state (`customShifts`, `removedShifts`), so the intake document is never rewritten and imports keep working.
+- A check-in code is an HMAC of event, shift and person under a per-event secret. It works only for its own shift.
 
 - Eligible only when available for the whole shift (touching windows count as one), not already in the shift, not in an overlapping shift, and the shift is below its maximum. Intervals are half open, so back-to-back shifts are fine.
 - Generation fills minimum seats first, most constrained shift first, moving a blocked person out of the shift that blocks them when someone else can take that seat. Optional seats are then spread evenly. Ties break on ids, so results repeat. Impossible seats stay empty and the shift gets `missing = max(0, min - assigned)` plus a note.

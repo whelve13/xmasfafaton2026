@@ -9,7 +9,7 @@ data class MarkRequest(
     val arrival: String? = null, val departure: String? = null, val expectedRev: Int? = null
 )
 
-data class MyShift(val shift: Shift, val status: String, val minutes: Int)
+data class MyShift(val shift: Shift, val status: String, val minutes: Int, val checkInCode: String? = null)
 
 data class MyEvent(
     val eventId: String, val title: String?, val shifts: List<MyShift>, val totalMinutes: Int, val total: String
@@ -86,13 +86,23 @@ class AttendanceService(
 
     // Own assignments and own minutes only, resolved from the authenticated account.
     fun mine(actor: String): List<MyEvent> = store.linkedEvents(actor).mapNotNull { event ->
-        val plan = runCatching { kit.load(event) }.getOrNull() ?: return@mapNotNull null
+        val plan = runCatching { withSecret(event) }.getOrNull() ?: return@mapNotNull null
         val personId = plan.state.links.firstOrNull { it.userId == actor }?.personId ?: return@mapNotNull null
         val shifts = plan.assignments.filter { it.personId == personId }.mapNotNull { a ->
-            plan.shifts[a.shiftId]?.let { MyShift(it, statusOf(plan, a), plan.minutes(a)) }
+            plan.shifts[a.shiftId]?.let { MyShift(it, statusOf(plan, a), plan.minutes(a), CheckInCodes.code(plan, a)) }
         }.sortedWith(compareBy({ it.shift.day }, { it.shift.start }, { it.shift.shiftId }))
         val total = shifts.sumOf { it.minutes }
         MyEvent(event, titles(event), shifts, total, durationText(total))
+    }
+
+    // The scan codes need a per-event secret. It is created the first time a volunteer asks.
+    private fun withSecret(event: String): Plan = kit.update(event) { plan ->
+        if (plan.state.qrSecret != null) {
+            Change(plan.state, plan)
+        } else {
+            val next = plan.state.copy(qrSecret = CheckInCodes.newSecret())
+            Change(next, Plan(event, plan.snapshot, next))
+        }
     }
 
     fun coordinated(actor: String): List<CoordinatedEvent> = store.coordinatedEvents(actor).mapNotNull { event ->

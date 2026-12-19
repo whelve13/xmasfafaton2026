@@ -22,7 +22,8 @@ class PlanHttpTest {
     private val h = Harness()
     private val mapper = JsonMapper.builder().build()
     private val mvc = MockMvcBuilders.standaloneSetup(
-        PlanController(h.plans), AccessController(h.access), AttendanceController(h.attendance, h.publication),
+        PlanController(h.plans, h.shifts), AccessController(h.access),
+        AttendanceController(h.attendance, h.publication), ExtrasController(h.extras),
         MyShiftsController(h.attendance), PublicScheduleController(h.publication)
     ).build()
     private val base = "/api/v1/events/E1/shifts"
