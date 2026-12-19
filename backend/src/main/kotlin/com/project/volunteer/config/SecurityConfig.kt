@@ -47,6 +47,8 @@ class SecurityConfig {
 
                     // Secure endpoints by role or allow any authenticated user
                     .requestMatchers("/graphql").authenticated()
+                    // Keycloak federation routes: dedicated service account only
+                    .requestMatchers("/api/v1/users/**").hasRole("KEYCLOAK_SERVICE")
                     .requestMatchers("/api/v1/**").authenticated()
 
                     .anyRequest().authenticated()
@@ -100,7 +102,7 @@ class SecurityConfig {
 
             val roles = when (val rawRoles = userMap["roles"]) {
                 is List<*> -> rawRoles.mapNotNull { it?.toString() }
-                is String -> listOf(rawRoles)
+                is String -> rawRoles.split(",").map { it.trim() }.filter { it.isNotEmpty() }
                 else -> emptyList()
             }
 

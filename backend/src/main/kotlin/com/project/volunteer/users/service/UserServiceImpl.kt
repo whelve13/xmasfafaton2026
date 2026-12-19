@@ -1,10 +1,13 @@
 package com.project.volunteer.users.service
 
+import com.project.volunteer.BusinessException
+import com.project.volunteer.ErrorCode
 import com.project.volunteer.config.LanguageApi
 import com.project.volunteer.config.jwt.Principal
 import com.project.volunteer.notification.service.EmailService
 import com.project.volunteer.notification.service.OtpGenerator
 import com.project.volunteer.users.CreateUserApi
+import com.project.volunteer.users.CreateUserRoleApi
 import com.project.volunteer.users.LoginResponseApi
 import com.project.volunteer.users.LoginUserApi
 import com.project.volunteer.users.TooManyOtpAttemptsException
@@ -29,6 +32,7 @@ import java.security.SecureRandom
 import java.time.Duration
 import java.time.Instant
 import org.springframework.context.ApplicationEventPublisher
+import org.springframework.http.HttpStatus
 import org.springframework.security.core.context.SecurityContextHolder
 import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.stereotype.Service
@@ -73,6 +77,14 @@ class UserServiceImpl(
         input: CreateUserApi,
         language: LanguageApi
     ): UserApi {
+        if (input.role == CreateUserRoleApi.MODERATOR) {
+            throw BusinessException(
+                message = "Moderator accounts cannot be self-registered",
+                status = HttpStatus.FORBIDDEN,
+                errorCode = ErrorCode.E400_001.value
+            )
+        }
+
         val email = input.email.trim().lowercase()
 
         throwingExistsByEmail(email)
