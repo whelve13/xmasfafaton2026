@@ -66,7 +66,7 @@ class EventTrashController(
         val actor = actorId(principal)
         val event = loadAuthorizedEvent(eventId, actor)
         val now = Instant.now()
-        val restoredStatus = EventStatus.ACTIVE
+        val restoredStatus = EventStatus.PUBLISHED
         events.save(
             event.copy(
                 status = restoredStatus,

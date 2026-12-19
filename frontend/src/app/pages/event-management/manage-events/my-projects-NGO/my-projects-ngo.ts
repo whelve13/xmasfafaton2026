@@ -211,7 +211,7 @@ export class MyProjectsNgoComponent implements OnInit {
     try {
       await firstValueFrom(this.http.post(`${environment.apiUrl}/v1/events/${encodeURIComponent(id)}/recover`, {}));
       this.ngoEvents.update((list) =>
-        list.map((e) => (e.id === id ? { ...e, status: EventStatus.Active } : e))
+        list.map((e) => (e.id === id ? { ...e, status: EventStatus.Published } : e))
       );
     } catch (err) {
       console.warn('Could not recover event:', err);
