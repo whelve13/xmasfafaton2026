@@ -1,4 +1,48 @@
 {
+  "ENROLLED_VOLUNTEERS": {
+    "BACK": "Înapoi",
+    "EYEBROW": "Prezență eveniment",
+    "TITLE": "Voluntari înscriși",
+    "SUBTITLE": "Prezența se actualizează automat la scanarea codului QR al voluntarului. Intrările nescanate devin absente după încheierea evenimentului.",
+    "REFRESH_ARIA": "Reîmprospătează lista",
+    "FILTER_ARIA": "Filtrează după statusul prezenței",
+    "FILTERS": {
+      "ALL": "Toți",
+      "PENDING": "În așteptare",
+      "PRESENT": "Prezenți",
+      "LATE": "Întârziați",
+      "ABSENT": "Absenți"
+    },
+    "SEARCH_PLACEHOLDER": "Caută după nume, sursă...",
+    "LOADING": "Se încarcă voluntarii înscriși...",
+    "EMPTY_TITLE": "Niciun voluntar găsit",
+    "EMPTY_NONE": "Nu s-a înscris încă niciun voluntar. Voluntarii se pot înscrie direct din portal.",
+    "EMPTY_FILTERED": "Încearcă să ștergi căutarea sau să alegi alt filtru de status.",
+    "TABLE": {
+      "VOLUNTEER": "Voluntar",
+      "EMAIL": "Email",
+      "SOURCE": "Sursă",
+      "STATUS": "Status",
+      "CHECKED_IN": "Prezență confirmată"
+    },
+    "SOURCES": {
+      "PORTAL": "Portal",
+      "CSV": "CSV",
+      "BOTH": "Portal + CSV"
+    },
+    "STATUSES": {
+      "PENDING": "În așteptare",
+      "PRESENT": "Prezent",
+      "LATE": "Întârziat",
+      "ABSENT": "Absent"
+    },
+    "ERRORS": {
+      "MISSING_EVENT_ID": "Lipsește identificatorul evenimentului din adresă.",
+      "FORBIDDEN": "Nu ai permisiunea să vezi voluntarii înscriși la acest eveniment.",
+      "LOAD_FAILED": "Nu s-au putut încărca voluntarii înscriși.",
+      "UNEXPECTED": "A apărut o eroare neașteptată. Te rugăm să încerci din nou."
+    }
+  },
   "NAV": {
     "PROJECTS": "Proiecte",
     "CALENDAR": "Calendar",
@@ -1223,51 +1267,6 @@
       "NOTICE_SETTING": "Setarea de schimb a fost salvată.",
       "ERR_LOAD": "Ofertele de schimb nu au putut fi încărcate.",
       "ERR_UPDATE": "Schimbul nu a putut fi actualizat."
-    },
-    "ENROLLED": {
-      "BACK": "Înapoi",
-      "SHIFT_INTAKE": "Import ture",
-      "SHIFTS": "Ture",
-      "IMPORT_CSV": "Importă CSV",
-      "IMPORTING": "Se importă...",
-      "REFRESH": "Reîmprospătează",
-      "EYEBROW": "Prezență eveniment",
-      "TITLE": "Voluntari înscriși",
-      "SUBTITLE": "Prezența se actualizează automat la scanarea codului QR al voluntarului. Intrările nescanate devin absente după încheierea evenimentului.",
-      "SUMMARY_TITLE": "Rezumat import CSV",
-      "DISMISS": "Închide rezumatul",
-      "ROWS_READ": "Rânduri citite",
-      "DUPLICATES_MERGED": "Duplicate unite",
-      "NEWLY_ENROLLED": "Nou înscriși",
-      "ALREADY_ENROLLED": "Omiși (deja înscriși)",
-      "EMAILS_SENT": "Emailuri QR trimise",
-      "EMAILS_FAILED": "Emailuri eșuate",
-      "WARNINGS": "Avertismente ({count})",
-      "FILTER_ALL": "Toți",
-      "FILTER_PENDING": "În așteptare",
-      "FILTER_PRESENT": "Prezenți",
-      "FILTER_LATE": "Întârziați",
-      "FILTER_ABSENT": "Absenți",
-      "SEARCH_PLACEHOLDER": "Caută după nume, sursă...",
-      "LOADING": "Se încarcă voluntarii înscriși...",
-      "EMPTY_TITLE": "Niciun voluntar nu corespunde",
-      "EMPTY_NONE": "Nimeni nu este înscris încă. Voluntarii se pot înscrie în portal sau poți importa o listă CSV mai sus.",
-      "EMPTY_FILTERED": "Încearcă să ștergi căutarea sau să schimbi filtrul.",
-      "COL_VOLUNTEER": "Voluntar",
-      "COL_EMAIL": "Email",
-      "COL_SOURCE": "Sursă",
-      "COL_STATUS": "Stare",
-      "COL_CHECKED_IN": "Check-in",
-      "SOURCE_PORTAL": "Portal",
-      "SOURCE_CSV": "CSV",
-      "SOURCE_BOTH": "Portal + CSV",
-      "STATUS_PENDING": "În așteptare",
-      "STATUS_PRESENT": "Prezent",
-      "STATUS_LATE": "Întârziat",
-      "STATUS_ABSENT": "Absent",
-      "ERR_FORBIDDEN": "Nu ai permisiunea să vezi voluntarii înscriși la acest eveniment.",
-      "ERR_LOAD": "Voluntarii înscriși nu au putut fi încărcați.",
-      "ERR_UNEXPECTED": "A apărut o eroare neașteptată. Te rugăm să încerci din nou."
     },
     "ACCESS": {
       "TITLE": "Acces",

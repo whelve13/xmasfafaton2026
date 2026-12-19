@@ -5,8 +5,6 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { finalize, firstValueFrom } from 'rxjs';
-import { TranslatePipe } from '../../common/pipes/translate-pipe';
-import { TranslationService } from '../../service/translation.service';
 import {
   CoordinatorGrantDialogComponent,
   GrantTarget,
@@ -21,11 +19,12 @@ import {
 import { ROUTE_HELPERS } from '../../config/routes.config';
 import { USER_ROLES } from '../../config/roles.config';
 import { AuthService } from '../../service/auth.service';
+import { TranslatePipe } from '../../common/pipes/translate-pipe';
+import { TranslationService } from '../../service/translation.service';
 import {
   EnrolledVolunteerView,
   EnrolledVolunteersService,
   EnrollmentAttendanceStatus,
-  EnrollmentImportSummary,
 } from './enrolled-volunteers.service';
 
 export type VolunteerStatusFilter = 'ALL' | EnrollmentAttendanceStatus;
@@ -57,16 +56,14 @@ export class EnrolledVolunteersComponent {
   private readonly api = inject(EnrolledVolunteersService);
   private readonly route = inject(ActivatedRoute);
   private readonly authService = inject(AuthService);
+  private readonly translationService = inject(TranslationService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly access = inject(OrganizerConsoleService);
-  private readonly i18n = inject(TranslationService);
 
   readonly eventId = signal('');
   readonly volunteers = signal<EnrolledVolunteerView[]>([]);
   readonly loading = signal(false);
-  readonly importing = signal(false);
   readonly errorMessage = signal('');
-  readonly importSummary = signal<EnrollmentImportSummary | null>(null);
   readonly searchQuery = signal('');
   readonly statusFilter = signal<VolunteerStatusFilter>('ALL');
 
@@ -132,12 +129,11 @@ export class EnrolledVolunteersComponent {
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       const id = params.get('id')?.trim() ?? '';
       if (!id) {
-        this.errorMessage.set('Missing event identifier in the URL.');
+        this.errorMessage.set(this.translationService.translate('ENROLLED_VOLUNTEERS.ERRORS.MISSING_EVENT_ID'));
         return;
       }
       if (id !== this.eventId()) {
         this.eventId.set(id);
-        this.importSummary.set(null);
         this.loadVolunteers();
         void this.loadCoordinators();
       }
@@ -158,34 +154,6 @@ export class EnrolledVolunteersComponent {
       )
       .subscribe({
         next: (rows) => this.volunteers.set(rows),
-        error: (err: unknown) => this.errorMessage.set(this.extractErrorMessage(err)),
-      });
-  }
-
-  onFileSelected(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    const file = input.files?.[0];
-    input.value = '';
-    if (!file || this.importing()) return;
-
-    const id = this.eventId();
-    if (!id) return;
-
-    this.importing.set(true);
-    this.errorMessage.set('');
-    this.importSummary.set(null);
-
-    this.api
-      .importCsv(id, file)
-      .pipe(
-        takeUntilDestroyed(this.destroyRef),
-        finalize(() => this.importing.set(false)),
-      )
-      .subscribe({
-        next: (summary) => {
-          this.importSummary.set(summary);
-          this.loadVolunteers();
-        },
         error: (err: unknown) => this.errorMessage.set(this.extractErrorMessage(err)),
       });
   }
@@ -223,7 +191,7 @@ export class EnrolledVolunteersComponent {
 
   scopeText(grant: CoordinatorEntry): string {
     const { key, params } = scopeKey(grant);
-    return this.i18n.translate(key, params);
+    return this.translationService.translate(key, params);
   }
 
   openGrant(volunteer: EnrolledVolunteerView, revoke = false): void {
@@ -255,7 +223,7 @@ export class EnrolledVolunteersComponent {
     const wasActive = dialog?.existing?.active !== false && dialog?.existing != null;
     this.grantDialog.set(null);
     this.coordinatorNotice.set(
-      this.i18n.translate(wasActive ? 'COORDINATOR.PAGE.UPDATED' : 'COORDINATOR.PAGE.GRANTED', { name }),
+      this.translationService.translate(wasActive ? 'COORDINATOR.PAGE.UPDATED' : 'COORDINATOR.PAGE.GRANTED', { name }),
     );
     await this.loadCoordinators();
   }
@@ -263,7 +231,7 @@ export class EnrolledVolunteersComponent {
   async onGrantRevoked(): Promise<void> {
     const name = this.grantDialog()?.target.name ?? '';
     this.grantDialog.set(null);
-    this.coordinatorNotice.set(this.i18n.translate('COORDINATOR.PAGE.REVOKED', { name }));
+    this.coordinatorNotice.set(this.translationService.translate('COORDINATOR.PAGE.REVOKED', { name }));
     await this.loadCoordinators();
   }
 
@@ -276,31 +244,27 @@ export class EnrolledVolunteersComponent {
     this.searchQuery.set(input.value);
   }
 
-  dismissSummary(): void {
-    this.importSummary.set(null);
-  }
-
-  sourceLabel(source: EnrolledVolunteerView['source']): string {
+  sourceLabelKey(source: EnrolledVolunteerView['source']): string {
     switch (source) {
       case 'CSV':
-        return this.i18n.translate('COORDINATOR.ENROLLED.SOURCE_CSV');
+        return 'ENROLLED_VOLUNTEERS.SOURCES.CSV';
       case 'BOTH':
-        return this.i18n.translate('COORDINATOR.ENROLLED.SOURCE_BOTH');
+        return 'ENROLLED_VOLUNTEERS.SOURCES.BOTH';
       default:
-        return this.i18n.translate('COORDINATOR.ENROLLED.SOURCE_PORTAL');
+        return 'ENROLLED_VOLUNTEERS.SOURCES.PORTAL';
     }
   }
 
-  statusLabel(status: EnrollmentAttendanceStatus): string {
+  statusLabelKey(status: EnrollmentAttendanceStatus): string {
     switch (status) {
       case 'PRESENT':
-        return this.i18n.translate('COORDINATOR.ENROLLED.STATUS_PRESENT');
+        return 'ENROLLED_VOLUNTEERS.STATUSES.PRESENT';
       case 'LATE':
-        return this.i18n.translate('COORDINATOR.ENROLLED.STATUS_LATE');
+        return 'ENROLLED_VOLUNTEERS.STATUSES.LATE';
       case 'ABSENT':
-        return this.i18n.translate('COORDINATOR.ENROLLED.STATUS_ABSENT');
+        return 'ENROLLED_VOLUNTEERS.STATUSES.ABSENT';
       default:
-        return this.i18n.translate('COORDINATOR.ENROLLED.STATUS_PENDING');
+        return 'ENROLLED_VOLUNTEERS.STATUSES.PENDING';
     }
   }
 
@@ -314,10 +278,10 @@ export class EnrolledVolunteersComponent {
         return body.trim();
       }
       if (err.status === 403) {
-        return this.i18n.translate('COORDINATOR.ENROLLED.ERR_FORBIDDEN');
+        return this.translationService.translate('ENROLLED_VOLUNTEERS.ERRORS.FORBIDDEN');
       }
-      return err.message || this.i18n.translate('COORDINATOR.ENROLLED.ERR_LOAD');
+      return err.message || this.translationService.translate('ENROLLED_VOLUNTEERS.ERRORS.LOAD_FAILED');
     }
-    return this.i18n.translate('COORDINATOR.ENROLLED.ERR_UNEXPECTED');
+    return this.translationService.translate('ENROLLED_VOLUNTEERS.ERRORS.UNEXPECTED');
   }
 }

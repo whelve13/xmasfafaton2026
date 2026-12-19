@@ -3,50 +3,40 @@
     <div class="header-top">
       <a [routerLink]="backUrl()" class="back-link">
         <mat-icon>arrow_back</mat-icon>
-        <span>{{ 'COORDINATOR.ENROLLED.BACK' | translate }}</span>
+        <span>{{ 'ENROLLED_VOLUNTEERS.BACK' | translate }}</span>
       </a>
 
-      <div class="header-actions">
-        @if (isOrganizer()) {
+      @if (isOrganizer()) {
+        <div class="header-actions">
           <a [routerLink]="shiftImportUrl()" class="btn-base btn-outline action-link">
             <mat-icon>upload_file</mat-icon>
-            <span>{{ 'COORDINATOR.ENROLLED.SHIFT_INTAKE' | translate }}</span>
+            <span>{{ 'SHIFT_UI.IMPORT_CSV' | translate }}</span>
           </a>
           <a [routerLink]="shiftPlanUrl()" class="btn-base btn-soft action-link">
             <mat-icon>calendar_view_week</mat-icon>
-            <span>{{ 'COORDINATOR.ENROLLED.SHIFTS' | translate }}</span>
+            <span>{{ 'SHIFT_UI.SHIFTS' | translate }}</span>
           </a>
-        }
-
-        <label class="btn-base btn-primary upload-btn" [class.is-disabled]="importing()">
-          <mat-icon>{{ importing() ? 'hourglass_top' : 'group_add' }}</mat-icon>
-          <span>{{ (importing() ? 'COORDINATOR.ENROLLED.IMPORTING' : 'COORDINATOR.ENROLLED.IMPORT_CSV') | translate }}</span>
-          <input
-            type="file"
-            accept=".csv,text/csv"
-            [disabled]="importing()"
-            (change)="onFileSelected($event)"
-            hidden
-          />
-        </label>
-
-        <button
-          type="button"
-          class="btn-base btn-outline refresh-btn"
-          [disabled]="loading()"
-          (click)="loadVolunteers(); loadCoordinators()"
-        >
-          <mat-icon [class.spin]="loading()">refresh</mat-icon>
-          <span>{{ 'COORDINATOR.ENROLLED.REFRESH' | translate }}</span>
-        </button>
-      </div>
+        </div>
+      }
     </div>
 
     <div class="title-block">
-      <span class="text-eyebrow">{{ 'COORDINATOR.ENROLLED.EYEBROW' | translate }}</span>
-      <h1>{{ 'COORDINATOR.ENROLLED.TITLE' | translate }}</h1>
-      <p class="text-editorial subtitle">
-        {{ 'COORDINATOR.ENROLLED.SUBTITLE' | translate }}
+      <span class="text-eyebrow">{{ 'ENROLLED_VOLUNTEERS.EYEBROW' | translate }}</span>
+      <div class="title-row">
+        <h1>{{ 'ENROLLED_VOLUNTEERS.TITLE' | translate }}</h1>
+        <button
+          type="button"
+          class="title-refresh-btn"
+          [disabled]="loading()"
+          (click)="loadVolunteers(); loadCoordinators()"
+          [title]="'ENROLLED_VOLUNTEERS.REFRESH_ARIA' | translate"
+          [attr.aria-label]="'ENROLLED_VOLUNTEERS.REFRESH_ARIA' | translate"
+        >
+          <mat-icon [class.spin]="loading()">refresh</mat-icon>
+        </button>
+      </div>
+      <p class="subtitle">
+        {{ 'ENROLLED_VOLUNTEERS.SUBTITLE' | translate }}
       </p>
     </div>
   </header>
@@ -56,58 +46,6 @@
       <mat-icon>error_outline</mat-icon>
       <span>{{ errorMessage() }}</span>
     </div>
-  }
-
-  @if (importSummary(); as summary) {
-    <section class="summary-panel" aria-live="polite">
-      <div class="summary-header">
-        <div class="summary-title">
-          <span class="marker-square"></span>
-          <span class="text-eyebrow">{{ 'COORDINATOR.ENROLLED.SUMMARY_TITLE' | translate }}</span>
-        </div>
-        <button type="button" class="dismiss-btn" (click)="dismissSummary()" [attr.aria-label]="'COORDINATOR.ENROLLED.DISMISS' | translate">
-          <mat-icon>close</mat-icon>
-        </button>
-      </div>
-
-      <div class="summary-grid">
-        <div class="summary-stat">
-          <span class="stat-label">{{ 'COORDINATOR.ENROLLED.ROWS_READ' | translate }}</span>
-          <span class="stat-value">{{ summary.totalRows }}</span>
-        </div>
-        <div class="summary-stat">
-          <span class="stat-label">{{ 'COORDINATOR.ENROLLED.DUPLICATES_MERGED' | translate }}</span>
-          <span class="stat-value">{{ summary.duplicatesMerged }}</span>
-        </div>
-        <div class="summary-stat accent">
-          <span class="stat-label">{{ 'COORDINATOR.ENROLLED.NEWLY_ENROLLED' | translate }}</span>
-          <span class="stat-value">{{ summary.newlyEnrolled }}</span>
-        </div>
-        <div class="summary-stat">
-          <span class="stat-label">{{ 'COORDINATOR.ENROLLED.ALREADY_ENROLLED' | translate }}</span>
-          <span class="stat-value">{{ summary.alreadyEnrolled }}</span>
-        </div>
-        <div class="summary-stat">
-          <span class="stat-label">{{ 'COORDINATOR.ENROLLED.EMAILS_SENT' | translate }}</span>
-          <span class="stat-value">{{ summary.emailsSent }}</span>
-        </div>
-        <div class="summary-stat" [class.warn]="summary.emailsFailed > 0">
-          <span class="stat-label">{{ 'COORDINATOR.ENROLLED.EMAILS_FAILED' | translate }}</span>
-          <span class="stat-value">{{ summary.emailsFailed }}</span>
-        </div>
-      </div>
-
-      @if (summary.warnings.length > 0) {
-        <div class="summary-warnings">
-          <span class="text-eyebrow">{{ 'COORDINATOR.ENROLLED.WARNINGS' | translate: { count: summary.warnings.length } }}</span>
-          <ul>
-            @for (warning of summary.warnings; track $index) {
-              <li>{{ warning }}</li>
-            }
-          </ul>
-        </div>
-      }
-    </section>
   }
 
   @if (coordinatorNotice()) {
@@ -161,14 +99,14 @@
   }
 
   <section class="controls-bar">
-    <div class="filter-chips" role="tablist" [attr.aria-label]="'COORDINATOR.CHECKIN.FILTER_ARIA' | translate">
+    <div class="filter-chips" role="tablist" [attr.aria-label]="'ENROLLED_VOLUNTEERS.FILTER_ARIA' | translate">
       <button
         type="button"
         class="chip"
         [class.active]="statusFilter() === 'ALL'"
         (click)="setFilter('ALL')"
       >
-        <span>{{ 'COORDINATOR.ENROLLED.FILTER_ALL' | translate }}</span>
+        <span>{{ 'ENROLLED_VOLUNTEERS.FILTERS.ALL' | translate }}</span>
         <span class="chip-count">{{ counts().ALL }}</span>
       </button>
       <button
@@ -177,7 +115,7 @@
         [class.active]="statusFilter() === 'PENDING'"
         (click)="setFilter('PENDING')"
       >
-        <span>{{ 'COORDINATOR.ENROLLED.FILTER_PENDING' | translate }}</span>
+        <span>{{ 'ENROLLED_VOLUNTEERS.FILTERS.PENDING' | translate }}</span>
         <span class="chip-count">{{ counts().PENDING }}</span>
       </button>
       <button
@@ -186,7 +124,7 @@
         [class.active]="statusFilter() === 'PRESENT'"
         (click)="setFilter('PRESENT')"
       >
-        <span>{{ 'COORDINATOR.ENROLLED.FILTER_PRESENT' | translate }}</span>
+        <span>{{ 'ENROLLED_VOLUNTEERS.FILTERS.PRESENT' | translate }}</span>
         <span class="chip-count">{{ counts().PRESENT }}</span>
       </button>
       <button
@@ -195,7 +133,7 @@
         [class.active]="statusFilter() === 'LATE'"
         (click)="setFilter('LATE')"
       >
-        <span>{{ 'COORDINATOR.ENROLLED.FILTER_LATE' | translate }}</span>
+        <span>{{ 'ENROLLED_VOLUNTEERS.FILTERS.LATE' | translate }}</span>
         <span class="chip-count">{{ counts().LATE }}</span>
       </button>
       <button
@@ -204,7 +142,7 @@
         [class.active]="statusFilter() === 'ABSENT'"
         (click)="setFilter('ABSENT')"
       >
-        <span>{{ 'COORDINATOR.ENROLLED.FILTER_ABSENT' | translate }}</span>
+        <span>{{ 'ENROLLED_VOLUNTEERS.FILTERS.ABSENT' | translate }}</span>
         <span class="chip-count">{{ counts().ABSENT }}</span>
       </button>
     </div>
@@ -214,7 +152,7 @@
       <input
         type="search"
         class="search-input"
-        [placeholder]="'COORDINATOR.ENROLLED.SEARCH_PLACEHOLDER' | translate"
+        [placeholder]="'ENROLLED_VOLUNTEERS.SEARCH_PLACEHOLDER' | translate"
         [value]="searchQuery()"
         (input)="onSearchInput($event)"
       />
@@ -223,17 +161,17 @@
 
   @if (loading() && volunteers().length === 0) {
     <div class="state-box">
-      <p class="text-eyebrow">{{ 'COORDINATOR.ENROLLED.LOADING' | translate }}</p>
+      <p class="text-eyebrow">{{ 'ENROLLED_VOLUNTEERS.LOADING' | translate }}</p>
     </div>
   } @else if (filteredVolunteers().length === 0) {
     <div class="state-box">
       <mat-icon class="state-icon">groups</mat-icon>
-      <h3>{{ 'COORDINATOR.ENROLLED.EMPTY_TITLE' | translate }}</h3>
+      <h3>{{ 'ENROLLED_VOLUNTEERS.EMPTY_TITLE' | translate }}</h3>
       <p class="text-meta">
         @if (volunteers().length === 0) {
-          {{ 'COORDINATOR.ENROLLED.EMPTY_NONE' | translate }}
+          {{ 'ENROLLED_VOLUNTEERS.EMPTY_NONE' | translate }}
         } @else {
-          {{ 'COORDINATOR.ENROLLED.EMPTY_FILTERED' | translate }}
+          {{ 'ENROLLED_VOLUNTEERS.EMPTY_FILTERED' | translate }}
         }
       </p>
     </div>
@@ -248,13 +186,13 @@
       <table class="roster-table">
         <thead>
           <tr>
-            <th>{{ 'COORDINATOR.ENROLLED.COL_VOLUNTEER' | translate }}</th>
+            <th>{{ 'ENROLLED_VOLUNTEERS.TABLE.VOLUNTEER' | translate }}</th>
             @if (hasEmailColumn()) {
-              <th>{{ 'COORDINATOR.ENROLLED.COL_EMAIL' | translate }}</th>
+              <th>{{ 'ENROLLED_VOLUNTEERS.TABLE.EMAIL' | translate }}</th>
             }
-            <th>{{ 'COORDINATOR.ENROLLED.COL_SOURCE' | translate }}</th>
-            <th>{{ 'COORDINATOR.ENROLLED.COL_STATUS' | translate }}</th>
-            <th>{{ 'COORDINATOR.ENROLLED.COL_CHECKED_IN' | translate }}</th>
+            <th>{{ 'ENROLLED_VOLUNTEERS.TABLE.SOURCE' | translate }}</th>
+            <th>{{ 'ENROLLED_VOLUNTEERS.TABLE.STATUS' | translate }}</th>
+            <th>{{ 'ENROLLED_VOLUNTEERS.TABLE.CHECKED_IN' | translate }}</th>
             @if (showRoles()) {
               <th>{{ 'COORDINATOR.ROLE.COLUMN' | translate }}</th>
             }
@@ -263,23 +201,23 @@
         <tbody>
           @for (volunteer of filteredVolunteers(); track volunteer.enrollmentId) {
             <tr>
-              <td [attr.data-label]="'COORDINATOR.ENROLLED.COL_VOLUNTEER' | translate" class="cell-name">{{ volunteer.fullName }}</td>
+              <td [attr.data-label]="'ENROLLED_VOLUNTEERS.TABLE.VOLUNTEER' | translate" class="cell-name">{{ volunteer.fullName }}</td>
               @if (hasEmailColumn()) {
-                <td [attr.data-label]="'COORDINATOR.ENROLLED.COL_EMAIL' | translate" class="cell-email">{{ volunteer.email || '—' }}</td>
+                <td [attr.data-label]="'ENROLLED_VOLUNTEERS.TABLE.EMAIL' | translate" class="cell-email">{{ volunteer.email || '-' }}</td>
               }
-              <td [attr.data-label]="'COORDINATOR.ENROLLED.COL_SOURCE' | translate">
-                <span class="source-badge">{{ sourceLabel(volunteer.source) }}</span>
+              <td [attr.data-label]="'ENROLLED_VOLUNTEERS.TABLE.SOURCE' | translate">
+                <span class="source-badge">{{ sourceLabelKey(volunteer.source) | translate }}</span>
               </td>
-              <td [attr.data-label]="'COORDINATOR.ENROLLED.COL_STATUS' | translate">
+              <td [attr.data-label]="'ENROLLED_VOLUNTEERS.TABLE.STATUS' | translate">
                 <span class="status-pill" [attr.data-status]="volunteer.status">
-                  {{ statusLabel(volunteer.status) }}
+                  {{ statusLabelKey(volunteer.status) | translate }}
                 </span>
               </td>
-              <td [attr.data-label]="'COORDINATOR.ENROLLED.COL_CHECKED_IN' | translate" class="cell-time">
+              <td [attr.data-label]="'ENROLLED_VOLUNTEERS.TABLE.CHECKED_IN' | translate" class="cell-time">
                 @if (volunteer.checkedInAt) {
                   {{ volunteer.checkedInAt | date: 'dd MMM, HH:mm' }}
                 } @else {
-                  <span class="muted">—</span>
+                  <span class="muted">-</span>
                 }
               </td>
               @if (showRoles()) {

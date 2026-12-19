@@ -74,7 +74,7 @@ describe('EnrolledVolunteersComponent', () => {
     ]);
 
     expect(component.hasEmailColumn()).toBe(false);
-    expect(fixture.nativeElement.textContent).not.toContain('COORDINATOR.ENROLLED.COL_EMAIL');
+    expect(fixture.nativeElement.textContent).not.toContain('ENROLLED_VOLUNTEERS.TABLE.EMAIL');
   });
 
   it('never asks volunteers for coordinator access', () => {

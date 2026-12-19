@@ -1,4 +1,4 @@
-import { Component, inject, computed } from '@angular/core';
+import { Component, inject, computed, signal, ElementRef, HostListener, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatButtonModule } from '@angular/material/button';
@@ -10,6 +10,8 @@ import { TranslationService, SupportedLanguage } from "../../../service/translat
 import { AuthService } from '../../../service/auth.service';
 import { TranslatePipe } from '../../pipes/translate-pipe';
 import { USER_ROLES } from '../../../config/roles.config';
+
+const SUPPORTED_LANGUAGES: readonly SupportedLanguage[] = ['ro', 'en', 'ru'];
 
 @Component({
   selector: 'app-navbar',
@@ -33,9 +35,34 @@ export class NavbarComponent {
 
   readonly brandRoute = computed(() => this.authService.isAuthenticated() ? '/' : '/guest');
   readonly projectsRoute = computed(() => this.authService.isAuthenticated() ? '/' : '/guest');
+  readonly isLangMenuOpen = signal(false);
+  readonly otherLanguages = computed(() =>
+    SUPPORTED_LANGUAGES.filter((lang) => lang !== this.translationService.currentLang())
+  );
+
+  private readonly langContainer = viewChild<ElementRef<HTMLElement>>('langContainer');
+
+  toggleLangMenu(event: Event): void {
+    event.stopPropagation();
+    this.isLangMenuOpen.update((open) => !open);
+  }
 
   changeLanguage(lang: SupportedLanguage): void {
     this.translationService.setLanguage(lang);
+    this.isLangMenuOpen.set(false);
+  }
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    const container = this.langContainer()?.nativeElement;
+    if (container && !container.contains(event.target as Node)) {
+      this.isLangMenuOpen.set(false);
+    }
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscapeKey(): void {
+    this.isLangMenuOpen.set(false);
   }
 
   login(): void {

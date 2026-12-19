@@ -1,4 +1,48 @@
 {
+  "ENROLLED_VOLUNTEERS": {
+    "BACK": "Back",
+    "EYEBROW": "Event attendance",
+    "TITLE": "Enrolled volunteers",
+    "SUBTITLE": "Attendance updates automatically when a volunteer's QR code is scanned. Unscanned entries become absent once the event ends.",
+    "REFRESH_ARIA": "Refresh list",
+    "FILTER_ARIA": "Filter by attendance status",
+    "FILTERS": {
+      "ALL": "All",
+      "PENDING": "Pending",
+      "PRESENT": "Present",
+      "LATE": "Late",
+      "ABSENT": "Absent"
+    },
+    "SEARCH_PLACEHOLDER": "Search by name, source...",
+    "LOADING": "Loading enrolled volunteers...",
+    "EMPTY_TITLE": "No volunteers found",
+    "EMPTY_NONE": "No one is enrolled yet. Volunteers can sign up through the portal.",
+    "EMPTY_FILTERED": "Try clearing the search query or selecting a different status filter.",
+    "TABLE": {
+      "VOLUNTEER": "Volunteer",
+      "EMAIL": "Email",
+      "SOURCE": "Source",
+      "STATUS": "Status",
+      "CHECKED_IN": "Checked in"
+    },
+    "SOURCES": {
+      "PORTAL": "Portal",
+      "CSV": "CSV",
+      "BOTH": "Portal + CSV"
+    },
+    "STATUSES": {
+      "PENDING": "Pending",
+      "PRESENT": "Present",
+      "LATE": "Late",
+      "ABSENT": "Absent"
+    },
+    "ERRORS": {
+      "MISSING_EVENT_ID": "Missing event identifier in the URL.",
+      "FORBIDDEN": "You do not have permission to view enrolled volunteers for this event.",
+      "LOAD_FAILED": "Could not load enrolled volunteers.",
+      "UNEXPECTED": "An unexpected error occurred. Please try again."
+    }
+  },
   "NAV": {
     "PROJECTS": "Projects",
     "CALENDAR": "Calendar",
@@ -1213,51 +1257,6 @@
       "NOTICE_SETTING": "Swap setting saved.",
       "ERR_LOAD": "Could not load swap offers.",
       "ERR_UPDATE": "Could not update the swap."
-    },
-    "ENROLLED": {
-      "BACK": "Back",
-      "SHIFT_INTAKE": "Shift intake",
-      "SHIFTS": "Shifts",
-      "IMPORT_CSV": "Import CSV",
-      "IMPORTING": "Importing...",
-      "REFRESH": "Refresh",
-      "EYEBROW": "Event attendance",
-      "TITLE": "Enrolled volunteers",
-      "SUBTITLE": "Attendance updates automatically when a volunteer's QR code is scanned. Unscanned entries become absent once the event ends.",
-      "SUMMARY_TITLE": "CSV import summary",
-      "DISMISS": "Dismiss summary",
-      "ROWS_READ": "Rows read",
-      "DUPLICATES_MERGED": "Duplicates merged",
-      "NEWLY_ENROLLED": "Newly enrolled",
-      "ALREADY_ENROLLED": "Skipped (already enrolled)",
-      "EMAILS_SENT": "QR emails sent",
-      "EMAILS_FAILED": "Emails failed",
-      "WARNINGS": "Warnings ({count})",
-      "FILTER_ALL": "All",
-      "FILTER_PENDING": "Pending",
-      "FILTER_PRESENT": "Present",
-      "FILTER_LATE": "Late",
-      "FILTER_ABSENT": "Absent",
-      "SEARCH_PLACEHOLDER": "Search by name, source...",
-      "LOADING": "Loading enrolled volunteers...",
-      "EMPTY_TITLE": "No volunteers match",
-      "EMPTY_NONE": "No one is enrolled yet. Volunteers can sign up through the portal or you can import a CSV list above.",
-      "EMPTY_FILTERED": "Try clearing the search query or selecting a different status filter.",
-      "COL_VOLUNTEER": "Volunteer",
-      "COL_EMAIL": "Email",
-      "COL_SOURCE": "Source",
-      "COL_STATUS": "Status",
-      "COL_CHECKED_IN": "Checked in",
-      "SOURCE_PORTAL": "Portal",
-      "SOURCE_CSV": "CSV",
-      "SOURCE_BOTH": "Portal + CSV",
-      "STATUS_PENDING": "Pending",
-      "STATUS_PRESENT": "Present",
-      "STATUS_LATE": "Late",
-      "STATUS_ABSENT": "Absent",
-      "ERR_FORBIDDEN": "You do not have permission to view enrolled volunteers for this event.",
-      "ERR_LOAD": "Could not load enrolled volunteers.",
-      "ERR_UNEXPECTED": "An unexpected error occurred. Please try again."
     },
     "ACCESS": {
       "TITLE": "Access",
