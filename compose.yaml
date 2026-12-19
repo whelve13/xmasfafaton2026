@@ -35,6 +35,8 @@ services:
     build: ./keycloak
     command: ["start-dev", "--import-realm"]
     environment:
+      # The image sets -XX:+UseSerialGC for Render; the local start-dev adds its own collector, so replace the options here.
+      JAVA_TOOL_OPTIONS: "-Xms192m -Xmx260m -XX:MetaspaceSize=96m -XX:MaxMetaspaceSize=128m"
       KC_DB: dev-file
       KC_HEALTH_ENABLED: "true"
       KC_HOSTNAME: http://localhost:8080
