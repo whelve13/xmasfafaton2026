@@ -3,7 +3,6 @@ package com.project.volunteer.shifts.notify
 import com.project.volunteer.event.repository.EventRepository
 import com.project.volunteer.notification.service.EmailService
 import com.project.volunteer.shifts.planner.PlanKit
-import com.project.volunteer.shifts.planner.PlanListener
 import com.project.volunteer.shifts.planner.PlanStore
 import java.time.Clock
 import java.time.Duration
@@ -28,9 +27,6 @@ class NotifyConfiguration {
         emails: EmailService, events: EventRepository,
         @Value("\${shifts.notifications.enabled:true}") enabled: Boolean
     ) = ShiftNotifications(emails, { id -> events.findById(id).map { it.details.title.ro }.orElse(null) }, enabled)
-
-    @Bean
-    fun planListener(notifications: ShiftNotifications): PlanListener = notifications
 
     @Bean
     @ConditionalOnMissingBean(ReminderLog::class)
