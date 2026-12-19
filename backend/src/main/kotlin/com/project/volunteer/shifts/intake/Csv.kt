@@ -1,6 +1,10 @@
 package com.project.volunteer.shifts.intake
 
+import java.nio.ByteBuffer
 import java.nio.charset.CharacterCodingException
+import java.nio.charset.Charset
+import java.nio.charset.CodingErrorAction
+import java.nio.charset.StandardCharsets
 import java.text.Normalizer
 
 class IntakeError(val code: String, override val message: String, val status: Int = 400, val revision: Long? = null) :
@@ -30,14 +34,55 @@ private const val MAX_ROWS = 2500
 private const val MAX_COLUMNS = 64
 private const val MAX_FIELD = 4096
 
+private val UTF8_BOM = byteArrayOf(0xEF.toByte(), 0xBB.toByte(), 0xBF.toByte())
+
+// Bytes where Windows-1250 (Romanian, Central Europe) differs from Windows-1252: ă Ă ș/ş Ș/Ş ț/ţ Ț/Ţ.
+private val ROMANIAN_ANSI = setOf(0xE3, 0xC3, 0xBA, 0xAA, 0xFE, 0xDE)
+private const val FIRST_LETTER = 0xC0
+private const val MIN_CYRILLIC_LETTERS = 3
+
+private fun startsWith(bytes: ByteArray, prefix: ByteArray) =
+    bytes.size >= prefix.size && prefix.indices.all { bytes[it] == prefix[it] }
+
+// Excel writes "CSV (Comma delimited)" in the system ANSI page, "CSV UTF-8" with a BOM and "Unicode Text" as UTF-16.
+private fun charsetFor(bytes: ByteArray): Charset {
+    val high = bytes.map { it.toInt() and 0xFF }
+    fun letter(i: Int) = i in high.indices && high[i] >= FIRST_LETTER
+    val inRuns = high.indices.count { letter(it) && (letter(it - 1) || letter(it + 1)) }
+    val letters = high.count { it >= FIRST_LETTER }
+    return when {
+        letters >= MIN_CYRILLIC_LETTERS && inRuns * 2 >= letters -> charset("windows-1251")
+        high.any { it in ROMANIAN_ANSI } -> charset("windows-1250")
+        else -> charset("windows-1252")
+    }
+}
+
 private fun decode(bytes: ByteArray, file: String): String {
     if (bytes.size > MAX_BYTES) invalid("Fișierul $file depășește 1 MB.")
-    return try {
-        bytes.decodeToString(throwOnInvalidSequence = true).removePrefix("\uFEFF")
-            .replace("\r\n", "\n").replace('\r', '\n').trimEnd('\n') + "\n"
+    val utf16 = bytes.size >= 2 && (bytes[0] == 0xFF.toByte() && bytes[1] == 0xFE.toByte() ||
+        bytes[0] == 0xFE.toByte() && bytes[1] == 0xFF.toByte())
+    val text = try {
+        when {
+            utf16 -> strict(StandardCharsets.UTF_16, bytes)
+            startsWith(bytes, UTF8_BOM) || isUtf8(bytes) -> bytes.decodeToString(throwOnInvalidSequence = true)
+            else -> strict(charsetFor(bytes), bytes)
+        }
     } catch (_: CharacterCodingException) {
         invalid("Salvați fișierul $file în format CSV UTF-8.")
     }
+    if (text.contains('\u0000')) invalid("Salvați fișierul $file în format CSV UTF-8.")
+    return text.removePrefix("\uFEFF").replace("\r\n", "\n").replace('\r', '\n').trimEnd('\n') + "\n"
+}
+
+private fun strict(charset: Charset, bytes: ByteArray) = charset.newDecoder()
+    .onMalformedInput(CodingErrorAction.REPORT).onUnmappableCharacter(CodingErrorAction.REPORT)
+    .decode(ByteBuffer.wrap(bytes)).toString()
+
+private fun isUtf8(bytes: ByteArray) = try {
+    bytes.decodeToString(throwOnInvalidSequence = true)
+    true
+} catch (_: CharacterCodingException) {
+    false
 }
 
 internal fun readCsv(bytes: ByteArray, file: String, issues: MutableList<Issue>): List<CsvRow> =
@@ -48,7 +93,9 @@ private class CsvReader(
     private val input: String, private val file: String, private val issues: MutableList<Issue>
 ) {
     private val header = input.lineSequence().firstOrNull { it.isNotBlank() }.orEmpty()
-    private val separator = if (header.count { it == ';' } > header.count { it == ',' }) ';' else ','
+    private val separator = listOf(';', '\t').fold(',') { best, c ->
+        if (header.count { it == c } > header.count { it == best }) c else best
+    }
     private val rows = mutableListOf<CsvRow>()
     private var columns = emptyList<String>()
     private val cells = mutableListOf<String>()

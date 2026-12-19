@@ -63,10 +63,55 @@ class CsvRobustnessTest {
         failure { prepare("$head\nA,a@example.test,,30,sat".toByteArray(), "".toByteArray()) }
     }
 
-    @Test fun invalidUtf8IsRejectedForBothFiles() {
-        val bad = byteArrayOf(0x6e, 0x61, 0x6d, 0x65, 0x0a, 0xC3.toByte(), 0x28)
-        assertTrue(failure { prepare(bad, shifts.toByteArray()) }.message.contains("UTF-8"))
-        assertTrue(failure { prepare("$head\nA,a@example.test,,30,sat".toByteArray(), bad) }.message.contains("UTF-8"))
+    @Test fun undecodableBytesAreRejectedForBothFiles() {
+        // 0x81 is undefined in Windows-1252/1250, and NUL bytes mean a binary file such as .xlsx.
+        val bad = byteArrayOf(0x6e, 0x61, 0x6d, 0x65, 0x0a, 0x81.toByte(), 0x28)
+        val binary = byteArrayOf(0x50, 0x4b, 0x03, 0x04, 0x00, 0x00, 0x08, 0x00)
+        for (file in listOf(bad, binary)) {
+            assertTrue(failure { prepare(file, shifts.toByteArray()) }.message.contains("UTF-8"))
+            assertTrue(failure { prepare("$head\nA,a@example.test,,30,sat".toByteArray(), file) }
+                .message.contains("UTF-8"))
+        }
+    }
+
+    private val roBody = "name,email,phone,age,availability\n" +
+        "Ștefan Țăran,stefan@example.test,,30,sat 8-12\nÎnțeles Mărgărit,m@example.test,,31,sun 8-12"
+    private val roShifts = shifts.replace("Info", "Înregistrare")
+
+    private fun names(vararg volunteerBytes: ByteArray) =
+        prepare(volunteerBytes[0], roShifts.toByteArray()).people.map { it.displayName }.toSet()
+
+    @Test fun windows1250FromRomanianExcelIsDecoded() {
+        // Windows-1250 has ş/ţ with cedilla, not the comma-below ș/ț, so Excel on a Romanian PC writes those.
+        val text = roBody.replace('Ș', 'Ş').replace('ț', 'ţ').replace('Ț', 'Ţ')
+        val bytes = text.toByteArray(charset("windows-1250"))
+        assertTrue(bytes.any { it < 0 })
+        assertEquals(setOf("Ştefan Ţăran", "Înţeles Mărgărit"), names(bytes))
+    }
+
+    @Test fun windows1252IsDecoded() {
+        val text = roBody.replace("Ștefan Țăran", "José Müller").replace("Înțeles Mărgărit", "Zoë Dâmbu")
+        assertEquals(setOf("José Müller", "Zoë Dâmbu"), names(text.toByteArray(charset("windows-1252"))))
+    }
+
+    @Test fun windows1251CyrillicIsDecoded() {
+        val text = roBody.replace("Ștefan Țăran", "Иван Петров").replace("Înțeles Mărgărit", "Анна Сидорова")
+        assertEquals(setOf("Иван Петров", "Анна Сидорова"), names(text.toByteArray(charset("windows-1251"))))
+    }
+
+    @Test fun utf16FromExcelUnicodeTextWithTabsIsDecoded() {
+        val tabs = roBody.replace(",", "\t")
+        for (cs in listOf(Charsets.UTF_16LE, Charsets.UTF_16BE)) {
+            val bom = if (cs == Charsets.UTF_16LE) byteArrayOf(0xFF.toByte(), 0xFE.toByte())
+            else byteArrayOf(0xFE.toByte(), 0xFF.toByte())
+            assertEquals(setOf("Ștefan Țăran", "Înțeles Mărgărit"), names(bom + tabs.toByteArray(cs)))
+        }
+    }
+
+    @Test fun utf8StillWinsOverAnsiGuessing() {
+        assertEquals(setOf("Ștefan Țăran", "Înțeles Mărgărit"), names(roBody.toByteArray()))
+        assertEquals(setOf("Ștefan Țăran", "Înțeles Mărgărit"),
+            names(byteArrayOf(0xEF.toByte(), 0xBB.toByte(), 0xBF.toByte()) + roBody.toByteArray()))
     }
 
     @Test fun invalidAgesAndContactsKeepTheRecordAndAreReportedWithoutEchoing() {

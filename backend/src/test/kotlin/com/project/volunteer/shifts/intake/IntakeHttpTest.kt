@@ -66,6 +66,20 @@ class IntakeHttpTest {
         assertEquals(1, mapper.readTree(stale.contentAsByteArray)["revision"].asInt())
     }
 
+    @Test fun excelWindows1250UploadIsAcceptedOverHttp() {
+        val mvc = MockMvcBuilders.standaloneSetup(IntakeController(ImportService(MemoryIntakeStore(Memory())))).build()
+        val ansi = charset("windows-1250")
+        val volunteers = "name;email;phone;age;availability\nŞtefan Ţăran;stefan@example.invalid;;30;sâmbătă 9-12\n"
+            .toByteArray(ansi)
+        val shifts = "ID,Zi,Început,Sfârșit,Post,Minim,Maxim\nS1,Sâmbătă,09:00,12:00,Înregistrare,1,1\n"
+            .toByteArray(Charsets.UTF_8)
+        val response = mvc.perform(multipart("$path/preview")
+            .file(MockMultipartFile("volunteers", volunteers)).file(MockMultipartFile("shifts", shifts))
+            .principal(owner)).andReturn().response
+        assertEquals(200, response.status)
+        assertEquals(1, JsonMapper.builder().build().readTree(response.contentAsByteArray)["counts"]["rows"].asInt())
+    }
+
     @Test fun missingOrInactiveMembershipCannotReadContacts() {
         val users = Mockito.mock(UserRepository::class.java)
         val events = Mockito.mock(EventRepository::class.java)
