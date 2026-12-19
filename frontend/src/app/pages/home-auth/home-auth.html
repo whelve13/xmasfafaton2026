@@ -1,19 +1,9 @@
 <main class="home-auth-container">
   <!-- 1. Hero & Greeting Section -->
   <section class="auth-hero-section">
-    <div class="greeting-lead">
-      @if (userNickname()) {
-        {{ 'HOME_AUTH.GREETING' | translate }}, {{ userNickname() }}
-      } @else {
-        {{ 'HOME_AUTH.GREETING' | translate }}
-      }
-    </div>
     <h1 class="main-title">
       {{ 'HOME_AUTH.TITLE' | translate }}
     </h1>
-    <p class="hero-subtitle">
-      {{ 'HOME_AUTH.SUBTITLE' | translate }}
-    </p>
 
     <!-- Search Input Bar -->
     <div class="search-bar-wrapper">

@@ -14,7 +14,6 @@ import {
   GetEventByIdGQL,
 } from '../../../../core/graphql/services.private';
 
-import { NgoMetricsComponent } from './components/ngo-metrics/ngo-metrics.component';
 import { NgoFilterToolbarComponent } from './components/ngo-filter-toolbar/ngo-filter-toolbar.component';
 import { NgoEventCardComponent } from './components/ngo-event-card/ngo-event-card.component';
 import { NgoEventPreviewModalComponent } from './components/ngo-event-preview-modal/ngo-event-preview-modal.component';
@@ -31,7 +30,6 @@ type NgoEvent = GetEventsCreatedByCurrentUserQuery['getEventsCreatedByCurrentUse
     MatIconModule,
     MatProgressSpinnerModule,
     TranslatePipe,
-    NgoMetricsComponent,
     NgoFilterToolbarComponent,
     NgoEventCardComponent,
     NgoEventPreviewModalComponent,

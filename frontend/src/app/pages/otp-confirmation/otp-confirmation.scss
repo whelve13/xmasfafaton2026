@@ -21,7 +21,7 @@
     transition: color 0.2s;
 
     &:hover {
-      color: var(--color-primary, #2b4c3f);
+      color: var(--color-primary, #111111);
     }
   }
 }
@@ -47,8 +47,8 @@
     width: 64px;
     height: 64px;
     border-radius: 50%;
-    background-color: var(--color-primary-soft, #e9efeb);
-    color: var(--color-primary, #2b4c3f);
+    background-color: var(--color-primary-soft, #f7f7f7);
+    color: var(--color-primary, #111111);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -76,7 +76,7 @@
 
   .target-email {
     font-weight: 600;
-    color: var(--color-primary, #2b4c3f);
+    color: var(--color-primary, #111111);
     margin: 4px 0 24px;
     font-size: 1rem;
     word-break: break-all;
@@ -140,7 +140,7 @@
       transition: border-color 0.2s, box-shadow 0.2s;
 
       &:focus {
-        border-color: var(--color-primary, #2b4c3f);
+        border-color: var(--color-primary, #111111);
         box-shadow: 0 0 0 3px rgba(43, 76, 63, 0.15);
       }
     }
@@ -149,7 +149,7 @@
   .btn-primary {
     height: 48px;
     border-radius: var(--btn-border-radius, 50px);
-    background-color: var(--color-primary, #2b4c3f);
+    background-color: var(--color-primary, #111111);
     color: var(--color-white, #ffffff);
     font-size: 1rem;
     font-weight: 600;
@@ -158,7 +158,7 @@
     transition: background-color 0.2s, opacity 0.2s;
 
     &:hover:not(:disabled) {
-      background-color: var(--color-primary-hover, #1f3a2e);
+      background-color: var(--color-primary-hover, #0099d6);
     }
 
     &:disabled {
@@ -182,7 +182,7 @@
   .btn-resend {
     background: none;
     border: none;
-    color: var(--color-primary, #2b4c3f);
+    color: var(--color-primary, #111111);
     font-weight: 600;
     font-size: 0.9rem;
     cursor: pointer;
@@ -191,7 +191,7 @@
     transition: background-color 0.2s;
 
     &:hover:not(:disabled) {
-      background-color: var(--color-primary-soft, #e9efeb);
+      background-color: var(--color-primary-soft, #f7f7f7);
     }
 
     &:disabled {
