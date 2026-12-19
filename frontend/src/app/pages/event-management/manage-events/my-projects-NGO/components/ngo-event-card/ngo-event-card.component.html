@@ -43,15 +43,19 @@
   </div>
 
   <div class="ngo-card-ops" aria-label="Shift operations">
-    <a class="ops-btn" [routerLink]="['/events', event().id, 'import']" title="Import volunteer and shift CSV files">
+    <a class="ops-btn" [routerLink]="['/events', event().id, 'volunteers']" (click)="$event.stopPropagation()" title="View enrolled volunteers and attendance">
+      <mat-icon>groups</mat-icon>
+      <span>Volunteers</span>
+    </a>
+    <a class="ops-btn" [routerLink]="['/events', event().id, 'shifts', 'import']" (click)="$event.stopPropagation()" title="Import volunteer and shift CSV files">
       <mat-icon>upload_file</mat-icon>
       <span>Import CSV</span>
     </a>
-    <a class="ops-btn" [routerLink]="['/events', event().id, 'shifts']" title="Assign shifts and publish schedule">
+    <a class="ops-btn" [routerLink]="['/events', event().id, 'shifts']" (click)="$event.stopPropagation()" title="Assign shifts and publish schedule">
       <mat-icon>calendar_view_week</mat-icon>
       <span>Shifts</span>
     </a>
-    <a class="ops-btn" [routerLink]="['/events', event().id, 'check-in']" title="Record attendance and worked hours">
+    <a class="ops-btn" [routerLink]="['/events', event().id, 'check-in']" (click)="$event.stopPropagation()" title="Record attendance and worked hours">
       <mat-icon>how_to_reg</mat-icon>
       <span>Check-In</span>
     </a>

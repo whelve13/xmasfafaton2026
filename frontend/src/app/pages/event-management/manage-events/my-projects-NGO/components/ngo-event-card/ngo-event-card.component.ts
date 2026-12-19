@@ -3,6 +3,7 @@ import { CommonModule, DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { TranslatePipe } from '../../../../../../common/pipes/translate-pipe';
+import { ROUTE_HELPERS } from '../../../../../../config/routes.config';
 import { GetEventsCreatedByCurrentUserQuery } from '../../../../../../core/graphql/services.private';
 import { EventFileType } from '../../../../../../core/graphql/types';
 import { environment } from '../../../../../../../environments/environment';
@@ -27,6 +28,9 @@ export class NgoEventCardComponent {
     if (!end) return false;
     return new Date(end) < new Date();
   });
+
+  readonly volunteersUrl = computed(() => ROUTE_HELPERS.eventVolunteers(this.event().id));
+  readonly importUrl = computed(() => ROUTE_HELPERS.eventImport(this.event().id));
 
   readonly imageUrl = computed(() => {
     const cover = this.event().files?.find((f) => f.type === EventFileType.Cover);

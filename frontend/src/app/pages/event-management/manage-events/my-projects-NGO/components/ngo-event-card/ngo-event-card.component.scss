@@ -132,7 +132,7 @@
   background: var(--color-warm-canvas, #f5f7fa);
   border-top: 1px solid rgba(11, 22, 65, 0.06);
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 0.5rem;
 
   .ops-btn {
