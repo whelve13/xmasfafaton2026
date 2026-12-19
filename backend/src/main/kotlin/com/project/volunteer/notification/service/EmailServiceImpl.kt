@@ -28,7 +28,6 @@ import org.springframework.stereotype.Service
 import org.springframework.util.MimeTypeUtils.IMAGE_PNG_VALUE
 
 private const val HEADER_LOGO_PATH = "templates/assets/favicon.ico"
-private const val X_ICON_CONTENT_TYPE = "image/x-icon"
 
 @Service
 class EmailServiceImpl(
@@ -228,7 +227,7 @@ class EmailServiceImpl(
 
         val logoResource = ClassPathResource(HEADER_LOGO_PATH)
         if (logoResource.exists()) {
-            helper.addInline(TemplateKeys.APP_LOGO.value, logoResource, X_ICON_CONTENT_TYPE)
+            helper.addInline(TemplateKeys.APP_LOGO.value, logoResource, IMAGE_PNG_VALUE)
         }
 
         mailSender.send(message)
