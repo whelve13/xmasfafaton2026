@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, ParamMap, provideRouter } from '@angular/router';
 import { BehaviorSubject } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { TranslationService } from '../../../service/translation.service';
 import { PersonRecord, PlanView } from './shift-plan.service';
 import { ShiftsComponent } from './shifts';
 
@@ -118,6 +119,7 @@ describe('ShiftsComponent', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideRouter([]),
+        { provide: TranslationService, useValue: { translate: (key: string) => key } },
         {
           provide: ActivatedRoute,
           useValue: {
