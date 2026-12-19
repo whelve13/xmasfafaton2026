@@ -62,6 +62,12 @@
           <li><a routerLink="/despre" class="footer-link">{{ 'FOOTER.IMPACT' | translate }}</a></li>
           <li><a routerLink="/despre" class="footer-link">{{ 'FOOTER.STORIES' | translate }}</a></li>
           <li><a routerLink="/contact" class="footer-link">{{ 'FOOTER.CONTACT' | translate }}</a></li>
+          <li>
+            <a [href]="apkDownloadUrl" target="_blank" rel="noopener noreferrer" class="footer-link">
+              <mat-icon style="font-size: 16px; width: 16px; height: 16px; vertical-align: middle; margin-right: 4px;">android</mat-icon>
+              Download Android App (.apk)
+            </a>
+          </li>
         </ul>
       </div>
 

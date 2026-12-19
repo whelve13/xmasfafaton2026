@@ -58,7 +58,7 @@ users:
 
     - username: keycloak
       password: ${KC_SERVICE_PASSWORD}
-      roles: ADMIN
+      roles: ADMIN,KEYCLOAK_SERVICE
 
     - username: admin
       password: ${LOCAL_ACCOUNT_1_PASSWORD}

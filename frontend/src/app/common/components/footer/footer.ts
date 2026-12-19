@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { TranslatePipe } from '../../pipes/translate-pipe';
 import { AuthService } from '../../../service/auth.service';
+import { environment } from '../../../../environments/environment';
 
 @Component({
   selector: 'app-footer',
@@ -22,6 +23,7 @@ export class FooterComponent implements OnInit {
   readonly authService = inject(AuthService);
   readonly brandRoute = computed(() => this.authService.isAuthenticated() ? '/' : '/guest');
   readonly currentYear = new Date().getFullYear();
+  readonly apkDownloadUrl = environment.apkDownloadUrl;
   readonly showScrollTop = signal<boolean>(false);
 
   ngOnInit(): void {

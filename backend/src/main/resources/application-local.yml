@@ -23,4 +23,4 @@ users:
   credentials:
     - username: keycloak
       password: ${KC_SERVICE_PASSWORD}
-      roles: ADMIN
+      roles: ADMIN,KEYCLOAK_SERVICE
