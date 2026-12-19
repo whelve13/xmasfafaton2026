@@ -110,10 +110,28 @@ class HackathonCsvTest {
     }
 
     @Test fun answersWithoutADayStayFlaggedForReview() {
-        listOf(2, 28, 91, 27, 48, 66, 37, 108, 74, 92, 121, 144, 23, 110, 147, 150, 100).forEach { row ->
+        listOf(2, 28, 91, 27, 48, 66, 37, 108, 74, 92, 121, 144).forEach { row ->
             assertEquals("", win(row), "row $row")
             assertTrue(person(row).toPerson().review.any { it.code == "UNKNOWN_AVAILABILITY" }, "row $row")
         }
+    }
+
+    @Test fun cannotDoOneDayMeansTheOtherDayWithANoteForTheOrganizer() {
+        mapOf(23 to "SUN 08:00-23:00", 110 to "SUN 08:00-23:00", 147 to "SUN 08:00-23:00",
+            150 to "SAT 08:00-20:00", 100 to "SAT 08:00-20:00").forEach { (row, hours) ->
+            assertEquals(hours, win(row), "row $row")
+            assertTrue(WARN_INFERRED_DAY in person(row).warnings, "row $row")
+            assertTrue(person(row).toPerson().review.any { it.code == "INFERRED_DAY" }, "row $row")
+        }
+    }
+
+    @Test fun importStatsOfTheMentorSheet() {
+        assertEquals(120, draft.people.size)
+        assertEquals(5, draft.people.count { WARN_INFERRED_DAY in it.warnings })
+        assertEquals(3, draft.people.count { WARN_NO_WHOLE_SHIFT in it.warnings })
+        assertEquals(6, draft.people.count { WARN_MINOR in it.warnings })
+        assertEquals(16, draft.people.count { it.windows.isEmpty() })
+        assertEquals(43, draft.counts.review)
     }
 
     @Test fun missingContactIsAllowedWhenTheOtherOneExists() {
