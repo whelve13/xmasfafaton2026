@@ -1,0 +1,126 @@
+================================================================================
+BATCH 1 — ROUTING, IMPORT SCREEN & COORDINATOR GUARD
+Owner files: app.routes.ts, routes.config.ts, pages/shift-planning/import/,
+             pages/shifts/intake/
+================================================================================
+
+[ ] #1  Mount the real IntakePage at `events/:id/import`
+        - Replace stub frontend/src/app/pages/shift-planning/import/import.ts
+          with IntakePage from frontend/src/app/pages/shifts/intake/.
+[ ] #4  Fix coordinator route-guard bug on `events/:id/check-in`
+        - Change `canActivate: [authGuard, roleGuard]` to `[authGuard]` only.
+        - `coordinator` is NOT a Keycloak role; backend Access.kt enforces
+          per-event access (403).
+[ ] #2a Add `schedule/:publicId` route parameter (no auth guard)
+        - Update PUBLIC_SCHEDULE in routes.config.ts and app.routes.ts so
+          PublicScheduleComponent receives `publicId`.
+[ ] #13 (Optional) Add `issues.csv` download button in IntakePage
+        - GET /api/v1/events/{eventId}/shifts/preview/{previewId}/issues.csv
+          (HttpClient with responseType: 'blob').
+[ ] #14 (Polish) Align IntakePage language (RO) with Shifts/Check-In (EN), or
+        confirm intentional bilingual UX for the demo.
+
+
+================================================================================
+BATCH 2 — PUBLIC SCHEDULE PAGE & PUBLISH CONTROLS
+Owner files: pages/public-schedule/*, new standalone publish-panel component
+             (wire into shifts.html after Batches 2 & 3 finish)
+================================================================================
+
+[ ] #2b Build PublicScheduleComponent (6 technical pts — MUST HAVE)
+        - Replace stub frontend/src/app/pages/public-schedule/public-schedule.ts.
+        - Call anonymous GET /api/v1/public/schedule/{publicId}.
+        - Show: shifts, safe first-name volunteer list, coverage
+          (assigned/min/max + shortage flag), and total volunteer hours.
+        - Confirm zero personal data (email, phone, age, attendance status).
+        - Make it clean and readable on a phone viewport.
+[ ] #3  Build Publish / Republish / Withdraw UI (6 technical pts — MUST HAVE)
+        - Call GET/POST/DELETE /api/v1/events/{eventId}/shifts/publication.
+        - Display publish status and a copyable public schedule link pointing
+          to `/schedule/{publicId}`.
+
+
+================================================================================
+BATCH 3 — ORGANIZER CONSOLE (ACCESS, SHIFT CRUD, HOURS CSV)
+Owner files: pages/shift-planning/shifts/* (prefer new subcomponents to avoid
+             clashing with Batch 2's publish widget)
+================================================================================
+
+[ ] #5  Add Role / Coordinator / Volunteer-Link management UI (8 pts — MUST HAVE)
+        - GET    /api/v1/events/{eventId}/shifts/access
+        - PUT    /api/v1/events/{eventId}/shifts/coordinators
+        - DELETE /api/v1/events/{eventId}/shifts/coordinators/{userId}
+        - PUT    /api/v1/events/{eventId}/shifts/people/{personId}/account
+        - DELETE /api/v1/events/{eventId}/shifts/people/{personId}/account
+        - Lets organizer grant/revoke coordinators (optional shift scope) and
+          link volunteer accounts without curl.
+[ ] #9  Add Shift Create / Edit / Delete UI (demo shortage story)
+        - PUT    /api/v1/events/{eventId}/shifts/shift/{shiftId}
+        - DELETE /api/v1/events/{eventId}/shifts/shift/{shiftId}?confirm=
+        - Handle 409 WOULD_UNASSIGN with a confirm prompt, and 409
+          ATTENDANCE_RECORDED with a clear message.
+[ ] #8  Add Hours CSV export button
+        - GET /api/v1/events/{eventId}/shifts/hours.csv
+          (HttpClient with responseType: 'blob').
+
+
+================================================================================
+BATCH 4 — NAVIGATION, VOLUNTEER/COORDINATOR VIEWS & CHECK-IN EXTRAS
+Owner files: pages/event-management/manage-events/*,
+             pages/shift-planning/check-in/*
+================================================================================
+
+[ ] #6  Add Navigation Links & Role Entry Points (MUST HAVE for demo flow)
+        - Add Import, Shifts, Check-In, and Public Schedule buttons/links on
+          ngo-event-card.component.html (or event management page).
+        - Add Coordinator events list calling GET /api/v1/shifts/coordinated.
+        - Add Volunteer "My Shifts" view calling GET /api/v1/shifts/mine.
+[ ] #7  QR check-in scan UI + Volunteer QR code display (Extras — 8 pts)
+        - Display volunteer `checkInCode` from GET /api/v1/shifts/mine as QR
+          in my-projects-vol.
+        - Add scan button in check-in calling
+          POST /api/v1/events/{eventId}/shifts/roster/{shiftId}/scan { code }.
+[ ] #11 Add optional `departure` time input on check-in
+        - check-in.service.ts already supports `departure` in
+          MarkAttendanceRequest.
+[ ] #10 (Optional / Extras) Quick Shift Swaps UI
+        - GET/POST/DELETE /swaps, /take, /approve, /reject, /swaps/settings.
+[ ] #12 (Optional cleanup) Align replacement endpoint
+        - Decide whether check-in stays on /roster/{shiftId}/replacements +
+          /cover or switches to POST /events/{eventId}/shifts/{shiftId}/replacements.
+
+
+================================================================================
+BATCH 5 — BUILD FIX, MERGES, DOCS & FINAL DEMO REHEARSAL
+Owner files: frontend/pnpm-lock.yaml, compose.yaml, README.md, DEMO.md
+================================================================================
+
+[ ] #15 Fix duplicate `glob@15.0.8` key in frontend/pnpm-lock.yaml
+        - Appears twice at lines 2902 and 7364 (breaks strict pnpm / Docker).
+[ ] #16 Triage & merge pending branches
+        - feat/gridfs-file-storage (1aa7086, current branch, unmerged to main)
+        - origin/feat/email-theme-cluster
+        - origin/fix/email-template-copy
+        - (Check whether origin/feat/team-hackathon-briefs and
+          origin/renamed_something can be ignored/closed.)
+[ ] #17 Update outdated docs & Compose config
+        - README.md: update line 37 (GridFS, not /data/uploads) and line 53
+          (shift workflow is built, not just planned).
+        - DEMO.md: update lines 11-18 (shifts & check-in are no longer stubs).
+        - compose.yaml: remove unused `uploads:/data/uploads` volume mount.
+[ ] #19 Re-upload cover photos for any existing events with legacy storageFileId.
+[ ] #18 Run clean-boot checks & live rehearsal with ture.csv + voluntari.csv
+        - docker compose up --build --wait
+        - python3 local/smoke.py
+        - python3 local/demo.py
+        - Manual desktop + phone pass:
+          Import -> review 21 flagged -> auto-assign -> add/remove shortage shift
+          -> assign coordinator & link volunteer -> coordinator phone check-in
+          (present/late/absent/undo/cover/QR) -> publish -> anonymous public
+          schedule -> export hours.csv -> verify coordinator & volunteer never
+          see email, phone, or age.
+        - Time the 5-minute demo (+ 3 min Q&A).
+[ ] #20 Final submission check
+        - No secrets, .env files, or real personal data committed.
+        - Handle dirty graphify-out/* hook files before final push.
+        - Confirm README single-command startup matches the final repo state.

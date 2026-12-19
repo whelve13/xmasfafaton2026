@@ -13,7 +13,48 @@
     "SCAN_PRESENCE": "Scanare prezență",
     "SETTINGS": "Setări",
     "LOGOUT": "Deconectare",
-    "MODERATOR_DASHBOARD": "Panou Moderator"
+    "MODERATOR_DASHBOARD": "Panou Moderator",
+    "CALENDAR": "Calendar"
+  },
+  "CALENDAR_PAGE": {
+    "TITLE": "Calendarul meu de evenimente",
+    "SUBTITLE": "Toate evenimentele la care ești înscris și turele tale asignate, afișate direct pe calendar.",
+    "EXPORT_ALL_ICS": "Exportă turele (.ics)",
+    "PREPARING_ICS": "Se pregătește…",
+    "REFRESH": "Reîmprospătează",
+    "AUTH_TITLE": "Autentifică-te pentru a vedea calendarul",
+    "AUTH_DESC": "Evenimentele la care participi și turele tale se încarcă automat după autentificare.",
+    "LOADING": "Se încarcă evenimentele și turele tale...",
+    "RETRY": "Reîncearcă",
+    "EMPTY_TITLE": "Nu ai încă evenimente în calendar",
+    "EMPTY_DESC": "După ce te înscrii la un eveniment sau primești o tură, acestea vor apărea automat aici.",
+    "VIEW_MONTH": "Lună",
+    "VIEW_AGENDA": "Agendă",
+    "PREV_MONTH": "Luna anterioară",
+    "NEXT_MONTH": "Luna următoare",
+    "TODAY": "Astăzi",
+    "NO_EVENTS_DAY": "Nu există evenimente sau ture planificate în această zi.",
+    "CHECKIN_CODE": "Cod check-in",
+    "ADD_ICS": "Adaugă (.ics)",
+    "OPEN_EVENT": "Deschide",
+    "UPCOMING_TITLE": "Urmează",
+    "UNSCHEDULED_TITLE": "Fără dată setată",
+    "FILTERS": {
+      "ALL": "Toate",
+      "ENROLLED": "Înscrieri",
+      "SHIFTS": "Turele mele",
+      "COORDINATED": "Coordonare",
+      "ORGANIZED": "Organizare"
+    },
+    "KINDS": {
+      "ENROLLED": "Eveniment înscris",
+      "SHIFT": "Tură asignată",
+      "COORDINATED": "Coordonare",
+      "ORGANIZED": "Organizare"
+    },
+    "ERRORS": {
+      "LOAD_FAILED": "Nu s-a putut încărca calendarul tău. Te rugăm să încerci din nou."
+    }
   },
   "MODERATOR_DASHBOARD": {
     "BADGE": "Panou Moderator",

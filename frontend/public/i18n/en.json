@@ -13,7 +13,48 @@
     "SCAN_PRESENCE": "Scan Attendance",
     "SETTINGS": "Settings",
     "LOGOUT": "Log out",
-    "MODERATOR_DASHBOARD": "Moderator Panel"
+    "MODERATOR_DASHBOARD": "Moderator Panel",
+    "CALENDAR": "Calendar"
+  },
+  "CALENDAR_PAGE": {
+    "TITLE": "My Event Calendar",
+    "SUBTITLE": "All events you enrolled in and shifts assigned to you, framed on one calendar.",
+    "EXPORT_ALL_ICS": "Export shifts (.ics)",
+    "PREPARING_ICS": "Preparing…",
+    "REFRESH": "Refresh",
+    "AUTH_TITLE": "Sign in to view your calendar",
+    "AUTH_DESC": "Your enrolled events and assigned volunteer shifts load automatically once you sign in.",
+    "LOADING": "Loading your events and shifts...",
+    "RETRY": "Try again",
+    "EMPTY_TITLE": "Nothing on your calendar yet",
+    "EMPTY_DESC": "Once you enroll in an event or get assigned to a shift, it will appear right here.",
+    "VIEW_MONTH": "Month",
+    "VIEW_AGENDA": "Agenda",
+    "PREV_MONTH": "Previous month",
+    "NEXT_MONTH": "Next month",
+    "TODAY": "Today",
+    "NO_EVENTS_DAY": "No events or shifts scheduled for this day.",
+    "CHECKIN_CODE": "Check-in code",
+    "ADD_ICS": "Add (.ics)",
+    "OPEN_EVENT": "Open",
+    "UPCOMING_TITLE": "Upcoming",
+    "UNSCHEDULED_TITLE": "Missing event date",
+    "FILTERS": {
+      "ALL": "All",
+      "ENROLLED": "Enrolled",
+      "SHIFTS": "My shifts",
+      "COORDINATED": "Coordinating",
+      "ORGANIZED": "Organizing"
+    },
+    "KINDS": {
+      "ENROLLED": "Enrolled event",
+      "SHIFT": "Assigned shift",
+      "COORDINATED": "Coordinating",
+      "ORGANIZED": "Organizing"
+    },
+    "ERRORS": {
+      "LOAD_FAILED": "Could not load your event calendar. Please try again."
+    }
   },
   "MODERATOR_DASHBOARD": {
     "BADGE": "Moderator Panel",

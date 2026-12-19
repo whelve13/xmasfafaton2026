@@ -48,6 +48,17 @@ describe('MyShiftsService', () => {
     eventReq.flush(new Blob(['ok']));
   });
 
+  it('requests coordinated events from /api/v1/shifts/coordinated', () => {
+    let titles: Array<string | null> = [];
+    service.getCoordinated().subscribe((items) => {
+      titles = items.map((i) => i.title);
+    });
+    const req = httpMock.expectOne('/api/v1/shifts/coordinated');
+    expect(req.request.method).toBe('GET');
+    req.flush([{ eventId: 'E1', title: 'Festival', shiftIds: ['S1'], startDate: '2026-12-18', location: 'Center' }]);
+    expect(titles).toEqual(['Festival']);
+  });
+
   it('extracts filenames from Content-Disposition headers safely', () => {
     expect(extractIcsFileName('attachment; filename="festival-s1.ics"')).toBe('festival-s1.ics');
     expect(extractIcsFileName("attachment; filename*=UTF-8''my%20shifts.ics")).toBe('my shifts.ics');
