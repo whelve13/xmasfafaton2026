@@ -17,14 +17,14 @@ spring:
           issuer-uri: ${KC_ISSUER_URI}
           jwk-set-uri: ${KC_JWK_SET_URI:${KC_ISSUER_URI}/protocol/openid-connect/certs}
   mail:
-    host: ${MAIL_HOST:localhost}
-    port: ${MAIL_PORT:587}
-    sender: ${MAIL_SENDER:noreply@volunteer.local}
-    username: ${MAIL_USERNAME:}
+    host: ${BREVO_SMTP_HOST:${MAIL_HOST:smtp-relay.brevo.com}}
+    port: ${BREVO_SMTP_PORT:${MAIL_PORT:587}}
+    sender: ${BREVO_SENDER_EMAIL:${MAIL_SENDER:noreply@volunteer.local}}
+    username: ${BREVO_SMTP_USERNAME:${MAIL_USERNAME:}}
     password: ${BREVO_SMTP_KEY:}
     properties:
-      mail.smtp.auth: ${MAIL_SMTP_AUTH:false}
-      mail.smtp.starttls.enable: ${MAIL_SMTP_STARTTLS:false}
+      mail.smtp.auth: ${MAIL_SMTP_AUTH:true}
+      mail.smtp.starttls.enable: ${MAIL_SMTP_STARTTLS:true}
 
 storage:
   local:
