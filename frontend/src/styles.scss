@@ -6,7 +6,7 @@ html {
   @include mat.theme((
     color: (
       theme-type: light,
-      primary: mat.$green-palette,
+      primary: mat.$azure-palette,
     ),
     typography: (
       brand-family: 'Inter',
@@ -17,16 +17,41 @@ html {
 }
 
 :root {
-  // Brand colors
-  --color-primary: #2b4c3f; // Primary green (buttons, headers)
-  --color-primary-hover: #1f3a2e;
-  --color-primary-soft: #e9efeb;
-  --color-primary-dark: #122c20;
-  --color-dark-grey: #3a3a3a; // Text color
-  --color-dark-grey-hover: #222222;
-  --color-light-grey: #f4f5f4; // First background
-  --color-medium-grey: #757575;
-  --color-white: #ffffff; // Second background
+  // Stefanini scraped palette (theme.min.css?ver=1.0.80)
+  --color-blue: #0067cc; // Primary action blue (230x)
+  --color-blue-deep: #00398f; // Hover / deep blue (13x)
+  --color-blue-mid: #024589; // Active / darker blue (14x)
+  --color-blue-tint: #dcecfa; // Soft blue tint (19x)
+  --color-orange: #ff692c; // Subtle category accent (8x)
+  --color-canvas: #ffffff;
+  --color-warm-canvas: #f5f7fa; // Cool light surface (12x)
+  --color-selector-wash: #f2f6fa; // Secondary surface (10x)
+  --color-chalk: #e9f1fb; // Light blue surface (6x)
+  --color-subtle-edge: #e0e0e1; // Primary hairline border (23x)
+  --color-linen-edge: #e5e5e5; // Secondary border (8x)
+  --color-clay: #cbcbcd; // Strong rule (11x)
+  --color-pale-type: #8d8e91;
+  --color-attribution: #83868f; // Muted caption gray (10x)
+  --color-muted: #4b4c52; // Secondary ink (65x)
+  --color-secondary: #3c3c3e; // Primary body text (114x)
+  --color-strong-secondary: #3c3c3e;
+  --color-ink: #0b1641; // Primary deep navy (253x)
+  --color-black: #000000;
+
+  // App token mapping
+  --color-primary: #0067cc;
+  --color-primary-hover: #00398f;
+  --color-primary-soft: #e5f2ff;
+  --color-primary-dark: #0b1641;
+  --color-accent: #0067cc;
+  --color-accent-hover: #00398f;
+  --color-accent-soft: #dcecfa;
+  --color-link: #0067cc;
+  --color-dark-grey: #0b1641;
+  --color-dark-grey-hover: #024589;
+  --color-light-grey: #f5f7fa;
+  --color-medium-grey: #4b4c52;
+  --color-white: #ffffff;
 
   // Semantic status colors
   --color-success: #15803d;
@@ -48,35 +73,37 @@ html {
   --color-info-border: #bae6fd;
 
   // Surfaces and borders
-  --color-bg-subtle: #f8fafc;
-  --color-bg-hover: #f1f5f9;
-  --color-border: #e2e8f0;
-  --color-border-subtle: #cbd5e1;
-  --color-text-muted: #64748b;
-  --color-text-body: #1e293b;
+  --color-bg-subtle: #f5f7fa;
+  --color-bg-hover: #f2f6fa;
+  --color-border: #e0e0e1;
+  --color-border-subtle: #cbcbcd;
+  --color-text-muted: #4b4c52;
+  --color-text-body: #3c3c3e;
 
 
-  // UI elements
-  // Typography tokens
-  --font-family-base: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-size-h1: 2.5rem; // 40px
-  --font-size-h2: 1.75rem; // 28px
-  --font-size-h3: 1.125rem; // 18px
+  // Typography tokens (Plus Jakarta Sans ≈ Nexa, Inter ≈ Infra/Inter, IBM Plex Mono ≈ Geist Mono)
+  --font-family-display: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  --font-family-base: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-family-serif: 'Inter', system-ui, sans-serif;
+  --font-family-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --font-size-h1: 3.5rem; // 56px (Stefanini h1)
+  --font-size-h2: 2.5rem; // 40px (inner sections)
+  --font-size-h3: 1.25rem; // 20px (Stefanini h3)
   --font-size-body: 1rem; // 16px
   --font-size-meta: 0.875rem; // 14px
   --font-size-tag: 0.75rem; // 12px
 
   // Line heights
-  --line-height-h1: 1.2;
-  --line-height-h2: 1.3;
-  --line-height-h3: 1.4;
-  --line-height-body: 1.6;
-  --line-height-meta: 1.5;
+  --line-height-h1: 1.05;
+  --line-height-h2: 1.12;
+  --line-height-h3: 1.2;
+  --line-height-body: 1.55;
+  --line-height-meta: 1.45;
 
-  // Layout and spacing
-  --layout-max-width: 1200px;
+  // Layout and spacing — wide, spacious enterprise canvas (no center scrunch)
+  --layout-max-width: 1480px;
   --layout-grid-gap: 24px;
-  --section-padding-desktop: 80px;
+  --section-padding-desktop: 64px;
   --section-padding-mobile: 40px;
 
   // Safe area insets (iOS notches, dynamic islands, home bars)
@@ -89,15 +116,16 @@ html {
   --touch-target-min: 44px;
 
   // Component metrics
-  --btn-height: 48px;
-  --btn-padding: 12px 28px;
-  --btn-border-radius: 50px;
-  --card-border-radius: 12px;
+  --btn-height: 44px;
+  --btn-padding: 0 20px;
+  --btn-border-radius: 6px;
+  --nav-item-radius: 6px;
+  --card-border-radius: 8px;
   --card-padding: 24px;
-  --card-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  --card-shadow: 0 1px 2px rgba(11, 22, 65, 0.04), 0 6px 20px rgba(11, 22, 65, 0.04);
 
   // Transitions
-  --transition-fast: 0.3s ease;
+  --transition-fast: 0.2s ease-out;
 }
 
 // Reset and base typography
@@ -127,50 +155,89 @@ body {
   margin: 0;
   padding: 0;
   font-family: var(--font-family-base);
-  background-color: var(--color-light-grey);
-  color: var(--color-dark-grey);
+  background: linear-gradient(180deg, #f3f7fc 0%, #f9fbfe 32%, #ffffff 70%, #f6f9fd 100%);
+  background-attachment: fixed;
+  color: var(--color-ink);
   font-size: var(--font-size-body);
   line-height: var(--line-height-body);
   -webkit-font-smoothing: antialiased;
 }
 
 h1 {
-  font-size: clamp(1.75rem, 5vw, var(--font-size-h1));
-  font-weight: 700;
+  font-family: var(--font-family-display);
+  font-size: clamp(2rem, 3.8vw, var(--font-size-h1));
+  font-weight: 800;
+  letter-spacing: -0.025em;
   line-height: var(--line-height-h1);
-  color: var(--color-dark-grey);
+  color: var(--color-ink);
   margin-top: 0;
   word-wrap: break-word;
   overflow-wrap: break-word;
 }
 
 h2 {
-  font-size: clamp(1.35rem, 4vw, var(--font-size-h2));
-  font-weight: 600;
+  font-family: var(--font-family-display);
+  font-size: clamp(1.5rem, 2.8vw, var(--font-size-h2));
+  font-weight: 700;
+  letter-spacing: -0.02em;
   line-height: var(--line-height-h2);
-  color: var(--color-dark-grey);
+  color: var(--color-ink);
   word-wrap: break-word;
   overflow-wrap: break-word;
 }
 
 h3 {
+  font-family: var(--font-family-display);
   font-size: var(--font-size-h3);
-  font-weight: 500;
+  font-weight: 600;
+  letter-spacing: -0.01em;
   line-height: var(--line-height-h3);
-  color: var(--color-primary);
+  color: var(--color-ink);
   word-wrap: break-word;
   overflow-wrap: break-word;
 }
 
 p {
   margin: 0 0 1rem 0;
-  color: var(--color-dark-grey);
+  color: var(--color-strong-secondary);
 }
 
 .text-meta {
   font-size: var(--font-size-meta);
   line-height: var(--line-height-meta);
-  color: var(--color-medium-grey);
+  color: var(--color-muted);
+}
+
+.text-eyebrow {
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-tag);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.text-editorial {
+  font-family: var(--font-family-serif);
+  font-weight: 300;
+  font-size: 1rem;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  color: var(--color-strong-secondary);
+}
+
+// 8px annotation square marker motif from Design.md
+.marker-square {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  background-color: var(--color-blue);
+  flex-shrink: 0;
+
+  &.orange {
+    background-color: var(--color-orange);
+  }
 }
 
 // Global layout utilities
@@ -178,8 +245,8 @@ p {
   max-width: var(--layout-max-width);
   margin-left: auto;
   margin-right: auto;
-  padding-left: clamp(1rem, 3.5vw, 1.5rem);
-  padding-right: clamp(1rem, 3.5vw, 1.5rem);
+  padding-left: clamp(1.25rem, 3.5vw, 3rem);
+  padding-right: clamp(1.25rem, 3.5vw, 3rem);
   width: 100%;
 }
 
@@ -210,52 +277,73 @@ a.btn-soft {
   padding: var(--btn-padding);
   border-radius: var(--btn-border-radius);
   font-family: var(--font-family-base);
-  font-size: var(--font-size-body);
-  font-weight: 600;
+  font-size: var(--font-size-meta);
+  font-weight: 400;
   text-decoration: none;
   cursor: pointer;
-  border: none;
+  border: 1px solid transparent;
   box-sizing: border-box;
-  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), opacity var(--transition-fast);
+
+  &:focus-visible {
+    outline: 2px solid var(--color-blue);
+    outline-offset: 2px;
+  }
 }
 
-// Variant 1: Primary action (Dark Green)
+// Variant 1: Primary action (#111111 -> #0007cb on hover per Design.md)
 .btn-primary {
-  background-color: var(--color-primary) !important;
-  color: var(--color-white) !important;
+  background-color: var(--color-ink) !important;
+  color: var(--color-canvas) !important;
+  border-color: var(--color-ink) !important;
 
   &:hover {
-    background-color: var(--color-primary-hover) !important;
+    background-color: var(--color-blue) !important;
+    border-color: var(--color-blue) !important;
   }
 }
 
-// Variant 2: Secondary action (Dark Grey)
+// Variant 1b: Accent action (Signal Orange annotation)
+.btn-accent {
+  background-color: var(--color-orange) !important;
+  color: var(--color-canvas) !important;
+  border-color: var(--color-orange) !important;
+
+  &:hover {
+    background-color: var(--color-accent-hover) !important;
+    border-color: var(--color-accent-hover) !important;
+  }
+}
+
+// Variant 2: Secondary action (Hairline outlined ink rectangle)
 .btn-secondary {
-  background-color: var(--color-dark-grey) !important;
-  color: var(--color-white) !important;
+  background-color: var(--color-selector-wash) !important;
+  color: var(--color-ink) !important;
+  border: 1px solid var(--color-clay) !important;
 
   &:hover {
-    background-color: var(--color-dark-grey-hover) !important;
+    background-color: var(--color-chalk) !important;
   }
 }
 
-// Variant 3: Outline / Tertiary
+// Variant 3: Outline / Tertiary (1px solid #111111 per Design.md)
 .btn-outline {
-  background-color: var(--color-white) !important;
-  border: 2px solid var(--color-dark-grey) !important;
-  color: var(--color-dark-grey) !important;
+  background-color: transparent !important;
+  border: 1px solid var(--color-ink) !important;
+  color: var(--color-ink) !important;
 
   &:hover {
-    background-color: var(--color-light-grey) !important;
+    opacity: 0.72;
   }
 }
 
-// Variant 4: Soft / Card action (10% Primary Tint)
+// Variant 4: Soft / Card action (3% black selector wash)
 .btn-soft {
-  background-color: var(--color-primary-soft) !important;
-  color: var(--color-primary) !important;
+  background-color: var(--color-selector-wash) !important;
+  color: var(--color-ink) !important;
+  border: 1px solid var(--color-subtle-edge) !important;
 
   &:hover {
-    background-color: #dce5e0 !important;
+    background-color: var(--color-chalk) !important;
   }
 }

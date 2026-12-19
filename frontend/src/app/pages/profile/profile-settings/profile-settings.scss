@@ -26,7 +26,7 @@
     margin: 0;
     font-size: 1.5rem;
     font-weight: 700;
-    color: #1f3a2e;
+    color: #0099d6;
   }
 
   .edit-subtitle {
@@ -47,7 +47,7 @@
 
     &:hover {
       background: #f1f5f9;
-      color: #1f3a2e;
+      color: #0099d6;
     }
   }
 }
@@ -99,7 +99,7 @@
   transition: border-color 0.2s, box-shadow 0.2s;
 
   &:focus-within {
-    border-color: #2b4c3f;
+    border-color: #111111;
     box-shadow: 0 0 0 3px rgba(43, 76, 63, 0.12);
   }
 

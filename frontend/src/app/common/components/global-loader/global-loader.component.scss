@@ -1,6 +1,6 @@
 // =============================================================================
 // GLOBAL LOADER COMPONENT
-// Styled strictly according to the Volunteerio Brandbook design tokens
+// Styled according to Design.md (humanist systems & ephemera)
 // =============================================================================
 
 .global-loader-backdrop {
@@ -12,7 +12,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: var(--color-light-grey, #f4f5f4);
+  background: linear-gradient(160deg, #f3f7fc 0%, #ffffff 65%, #f6f9fd 100%);
   font-family: var(--font-family-base, 'Inter', sans-serif);
   overflow: hidden;
   user-select: none;
@@ -41,25 +41,11 @@
   }
 }
 
-// Brand Ambient Glow (Primary Green subtle depth)
 .loader-ambient-glow {
-  position: absolute;
-  width: 580px;
-  height: 580px;
-  border-radius: 50%;
-  background: radial-gradient(
-    circle,
-    rgba(43, 76, 63, 0.12) 0%,
-    rgba(233, 239, 235, 0.45) 45%,
-    rgba(244, 245, 244, 0) 70%
-  );
-  filter: blur(36px);
-  pointer-events: none;
-  animation: ambient-pulse 4s ease-in-out infinite alternate;
-  transition: transform 0.45s ease-out, opacity 0.45s ease-out;
+  display: none;
 }
 
-// Central Surface Card (in accordance with brand card tokens)
+// Central Surface Card (flat proof-sheet geometry)
 .loader-card {
   position: relative;
   z-index: 1;
@@ -67,13 +53,11 @@
   flex-direction: column;
   align-items: center;
   text-align: center;
-  padding: 42px 48px;
-  border-radius: 20px;
-  background: var(--color-white, #ffffff);
-  border: 1px solid rgba(43, 76, 63, 0.12);
-  box-shadow:
-    0 16px 40px -12px rgba(43, 76, 63, 0.12),
-    0 4px 16px rgba(0, 0, 0, 0.04);
+  padding: 40px 48px;
+  border-radius: 0;
+  background: var(--color-canvas, #ffffff);
+  border: 1px solid var(--color-subtle-edge, #e7e7e7);
+  box-shadow: none;
   max-width: 90vw;
   width: 350px;
   transform: scale(1) translateY(0);
@@ -101,37 +85,24 @@
   margin-bottom: 22px;
 
   .pulse-ring {
-    position: absolute;
-    inset: -12px;
-    border-radius: 50%;
-    border: 1.5px solid rgba(43, 76, 63, 0.22);
-    pointer-events: none;
-    animation: pulse-ring-expand 2.6s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
-
-    &.ring-2 {
-      animation-delay: 1.3s;
-    }
+    display: none;
   }
 
   .logo-box {
-    width: 68px;
-    height: 68px;
-    border-radius: 18px;
-    background-color: var(--color-primary-soft, #e9efeb);
-    border: 1px solid rgba(43, 76, 63, 0.16);
-    box-shadow:
-      0 6px 18px -4px rgba(43, 76, 63, 0.16),
-      inset 0 1px 1px rgba(255, 255, 255, 0.8);
+    width: 52px;
+    height: 52px;
+    border-radius: 4px;
+    background-color: var(--color-canvas, #ffffff);
+    border: 1px solid var(--color-subtle-edge, #e7e7e7);
+    box-shadow: none;
     display: flex;
     align-items: center;
     justify-content: center;
-    animation: icon-float 3s ease-in-out infinite;
 
     .brand-logo-img {
-      width: 44px;
-      height: 44px;
+      width: 32px;
+      height: 32px;
       object-fit: contain;
-      filter: drop-shadow(0 2px 4px rgba(43, 76, 63, 0.15));
     }
   }
 }
@@ -146,19 +117,21 @@
 
   .brand-title {
     font-family: var(--font-family-base, 'Inter', sans-serif);
-    font-size: 1.35rem;
-    font-weight: 700;
-    letter-spacing: 0.5px;
-    color: var(--color-primary, #2b4c3f);
-    text-transform: uppercase;
+    font-size: 1.25rem;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    color: var(--color-ink, #111111);
+    text-transform: none;
     margin: 0;
   }
 
   .loading-status {
-    font-family: var(--font-family-base, 'Inter', sans-serif);
-    font-size: var(--font-size-meta, 0.875rem);
-    line-height: var(--line-height-meta, 1.5);
-    color: var(--color-medium-grey, #757575);
+    font-family: var(--font-family-mono, ui-monospace, monospace);
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    line-height: 1.3;
+    color: var(--color-muted, #707070);
     min-height: 22px;
     display: flex;
     align-items: center;
@@ -175,10 +148,10 @@
 .progress-track {
   width: 100%;
   max-width: 220px;
-  height: 4px;
-  background-color: var(--color-primary-soft, #e9efeb);
-  border: 1px solid rgba(43, 76, 63, 0.08);
-  border-radius: 999px;
+  height: 2px;
+  background-color: var(--color-subtle-edge, #e7e7e7);
+  border: none;
+  border-radius: 0;
   overflow: hidden;
   position: relative;
 
@@ -186,19 +159,12 @@
     position: absolute;
     top: 0;
     left: -40%;
-    width: 45%;
+    width: 40%;
     height: 100%;
-    border-radius: 999px;
-    background: linear-gradient(
-      90deg,
-      transparent 0%,
-      var(--color-primary-dark, #122c20) 20%,
-      var(--color-primary, #2b4c3f) 50%,
-      var(--color-primary-hover, #1f3a2e) 80%,
-      transparent 100%
-    );
-    box-shadow: 0 0 10px rgba(43, 76, 63, 0.35);
-    animation: progress-shimmer 1.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    border-radius: 0;
+    background: var(--color-blue, #0099d6);
+    box-shadow: none;
+    animation: progress-shimmer 1.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
   }
 }
 

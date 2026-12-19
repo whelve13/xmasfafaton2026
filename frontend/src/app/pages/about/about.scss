@@ -7,7 +7,7 @@
 // Hero Section
 // ------------------------------------
 .about-hero {
-  background: linear-gradient(135deg, #183025 0%, #2b4c3f 55%, #3c6a58 100%);
+  background: linear-gradient(135deg, #183025 0%, #111111 55%, #3c6a58 100%);
   color: #ffffff;
   padding: 80px 0 100px 0;
   text-align: center;
@@ -96,7 +96,7 @@
 
       &:hover {
         background: #ffffff !important;
-        color: #1f3a2e !important;
+        color: #0099d6 !important;
       }
     }
   }
@@ -192,7 +192,7 @@
       .stat-value {
         font-size: 1.7rem;
         font-weight: 800;
-        color: #1f3a2e;
+        color: #0099d6;
         line-height: 1.1;
       }
 
@@ -258,7 +258,7 @@
     h2 {
       font-size: 1.5rem;
       font-weight: 700;
-      color: #1f3a2e;
+      color: #0099d6;
       margin: 0 0 14px 0;
     }
 
@@ -292,7 +292,7 @@
   .section-main-title {
     font-size: 2rem;
     font-weight: 700;
-    color: #1f3a2e;
+    color: #0099d6;
     margin: 0 0 10px 0;
   }
 
@@ -422,7 +422,7 @@
     h3 {
       font-size: 1.25rem;
       font-weight: 700;
-      color: #1f3a2e;
+      color: #0099d6;
       margin: 0 0 10px 0;
     }
 
@@ -484,7 +484,7 @@
     h3 {
       font-size: 1.4rem;
       font-weight: 700;
-      color: #1f3a2e;
+      color: #0099d6;
       margin: 0 0 20px 0;
     }
 
@@ -532,7 +532,7 @@
   padding: 40px 0 80px 0;
 
   .cta-inner-card {
-    background: linear-gradient(135deg, #1f3a2e 0%, #2b4c3f 100%);
+    background: linear-gradient(135deg, #0099d6 0%, #111111 100%);
     color: #ffffff;
     border-radius: 20px;
     padding: 48px;
@@ -575,7 +575,7 @@
         align-items: center;
         gap: 8px;
         background: #ffffff !important;
-        color: #1f3a2e !important;
+        color: #0099d6 !important;
         padding: 14px 32px;
         font-size: 1.05rem;
         font-weight: 700;

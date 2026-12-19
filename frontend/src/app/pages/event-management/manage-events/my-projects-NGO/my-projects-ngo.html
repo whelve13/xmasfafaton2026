@@ -2,10 +2,6 @@
   <!-- Top Hero & Actions Bar -->
   <header class="ngo-hero-header">
     <div class="ngo-hero-content">
-      <div class="ngo-badge">
-        <mat-icon class="badge-icon">business</mat-icon>
-        <span>{{ 'NAV.ORGANIZATIONS' | translate }} &bull; {{ 'MY_PROJECTS_NGO.BADGE_MODULE' | translate }}</span>
-      </div>
       <h1 class="ngo-page-title">{{ 'MY_PROJECTS_NGO.PAGE_TITLE' | translate }}</h1>
       <p class="ngo-page-subtitle">
         {{ 'MY_PROJECTS_NGO.PAGE_SUBTITLE' | translate }}
@@ -19,14 +15,6 @@
       <p class="loading-text">{{ 'MY_PROJECTS_NGO.LOADING' | translate }}</p>
     </div>
   } @else {
-    <!-- Metric Statistics Cards Component -->
-    <app-ngo-metrics
-      [totalEvents]="totalProjectsCount()"
-      [activeEvents]="activeProjectsCount()"
-      [completedEvents]="completedProjectsCount()"
-      [totalCapacity]="totalCapacityNeeded()"
-    />
-
     <!-- Filter & Search Toolbar Component -->
     <app-ngo-filter-toolbar
       [searchQuery]="searchQuery()"
