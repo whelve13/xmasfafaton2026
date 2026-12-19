@@ -3,6 +3,7 @@ package com.project.volunteer.notification.service
 import com.project.volunteer.config.LanguageApi
 import com.project.volunteer.notification.ShiftLine
 import com.project.volunteer.notification.ShiftNoticeKind
+import java.util.concurrent.CompletableFuture
 
 interface EmailService {
     fun sendEnrollmentConfirmation(
@@ -49,5 +50,5 @@ interface EmailService {
         shifts: List<ShiftLine>,
         previous: List<ShiftLine>,
         language: LanguageApi
-    )
+    ): CompletableFuture<Unit>
 }

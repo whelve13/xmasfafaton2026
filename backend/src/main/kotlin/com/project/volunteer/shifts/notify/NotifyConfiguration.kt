@@ -7,6 +7,7 @@ import com.project.volunteer.shifts.planner.PlanStore
 import java.time.Clock
 import java.time.Duration
 import java.time.ZoneId
+import java.util.concurrent.RejectedExecutionException
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
 import org.springframework.context.annotation.Bean
@@ -14,6 +15,7 @@ import org.springframework.context.annotation.Configuration
 import org.springframework.core.env.Environment
 import org.springframework.data.mongodb.core.MongoTemplate
 import org.springframework.scheduling.annotation.Scheduled
+import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor
 import org.springframework.stereotype.Component
 
 // shifts.notifications.enabled=false turns every shift email off. With no SMTP server a failed send is only
@@ -22,6 +24,21 @@ import org.springframework.stereotype.Component
 // imported shift times).
 @Configuration(proxyBeanMethods = false)
 class NotifyConfiguration {
+    // A dedicated executor keeps mail delivery off planner requests without changing other email callers.
+    @Bean(defaultCandidate = false)
+    fun shiftMailExecutor() = ThreadPoolTaskExecutor().apply {
+        corePoolSize = MAIL_WORKERS
+        maxPoolSize = MAIL_WORKERS
+        queueCapacity = MAIL_QUEUE_CAPACITY
+        setThreadNamePrefix("shift-mail-")
+        setRejectedExecutionHandler { task, executor ->
+            if (executor.isShutdown) throw RejectedExecutionException("Shift mail executor is shutting down")
+            task.run()
+        }
+        setWaitForTasksToCompleteOnShutdown(true)
+        setAwaitTerminationSeconds(MAIL_SHUTDOWN_SECONDS)
+    }
+
     @Bean
     fun shiftNotifications(
         emails: EmailService, events: EventRepository,
@@ -46,6 +63,12 @@ class NotifyConfiguration {
         return ShiftReminders(kit, store, notifications, log, Duration.ofHours(hours), id, Clock.systemUTC()) { event ->
             events.findById(event).map { it.details.startTime.atZone(id).toLocalDate() }.orElse(null)
         }
+    }
+
+    private companion object {
+        const val MAIL_WORKERS = 4
+        const val MAIL_QUEUE_CAPACITY = 2500
+        const val MAIL_SHUTDOWN_SECONDS = 30
     }
 }
 

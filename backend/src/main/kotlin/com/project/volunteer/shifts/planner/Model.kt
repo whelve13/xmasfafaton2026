@@ -54,9 +54,11 @@ interface Accounts {
     fun byId(id: String): Account?
 }
 
-// Told after a plan change was saved. Swaps and moves arrive here too, as the same before/after lists.
+// Told after a plan change was saved, using the effective shifts before and after the change.
 fun interface PlanListener {
-    fun assignmentsChanged(event: String, before: List<Assignment>, after: List<Assignment>, snapshot: IntakeSnapshot)
+    fun assignmentsChanged(
+        event: String, before: Map<String, List<Shift>>, after: Map<String, List<Shift>>, snapshot: IntakeSnapshot
+    )
 
     companion object {
         val NONE = PlanListener { _, _, _, _ -> }
