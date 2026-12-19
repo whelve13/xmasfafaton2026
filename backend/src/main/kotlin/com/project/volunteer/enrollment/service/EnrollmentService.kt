@@ -1,10 +1,10 @@
-package com.portocale.volunteer.enrollment.service
+package com.project.volunteer.enrollment.service
 
-import com.portocale.volunteer.config.LanguageApi
-import com.portocale.volunteer.enrollment.CreateEnrollmentApi
-import com.portocale.volunteer.enrollment.EnrollmentResponseApi
-import com.portocale.volunteer.enrollment.GenericStatusApi
-import com.portocale.volunteer.graphql.model.GenericPayloadGQL
+import com.project.volunteer.config.LanguageApi
+import com.project.volunteer.enrollment.CreateEnrollmentApi
+import com.project.volunteer.enrollment.EnrollmentResponseApi
+import com.project.volunteer.enrollment.GenericStatusApi
+import com.project.volunteer.graphql.model.GenericPayloadGQL
 import org.springframework.security.access.prepost.PreAuthorize
 
 interface EnrollmentService {

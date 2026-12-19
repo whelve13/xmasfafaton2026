@@ -1,7 +1,7 @@
-package com.portocale.volunteer.enrollment
+package com.project.volunteer.enrollment
 
-import com.portocale.volunteer.BusinessException
-import com.portocale.volunteer.ErrorCode
+import com.project.volunteer.BusinessException
+import com.project.volunteer.ErrorCode
 import org.springframework.http.HttpStatus
 
 class EnrollmentNotFoundException

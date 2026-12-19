@@ -1,4 +1,4 @@
-package com.portocale.volunteer.notification.service
+package com.project.volunteer.notification.service
 
 import java.security.SecureRandom
 import org.springframework.stereotype.Component

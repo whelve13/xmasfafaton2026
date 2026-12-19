@@ -4,7 +4,7 @@ tasks.named("graphqlCodegen") {
     }.files.collect { it.absolutePath }
 
     outputDir = file(layout.buildDirectory.dir("generated/graphql"))
-    packageName = "com.portocale.volunteer.graphql.model"
+    packageName = "com.project.volunteer.graphql.model"
     modelNameSuffix = "GQL"
     generateApis = false
     modelValidationAnnotation = "@jakarta.validation.constraints.NotNull"

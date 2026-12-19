@@ -1,11 +1,11 @@
-package com.portocale.volunteer.users
+package com.project.volunteer.users
 
-import com.portocale.volunteer.event.EventCategory
+import com.project.volunteer.event.EventCategory
 import java.time.Instant
 import org.springframework.data.annotation.Id
 import org.springframework.data.mongodb.core.index.Indexed
 import org.springframework.data.mongodb.core.mapping.Document
-import com.portocale.volunteer.config.LanguageApi
+import com.project.volunteer.config.LanguageApi
 
 @Document("users")
 data class User(

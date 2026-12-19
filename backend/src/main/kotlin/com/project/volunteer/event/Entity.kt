@@ -1,6 +1,6 @@
-package com.portocale.volunteer.event
+package com.project.volunteer.event
 
-import com.portocale.volunteer.config.LanguageApi
+import com.project.volunteer.config.LanguageApi
 import org.springframework.data.annotation.Id
 import org.springframework.data.mongodb.core.mapping.Document
 import java.time.Instant

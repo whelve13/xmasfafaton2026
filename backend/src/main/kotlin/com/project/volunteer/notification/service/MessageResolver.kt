@@ -1,4 +1,4 @@
-package com.portocale.volunteer.notification.service
+package com.project.volunteer.notification.service
 
 import org.springframework.context.MessageSource
 import org.springframework.stereotype.Component

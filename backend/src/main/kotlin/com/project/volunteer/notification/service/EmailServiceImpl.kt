@@ -1,13 +1,13 @@
-package com.portocale.volunteer.notification.service
+package com.project.volunteer.notification.service
 
-import com.portocale.volunteer.config.LanguageApi
-import com.portocale.volunteer.notification.EmailLog
-import com.portocale.volunteer.notification.EmailStatus
-import com.portocale.volunteer.notification.EmailSubject
-import com.portocale.volunteer.notification.TemplateKeys
-import com.portocale.volunteer.notification.TemplateName
-import com.portocale.volunteer.notification.repository.EmailLogRepository
-import com.portocale.volunteer.qr.service.QrService
+import com.project.volunteer.config.LanguageApi
+import com.project.volunteer.notification.EmailLog
+import com.project.volunteer.notification.EmailStatus
+import com.project.volunteer.notification.EmailSubject
+import com.project.volunteer.notification.TemplateKeys
+import com.project.volunteer.notification.TemplateName
+import com.project.volunteer.notification.repository.EmailLogRepository
+import com.project.volunteer.qr.service.QrService
 import jakarta.mail.MessagingException
 import jakarta.mail.internet.MimeMessage
 import java.io.StringWriter

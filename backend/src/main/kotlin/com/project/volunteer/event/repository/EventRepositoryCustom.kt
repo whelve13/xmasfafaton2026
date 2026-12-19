@@ -1,7 +1,7 @@
-package com.portocale.volunteer.event.repository
+package com.project.volunteer.event.repository
 
-import com.portocale.volunteer.event.EventFilterApi
-import com.portocale.volunteer.event.repository.EventRepositoryCustomImpl.EventAggregationResult
+import com.project.volunteer.event.EventFilterApi
+import com.project.volunteer.event.repository.EventRepositoryCustomImpl.EventAggregationResult
 
 interface EventRepositoryCustom {
     fun findByFilter(filter: EventFilterApi): EventAggregationResult

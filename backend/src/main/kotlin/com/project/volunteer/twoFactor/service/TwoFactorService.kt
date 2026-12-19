@@ -1,6 +1,6 @@
-package com.portocale.volunteer.twoFactor.service
+package com.project.volunteer.twoFactor.service
 
-import com.portocale.volunteer.twoFactor.ConfirmTwoFactorApi
+import com.project.volunteer.twoFactor.ConfirmTwoFactorApi
 import org.springframework.security.access.prepost.PreAuthorize
 
 interface TwoFactorService {

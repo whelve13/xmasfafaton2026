@@ -1,8 +1,8 @@
-package com.portocale.volunteer.event.service
+package com.project.volunteer.event.service
 
-import com.portocale.volunteer.config.LanguageApi
-import com.portocale.volunteer.event.EventFile
-import com.portocale.volunteer.event.EventFileType
+import com.project.volunteer.config.LanguageApi
+import com.project.volunteer.event.EventFile
+import com.project.volunteer.event.EventFileType
 import org.springframework.web.multipart.MultipartFile
 
 interface EventFileService {

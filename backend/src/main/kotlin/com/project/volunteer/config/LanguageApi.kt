@@ -1,4 +1,4 @@
-package com.portocale.volunteer.config
+package com.project.volunteer.config
 
 import java.util.*
 

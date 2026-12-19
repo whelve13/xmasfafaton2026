@@ -1,7 +1,7 @@
-package com.portocale.volunteer.storage.controller
+package com.project.volunteer.storage.controller
 
-import com.portocale.volunteer.event.service.EventFileService
-import com.portocale.volunteer.storage.service.StorageService
+import com.project.volunteer.event.service.EventFileService
+import com.project.volunteer.storage.service.StorageService
 import java.nio.charset.StandardCharsets
 import org.springframework.http.ContentDisposition
 import org.springframework.http.HttpHeaders

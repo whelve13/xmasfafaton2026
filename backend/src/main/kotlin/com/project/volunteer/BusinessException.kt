@@ -1,4 +1,4 @@
-package com.portocale.volunteer
+package com.project.volunteer
 
 import org.springframework.http.HttpStatus
 

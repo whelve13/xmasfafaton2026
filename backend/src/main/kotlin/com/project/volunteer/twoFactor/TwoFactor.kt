@@ -1,4 +1,4 @@
-package com.portocale.volunteer.twoFactor
+package com.project.volunteer.twoFactor
 
 import java.time.Instant
 import org.springframework.data.annotation.Id

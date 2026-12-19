@@ -1,4 +1,4 @@
-com.portocale.volunteer.kc.authenticator.LoginFormAuthenticatorFactory
-com.portocale.volunteer.kc.authenticator.ResetCredentialsAuthenticatorFactory
-com.portocale.volunteer.kc.authenticator.ForgotPasswordAuthenticatorFactory
-com.portocale.volunteer.kc.authenticator.TwoFactoryAuthenticatorFactory
+com.project.volunteer.kc.authenticator.LoginFormAuthenticatorFactory
+com.project.volunteer.kc.authenticator.ResetCredentialsAuthenticatorFactory
+com.project.volunteer.kc.authenticator.ForgotPasswordAuthenticatorFactory
+com.project.volunteer.kc.authenticator.TwoFactoryAuthenticatorFactory

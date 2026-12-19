@@ -1,6 +1,6 @@
-package com.portocale.volunteer.config
+package com.project.volunteer.config
 
-import com.portocale.volunteer.config.jwt.CustomJwtConverter
+import com.project.volunteer.config.jwt.CustomJwtConverter
 import org.springframework.boot.context.properties.bind.Bindable
 import org.springframework.boot.context.properties.bind.Binder
 import org.springframework.context.annotation.Bean

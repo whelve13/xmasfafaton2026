@@ -1,10 +1,10 @@
-package com.portocale.volunteer.enrollment
+package com.project.volunteer.enrollment
 
-import com.portocale.volunteer.graphql.model.CreateEnrollmentInputGQL
-import com.portocale.volunteer.graphql.model.EnrollmentGQL
-import com.portocale.volunteer.graphql.model.EnrollmentStatusGQL
-import com.portocale.volunteer.graphql.model.GenericPayloadGQL
-import com.portocale.volunteer.graphql.model.GenericStatusGQL
+import com.project.volunteer.graphql.model.CreateEnrollmentInputGQL
+import com.project.volunteer.graphql.model.EnrollmentGQL
+import com.project.volunteer.graphql.model.EnrollmentStatusGQL
+import com.project.volunteer.graphql.model.GenericPayloadGQL
+import com.project.volunteer.graphql.model.GenericStatusGQL
 import io.micrometer.core.instrument.binder.http.HttpJakartaServletRequestTags.status
 import java.time.Instant
 

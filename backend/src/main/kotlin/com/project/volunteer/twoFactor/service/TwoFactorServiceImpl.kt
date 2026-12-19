@@ -1,14 +1,14 @@
-package com.portocale.volunteer.twoFactor.service
+package com.project.volunteer.twoFactor.service
 
-import com.portocale.volunteer.config.jwt.Principal
-import com.portocale.volunteer.notification.service.EmailService
-import com.portocale.volunteer.notification.service.OtpGenerator
-import com.portocale.volunteer.twoFactor.ConfirmTwoFactorApi
-import com.portocale.volunteer.twoFactor.TwoFactor
-import com.portocale.volunteer.twoFactor.TwoFactorInvalidOtpStateException
-import com.portocale.volunteer.twoFactor.repository.TwoFactorRepository
-import com.portocale.volunteer.users.UserApi
-import com.portocale.volunteer.users.service.UserService
+import com.project.volunteer.config.jwt.Principal
+import com.project.volunteer.notification.service.EmailService
+import com.project.volunteer.notification.service.OtpGenerator
+import com.project.volunteer.twoFactor.ConfirmTwoFactorApi
+import com.project.volunteer.twoFactor.TwoFactor
+import com.project.volunteer.twoFactor.TwoFactorInvalidOtpStateException
+import com.project.volunteer.twoFactor.repository.TwoFactorRepository
+import com.project.volunteer.users.UserApi
+import com.project.volunteer.users.service.UserService
 import java.time.Duration
 import java.time.Instant
 import org.springframework.security.core.context.SecurityContextHolder

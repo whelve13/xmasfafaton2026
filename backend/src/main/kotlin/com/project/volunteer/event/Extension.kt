@@ -1,27 +1,27 @@
 @file:Suppress("TooManyFunctions")
 
-package com.portocale.volunteer.event
+package com.project.volunteer.event
 
-import com.portocale.volunteer.config.LanguageApi
-import com.portocale.volunteer.event.repository.EventRepositoryCustomImpl
-import com.portocale.volunteer.graphql.model.CreateEventDetailsInputGQL
-import com.portocale.volunteer.graphql.model.CreateEventInputGQL
-import com.portocale.volunteer.graphql.model.CreateEventStatusGQL
-import com.portocale.volunteer.graphql.model.EventCategoryGQL
-import com.portocale.volunteer.graphql.model.EventDescriptionInputGQL
-import com.portocale.volunteer.graphql.model.EventDetailsGQL
-import com.portocale.volunteer.graphql.model.EventDressCodeGQL
-import com.portocale.volunteer.graphql.model.EventGQL
-import com.portocale.volunteer.graphql.model.EventStatusGQL
-import com.portocale.volunteer.graphql.model.EventTitleInputGQL
+import com.project.volunteer.config.LanguageApi
+import com.project.volunteer.event.repository.EventRepositoryCustomImpl
+import com.project.volunteer.graphql.model.CreateEventDetailsInputGQL
+import com.project.volunteer.graphql.model.CreateEventInputGQL
+import com.project.volunteer.graphql.model.CreateEventStatusGQL
+import com.project.volunteer.graphql.model.EventCategoryGQL
+import com.project.volunteer.graphql.model.EventDescriptionInputGQL
+import com.project.volunteer.graphql.model.EventDetailsGQL
+import com.project.volunteer.graphql.model.EventDressCodeGQL
+import com.project.volunteer.graphql.model.EventGQL
+import com.project.volunteer.graphql.model.EventStatusGQL
+import com.project.volunteer.graphql.model.EventTitleInputGQL
 import java.time.Instant
-import com.portocale.volunteer.graphql.model.UpdateEventDetailsInputGQL
-import com.portocale.volunteer.graphql.model.UpdateEventInputGQL
-import com.portocale.volunteer.graphql.model.EventFileGQL
-import com.portocale.volunteer.graphql.model.EventFileTypeGQL
-import com.portocale.volunteer.graphql.model.EventFilterInputGQL
-import com.portocale.volunteer.graphql.model.PagedEventDataGQL
-import com.portocale.volunteer.graphql.model.UpdateEventStatusGQL
+import com.project.volunteer.graphql.model.UpdateEventDetailsInputGQL
+import com.project.volunteer.graphql.model.UpdateEventInputGQL
+import com.project.volunteer.graphql.model.EventFileGQL
+import com.project.volunteer.graphql.model.EventFileTypeGQL
+import com.project.volunteer.graphql.model.EventFilterInputGQL
+import com.project.volunteer.graphql.model.PagedEventDataGQL
+import com.project.volunteer.graphql.model.UpdateEventStatusGQL
 import kotlin.Int
 
 

@@ -1,4 +1,4 @@
-package com.portocale.volunteer.config.qraphql
+package com.project.volunteer.config.qraphql
 
 import org.springframework.context.ApplicationContext
 import org.springframework.context.annotation.Bean
@@ -24,7 +24,7 @@ class PublicGraphQlConfig(
 
         controllerConfigurer.setControllerPredicate { controller ->
             controller.packageName.startsWith(
-                "com.portocale.volunteer"
+                "com.project.volunteer"
             )
         }
 

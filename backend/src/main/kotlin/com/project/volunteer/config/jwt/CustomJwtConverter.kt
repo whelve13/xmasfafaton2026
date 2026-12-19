@@ -1,4 +1,4 @@
-package com.portocale.volunteer.config.jwt
+package com.project.volunteer.config.jwt
 
 import org.springframework.core.convert.converter.Converter
 import org.springframework.security.core.GrantedAuthority

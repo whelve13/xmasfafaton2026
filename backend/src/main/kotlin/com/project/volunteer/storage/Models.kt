@@ -1,4 +1,4 @@
-package com.portocale.volunteer.storage
+package com.project.volunteer.storage
 
 data class FileReference(
     val fileId: String,

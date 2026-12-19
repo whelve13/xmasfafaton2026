@@ -1,8 +1,8 @@
-package com.portocale.volunteer.twoFactor.controller
+package com.project.volunteer.twoFactor.controller
 
-import com.portocale.volunteer.config.jwt.Principal
-import com.portocale.volunteer.twoFactor.ConfirmTwoFactorApi
-import com.portocale.volunteer.twoFactor.service.TwoFactorService
+import com.project.volunteer.config.jwt.Principal
+import com.project.volunteer.twoFactor.ConfirmTwoFactorApi
+import com.project.volunteer.twoFactor.service.TwoFactorService
 import org.springframework.graphql.data.method.annotation.Argument
 import org.springframework.graphql.data.method.annotation.MutationMapping
 import org.springframework.stereotype.Controller

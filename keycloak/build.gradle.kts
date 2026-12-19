@@ -3,7 +3,7 @@ plugins {
   id("com.gradleup.shadow") version "9.4.3"
 }
 
-group = "com.portocale.volunteer.kc"
+group = "com.project.volunteer.kc"
 version = "1.0.0"
 
 val keycloakVersion = "26.7.3"

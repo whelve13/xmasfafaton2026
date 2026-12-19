@@ -1,4 +1,4 @@
-package com.portocale.volunteer
+package com.project.volunteer
 
 import org.slf4j.LoggerFactory
 import org.springframework.boot.autoconfigure.SpringBootApplication

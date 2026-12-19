@@ -1,4 +1,4 @@
-package com.portocale.volunteer.twoFactor
+package com.project.volunteer.twoFactor
 
 import io.swagger.v3.oas.annotations.media.Schema
 import jakarta.validation.constraints.NotBlank

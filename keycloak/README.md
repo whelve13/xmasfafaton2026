@@ -17,7 +17,7 @@ Users are not stored in Keycloak. Keycloak asks Volunteer_BE for the user and fo
 ```
 Volunteer_KC/
   build.gradle.kts, settings.gradle.kts, gradlew, gradle/   Gradle project (repo root)
-  src/main/kotlin/com/portocale/volunteer/kc/
+  src/main/kotlin/com/project/volunteer/kc/
     authenticator/    login and reset credentials authenticators
     provider/         user storage provider (volunteer-be)
     repository/       HTTP client for Volunteer_BE

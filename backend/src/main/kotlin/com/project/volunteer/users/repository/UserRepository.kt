@@ -1,7 +1,7 @@
-package com.portocale.volunteer.users.repository
+package com.project.volunteer.users.repository
 
-import com.portocale.volunteer.users.User
-import com.portocale.volunteer.users.UserStatus
+import com.project.volunteer.users.User
+import com.project.volunteer.users.UserStatus
 import java.util.*
 import org.springframework.data.mongodb.repository.MongoRepository
 import org.springframework.stereotype.Repository

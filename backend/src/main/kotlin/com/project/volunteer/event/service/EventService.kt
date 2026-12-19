@@ -1,11 +1,11 @@
-package com.portocale.volunteer.event.service
+package com.project.volunteer.event.service
 
-import com.portocale.volunteer.config.LanguageApi
-import com.portocale.volunteer.event.CreateEventApi
-import com.portocale.volunteer.event.EventApi
-import com.portocale.volunteer.event.EventFilterApi
-import com.portocale.volunteer.event.PagedEventDataApi
-import com.portocale.volunteer.event.UpdateEventApi
+import com.project.volunteer.config.LanguageApi
+import com.project.volunteer.event.CreateEventApi
+import com.project.volunteer.event.EventApi
+import com.project.volunteer.event.EventFilterApi
+import com.project.volunteer.event.PagedEventDataApi
+import com.project.volunteer.event.UpdateEventApi
 import org.springframework.security.access.prepost.PreAuthorize
 
 interface EventService {

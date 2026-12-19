@@ -1,20 +1,20 @@
-package com.portocale.volunteer.enrollment.service
+package com.project.volunteer.enrollment.service
 
-import com.portocale.volunteer.config.LanguageApi
-import com.portocale.volunteer.config.jwt.Principal
-import com.portocale.volunteer.enrollment.CreateEnrollmentApi
-import com.portocale.volunteer.enrollment.Enrollment
-import com.portocale.volunteer.enrollment.EnrollmentConflictException
-import com.portocale.volunteer.enrollment.EnrollmentNotFoundException
-import com.portocale.volunteer.enrollment.EnrollmentResponseApi
-import com.portocale.volunteer.enrollment.EnrollmentStatus
-import com.portocale.volunteer.enrollment.GenericStatusApi
-import com.portocale.volunteer.enrollment.repository.EnrollmentRepository
-import com.portocale.volunteer.enrollment.toEnrollmentResponseApi
-import com.portocale.volunteer.enrollment.toEntity
-import com.portocale.volunteer.event.service.EventService
-import com.portocale.volunteer.notification.service.EmailService
-import com.portocale.volunteer.users.service.UserService
+import com.project.volunteer.config.LanguageApi
+import com.project.volunteer.config.jwt.Principal
+import com.project.volunteer.enrollment.CreateEnrollmentApi
+import com.project.volunteer.enrollment.Enrollment
+import com.project.volunteer.enrollment.EnrollmentConflictException
+import com.project.volunteer.enrollment.EnrollmentNotFoundException
+import com.project.volunteer.enrollment.EnrollmentResponseApi
+import com.project.volunteer.enrollment.EnrollmentStatus
+import com.project.volunteer.enrollment.GenericStatusApi
+import com.project.volunteer.enrollment.repository.EnrollmentRepository
+import com.project.volunteer.enrollment.toEnrollmentResponseApi
+import com.project.volunteer.enrollment.toEntity
+import com.project.volunteer.event.service.EventService
+import com.project.volunteer.notification.service.EmailService
+import com.project.volunteer.users.service.UserService
 import org.springframework.security.core.context.SecurityContextHolder
 import org.springframework.stereotype.Service
 

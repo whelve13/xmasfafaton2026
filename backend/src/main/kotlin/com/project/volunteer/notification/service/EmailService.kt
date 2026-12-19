@@ -1,6 +1,6 @@
-package com.portocale.volunteer.notification.service
+package com.project.volunteer.notification.service
 
-import com.portocale.volunteer.config.LanguageApi
+import com.project.volunteer.config.LanguageApi
 
 interface EmailService {
     fun sendEnrollmentConfirmation(

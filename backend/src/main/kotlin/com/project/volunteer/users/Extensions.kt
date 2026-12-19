@@ -1,21 +1,21 @@
 @file:Suppress("TooManyFunctions", "CyclomaticComplexMethod")
 
-package com.portocale.volunteer.users
+package com.project.volunteer.users
 
-import com.portocale.volunteer.config.LanguageApi
-import com.portocale.volunteer.event.EventCategoryApi
-import com.portocale.volunteer.event.toEventCategory
-import com.portocale.volunteer.event.toEventCategoryApi
-import com.portocale.volunteer.event.toEventCategoryGql
-import com.portocale.volunteer.graphql.model.CreateUserInputGQL
-import com.portocale.volunteer.graphql.model.CreateUserRoleGQL
-import com.portocale.volunteer.graphql.model.EventCategoryGQL
-import com.portocale.volunteer.graphql.model.LanguageGQL
-import com.portocale.volunteer.graphql.model.UpdateUserInputGQL
-import com.portocale.volunteer.graphql.model.UpdateUserPreferencesInputGQL
-import com.portocale.volunteer.graphql.model.UserGQL
-import com.portocale.volunteer.graphql.model.UserRoleGQL
-import com.portocale.volunteer.graphql.model.UserStatusGQL
+import com.project.volunteer.config.LanguageApi
+import com.project.volunteer.event.EventCategoryApi
+import com.project.volunteer.event.toEventCategory
+import com.project.volunteer.event.toEventCategoryApi
+import com.project.volunteer.event.toEventCategoryGql
+import com.project.volunteer.graphql.model.CreateUserInputGQL
+import com.project.volunteer.graphql.model.CreateUserRoleGQL
+import com.project.volunteer.graphql.model.EventCategoryGQL
+import com.project.volunteer.graphql.model.LanguageGQL
+import com.project.volunteer.graphql.model.UpdateUserInputGQL
+import com.project.volunteer.graphql.model.UpdateUserPreferencesInputGQL
+import com.project.volunteer.graphql.model.UserGQL
+import com.project.volunteer.graphql.model.UserRoleGQL
+import com.project.volunteer.graphql.model.UserStatusGQL
 import java.time.Duration
 import java.time.Instant
 import javax.naming.directory.InvalidAttributesException

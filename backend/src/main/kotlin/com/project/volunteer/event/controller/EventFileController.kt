@@ -1,10 +1,10 @@
-package com.portocale.volunteer.event.controller
+package com.project.volunteer.event.controller
 
-import com.portocale.volunteer.config.toLanguageApi
-import com.portocale.volunteer.event.EventFileApi
-import com.portocale.volunteer.event.EventFileType
-import com.portocale.volunteer.event.service.EventFileService
-import com.portocale.volunteer.event.toEventFileResponseApi
+import com.project.volunteer.config.toLanguageApi
+import com.project.volunteer.event.EventFileApi
+import com.project.volunteer.event.EventFileType
+import com.project.volunteer.event.service.EventFileService
+import com.project.volunteer.event.toEventFileResponseApi
 import java.util.Locale
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType

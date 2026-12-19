@@ -1,9 +1,9 @@
-package com.portocale.volunteer.config
+package com.project.volunteer.config
 
-import com.portocale.volunteer.users.User
-import com.portocale.volunteer.users.UserRole
-import com.portocale.volunteer.users.UserStatus
-import com.portocale.volunteer.users.repository.UserRepository
+import com.project.volunteer.users.User
+import com.project.volunteer.users.UserRole
+import com.project.volunteer.users.UserStatus
+import com.project.volunteer.users.repository.UserRepository
 import java.time.Instant
 import org.springframework.boot.ApplicationArguments
 import org.springframework.boot.ApplicationRunner

@@ -1,4 +1,4 @@
-package com.portocale.volunteer.event
+package com.project.volunteer.event
 
 import io.swagger.v3.oas.annotations.media.Schema
 import java.time.Instant

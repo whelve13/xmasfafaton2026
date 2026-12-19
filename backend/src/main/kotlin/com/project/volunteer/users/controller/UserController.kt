@@ -1,13 +1,13 @@
-package com.portocale.volunteer.users.controller
+package com.project.volunteer.users.controller
 
-import com.portocale.volunteer.config.jwt.Principal
-import com.portocale.volunteer.users.CreateUserApi
-import com.portocale.volunteer.users.LoginResponseApi
-import com.portocale.volunteer.users.LoginUserApi
-import com.portocale.volunteer.users.ResetPasswordApi
-import com.portocale.volunteer.users.UpdatePasswordApi
-import com.portocale.volunteer.users.UserApi
-import com.portocale.volunteer.users.service.UserService
+import com.project.volunteer.config.jwt.Principal
+import com.project.volunteer.users.CreateUserApi
+import com.project.volunteer.users.LoginResponseApi
+import com.project.volunteer.users.LoginUserApi
+import com.project.volunteer.users.ResetPasswordApi
+import com.project.volunteer.users.UpdatePasswordApi
+import com.project.volunteer.users.UserApi
+import com.project.volunteer.users.service.UserService
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.media.Content
 import io.swagger.v3.oas.annotations.media.Schema

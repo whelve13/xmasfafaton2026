@@ -1,7 +1,7 @@
-package com.portocale.volunteer.event.repository
+package com.project.volunteer.event.repository
 
-import com.portocale.volunteer.event.Event
-import com.portocale.volunteer.event.EventFilterApi
+import com.project.volunteer.event.Event
+import com.project.volunteer.event.EventFilterApi
 import org.springframework.data.domain.Sort
 import org.springframework.data.mongodb.core.MongoTemplate
 import org.springframework.data.mongodb.core.aggregation.Aggregation

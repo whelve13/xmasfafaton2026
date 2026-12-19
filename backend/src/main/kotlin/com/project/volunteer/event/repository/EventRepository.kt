@@ -1,7 +1,7 @@
-package com.portocale.volunteer.event.repository
+package com.project.volunteer.event.repository
 
-import com.portocale.volunteer.event.Event
-import com.portocale.volunteer.event.EventStatus
+import com.project.volunteer.event.Event
+import com.project.volunteer.event.EventStatus
 import java.time.Instant
 import java.util.Optional
 import org.springframework.data.mongodb.repository.MongoRepository

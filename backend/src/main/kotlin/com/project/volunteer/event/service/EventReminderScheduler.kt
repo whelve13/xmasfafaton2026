@@ -1,4 +1,4 @@
-package com.portocale.volunteer.event.service
+package com.project.volunteer.event.service
 
 import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Component

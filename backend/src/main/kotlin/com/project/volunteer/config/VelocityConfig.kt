@@ -1,4 +1,4 @@
-package com.portocale.volunteer.config
+package com.project.volunteer.config
 
 import org.apache.velocity.app.VelocityEngine
 import org.springframework.context.annotation.Bean

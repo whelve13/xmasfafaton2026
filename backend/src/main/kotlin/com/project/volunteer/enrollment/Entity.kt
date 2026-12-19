@@ -1,4 +1,4 @@
-package com.portocale.volunteer.enrollment
+package com.project.volunteer.enrollment
 
 import java.time.Instant
 import org.springframework.data.annotation.Id

@@ -1,6 +1,6 @@
-package com.portocale.volunteer.storage.service
+package com.project.volunteer.storage.service
 
-import com.portocale.volunteer.storage.FileReference
+import com.project.volunteer.storage.FileReference
 import org.springframework.web.multipart.MultipartFile
 import java.io.OutputStream
 

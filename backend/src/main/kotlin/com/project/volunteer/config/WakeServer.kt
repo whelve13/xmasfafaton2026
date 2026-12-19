@@ -1,4 +1,4 @@
-package com.portocale.volunteer.config
+package com.project.volunteer.config
 
 import org.slf4j.LoggerFactory
 import org.springframework.scheduling.annotation.Scheduled

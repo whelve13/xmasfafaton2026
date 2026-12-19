@@ -1,10 +1,10 @@
-package com.portocale.volunteer.storage.service
+package com.project.volunteer.storage.service
 
 import com.google.api.client.http.InputStreamContent
 import com.google.api.services.drive.Drive
 import com.google.api.services.drive.model.File
-import com.portocale.volunteer.storage.FileReference
-import com.portocale.volunteer.storage.toFileReference
+import com.project.volunteer.storage.FileReference
+import com.project.volunteer.storage.toFileReference
 import java.io.OutputStream
 import java.nio.file.Paths
 import org.springframework.http.MediaType

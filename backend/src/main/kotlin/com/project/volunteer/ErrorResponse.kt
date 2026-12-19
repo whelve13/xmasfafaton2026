@@ -1,4 +1,4 @@
-package com.portocale.volunteer
+package com.project.volunteer
 
 import com.fasterxml.jackson.annotation.JsonInclude
 import java.time.Instant

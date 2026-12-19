@@ -1,7 +1,7 @@
-package com.portocale.volunteer.twoFactor
+package com.project.volunteer.twoFactor
 
-import com.portocale.volunteer.BusinessException
-import com.portocale.volunteer.ErrorCode
+import com.project.volunteer.BusinessException
+import com.project.volunteer.ErrorCode
 import org.springframework.http.HttpStatus
 
 class TwoFactorAlreadyEnabledException(

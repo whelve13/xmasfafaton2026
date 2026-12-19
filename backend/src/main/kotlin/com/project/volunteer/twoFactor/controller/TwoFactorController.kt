@@ -1,7 +1,7 @@
-package com.portocale.volunteer.twoFactor.controller
+package com.project.volunteer.twoFactor.controller
 
-import com.portocale.volunteer.twoFactor.ConfirmTwoFactorApi
-import com.portocale.volunteer.twoFactor.service.TwoFactorService
+import com.project.volunteer.twoFactor.ConfirmTwoFactorApi
+import com.project.volunteer.twoFactor.service.TwoFactorService
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.tags.Tag
 import jakarta.validation.Valid

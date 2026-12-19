@@ -1,4 +1,4 @@
-package com.portocale.volunteer
+package com.project.volunteer
 
 import graphql.GraphQLError
 import graphql.GraphqlErrorBuilder

@@ -1,13 +1,13 @@
-package com.portocale.volunteer.event.service
+package com.project.volunteer.event.service
 
-import com.portocale.volunteer.config.LanguageApi
-import com.portocale.volunteer.event.EventConflictException
-import com.portocale.volunteer.event.EventFile
-import com.portocale.volunteer.event.EventFileType
-import com.portocale.volunteer.event.EventNotFoundException
-import com.portocale.volunteer.event.repository.EventFileRepository
-import com.portocale.volunteer.storage.StorageNotFoundException
-import com.portocale.volunteer.storage.service.StorageService
+import com.project.volunteer.config.LanguageApi
+import com.project.volunteer.event.EventConflictException
+import com.project.volunteer.event.EventFile
+import com.project.volunteer.event.EventFileType
+import com.project.volunteer.event.EventNotFoundException
+import com.project.volunteer.event.repository.EventFileRepository
+import com.project.volunteer.storage.StorageNotFoundException
+import com.project.volunteer.storage.service.StorageService
 import java.io.FileNotFoundException
 import org.springframework.stereotype.Service
 import org.springframework.web.multipart.MultipartFile

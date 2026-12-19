@@ -1,12 +1,12 @@
-package com.portocale.volunteer.users
+package com.project.volunteer.users
 
-import com.portocale.volunteer.event.EventCategoryApi
+import com.project.volunteer.event.EventCategoryApi
 import io.swagger.v3.oas.annotations.media.Schema
 import jakarta.validation.constraints.Email
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.Size
 import java.time.Instant
-import com.portocale.volunteer.config.LanguageApi
+import com.project.volunteer.config.LanguageApi
 
 const val MAX_BIOGRAPHY_LENGTH = 1000
 

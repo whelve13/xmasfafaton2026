@@ -1,6 +1,6 @@
-package com.portocale.volunteer.storage.service
+package com.project.volunteer.storage.service
 
-import com.portocale.volunteer.storage.FileReference
+import com.project.volunteer.storage.FileReference
 import java.io.OutputStream
 import java.nio.file.Files
 import java.nio.file.Path
@@ -32,7 +32,12 @@ class LocalStorageService : StorageService {
     override fun upload(file: MultipartFile, folderId: String): FileReference {
         val id = "$folderId:${UUID.randomUUID()}"
         file.inputStream.use { Files.copy(it, path(id)) }
-        return FileReference(id, file.originalFilename ?: "file", file.contentType ?: "application/octet-stream", file.size)
+        return FileReference(
+            id,
+            file.originalFilename ?: "file",
+            file.contentType ?: "application/octet-stream",
+            file.size,
+        )
     }
 
     override fun download(fileId: String, outputStream: OutputStream) {

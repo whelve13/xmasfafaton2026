@@ -1,6 +1,6 @@
-package com.portocale.volunteer.enrollment.repository
+package com.project.volunteer.enrollment.repository
 
-import com.portocale.volunteer.enrollment.Enrollment
+import com.project.volunteer.enrollment.Enrollment
 import org.springframework.data.mongodb.repository.MongoRepository
 import org.springframework.stereotype.Repository
 

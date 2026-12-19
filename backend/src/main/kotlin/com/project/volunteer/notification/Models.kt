@@ -1,4 +1,4 @@
-package com.portocale.volunteer.notification
+package com.project.volunteer.notification
 
 enum class TemplateName(val value: String) {
     ENROLLMENT_CONFIRMATION("enrollmentConfirmation"),

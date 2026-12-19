@@ -1,12 +1,12 @@
-package com.portocale.volunteer.users.service
+package com.project.volunteer.users.service
 
-import com.portocale.volunteer.config.LanguageApi
-import com.portocale.volunteer.users.CreateUserApi
-import com.portocale.volunteer.users.LoginResponseApi
-import com.portocale.volunteer.users.LoginUserApi
-import com.portocale.volunteer.users.UpdatePasswordApi
-import com.portocale.volunteer.users.UpdateUserApi
-import com.portocale.volunteer.users.UserApi
+import com.project.volunteer.config.LanguageApi
+import com.project.volunteer.users.CreateUserApi
+import com.project.volunteer.users.LoginResponseApi
+import com.project.volunteer.users.LoginUserApi
+import com.project.volunteer.users.UpdatePasswordApi
+import com.project.volunteer.users.UpdateUserApi
+import com.project.volunteer.users.UserApi
 import java.time.Instant
 import java.util.Locale
 import org.springframework.security.access.prepost.PreAuthorize
