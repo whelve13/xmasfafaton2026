@@ -83,10 +83,6 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/otp-confirmation/otp-confirmation').then(m => m.OtpConfirmationComponent)
   },
   {
-    path: APP_ROUTES.ABOUT,
-    loadComponent: () => import('./pages/about/about').then(m => m.AboutComponent)
-  },
-  {
     path: APP_ROUTES.PROJECTS,
     canActivate: [authGuard],
     loadComponent: () => import('./pages/event-management/manage-events/my-projects-VOL/my-projects-vol').then(m => m.MyProjectsVolComponent)
