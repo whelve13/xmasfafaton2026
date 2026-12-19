@@ -1,0 +1,163 @@
+<header class="app-header">
+  <mat-toolbar class="header-toolbar">
+    <div class="toolbar-content">
+      <div class="brand-and-toggle">
+        <!-- Mobile Hamburger Button -->
+        <button mat-icon-button class="mobile-menu-btn" [matMenuTriggerFor]="mobileNavMenu" aria-label="Open navigation menu">
+          <mat-icon>menu</mat-icon>
+        </button>
+
+        <!-- Brand Logo -->
+        <a [routerLink]="brandRoute()" class="brand-logo">
+          <img src="favicon.ico" alt="Volunteerio Logo" class="brand-logo-img" />
+          <span class="brand-title">VOLUNTEERIO</span>
+        </a>
+      </div>
+
+      <!-- Navigation Links (Desktop Centered) -->
+      <nav class="nav-links">
+        <a [routerLink]="projectsRoute()" class="nav-link">{{ 'NAV.PROJECTS' | translate }}</a>
+        <a routerLink="/despre" class="nav-link">{{ 'NAV.ABOUT' | translate }}</a>
+      </nav>
+
+      <!-- Action Buttons & Language Switcher -->
+      <div class="header-actions">
+        <!-- 1. Language Dropdown -->
+        <button mat-button [matMenuTriggerFor]="langMenu" class="lang-selector-btn">
+          <mat-icon class="lang-icon">language</mat-icon>
+          <span class="lang-code">{{ translationService.currentLang() | uppercase }}</span>
+          <mat-icon class="arrow-icon">arrow_drop_down</mat-icon>
+        </button>
+
+        <mat-menu #langMenu="matMenu" class="lang-dropdown-menu">
+          <button mat-menu-item (click)="changeLanguage('ro')">
+            <span>Română (RO)</span>
+          </button>
+          <button mat-menu-item (click)="changeLanguage('en')">
+            <span>English (EN)</span>
+          </button>
+          <button mat-menu-item (click)="changeLanguage('ru')">
+            <span>Русский (RU)</span>
+          </button>
+        </mat-menu>
+
+        @if (!authService.isAuthenticated()) {
+          <!-- 3. Login Button (Desktop) -->
+          <button mat-button class="btn-outline desktop-only-action" (click)="login()">{{ 'NAV.LOGIN' | translate }}</button>
+
+          <!-- 4. Become Volunteer / Sign Up Button (Desktop) -->
+          <button mat-button routerLink="/inregistrare" class="btn-primary desktop-only-action">
+            {{ 'NAV.BECOME_VOLUNTEER' | translate }}
+          </button>
+        } @else {
+          <!-- + Adaugă eveniment Button (Desktop) -->
+          @if (authService.canManageEvents()) {
+            <a mat-button routerLink="/adauga-eveniment" class="btn-primary add-event-pill desktop-only-action" style="text-decoration: none;">
+              {{ 'NAV.ADD_EVENT' | translate }}
+            </a>
+          }
+
+          <!-- User Profile Pill Button & Menu -->
+          <button mat-button [matMenuTriggerFor]="profileMenu" class="profile-pill-btn">
+            <div class="profile-avatar-circle">
+              {{ authService.getUserInitials() || '' }}
+            </div>
+            <mat-icon class="profile-chevron">keyboard_arrow_down</mat-icon>
+          </button>
+
+          <mat-menu #profileMenu="matMenu" class="profile-dropdown-menu">
+            <div class="profile-menu-info">
+              <div class="profile-menu-name">{{ authService.getName() || 'N/A' }}</div>
+              <div class="profile-menu-email">{{ authService.currentUser()?.email || 'N/A' }}</div>
+            </div>
+            <mat-divider></mat-divider>
+            <button mat-menu-item routerLink="/profil">
+              <mat-icon>person</mat-icon>
+              <span>{{ 'NAV.MY_PROFILE' | translate }}</span>
+            </button>
+            @if (authService.hasRole(USER_ROLES.MODERATOR)) {
+              <button mat-menu-item routerLink="/moderare">
+                <mat-icon>shield</mat-icon>
+                <span>{{ 'NAV.MODERATOR_DASHBOARD' | translate }}</span>
+              </button>
+            }
+            @if (authService.canManageEvents()) {
+              <button mat-menu-item routerLink="/administrare-eveniment">
+                <mat-icon>dashboard_customize</mat-icon>
+                <span>{{ 'NAV.MANAGE_PROJECTS_NGO' | translate }}</span>
+              </button>
+              <button mat-menu-item routerLink="/scanare-prezenta">
+                <mat-icon>qr_code_scanner</mat-icon>
+                <span>{{ 'NAV.SCAN_PRESENCE' | translate }}</span>
+              </button>
+            } @else {
+              <button mat-menu-item routerLink="/proiecte">
+                <mat-icon>list_alt</mat-icon>
+                <span>{{ 'NAV.MY_PROJECTS' | translate }}</span>
+              </button>
+            }
+            <mat-divider></mat-divider>
+            <button mat-menu-item (click)="logout()" class="logout-menu-item">
+              <mat-icon color="warn">logout</mat-icon>
+              <span>{{ 'NAV.LOGOUT' | translate }}</span>
+            </button>
+          </mat-menu>
+        }
+      </div>
+    </div>
+  </mat-toolbar>
+</header>
+
+<!-- Mobile Navigation Menu -->
+<mat-menu #mobileNavMenu="matMenu" class="mobile-nav-menu" xPosition="after">
+  <a mat-menu-item [routerLink]="projectsRoute()">
+    <mat-icon>explore</mat-icon>
+    <span>{{ 'NAV.PROJECTS' | translate }}</span>
+  </a>
+  <a mat-menu-item routerLink="/despre">
+    <mat-icon>info</mat-icon>
+    <span>{{ 'NAV.ABOUT' | translate }}</span>
+  </a>
+
+  <mat-divider></mat-divider>
+
+  @if (!authService.isAuthenticated()) {
+    <button mat-menu-item (click)="login()">
+      <mat-icon>login</mat-icon>
+      <span>{{ 'NAV.LOGIN' | translate }}</span>
+    </button>
+    <a mat-menu-item routerLink="/inregistrare">
+      <mat-icon>person_add</mat-icon>
+      <span>{{ 'NAV.BECOME_VOLUNTEER' | translate }}</span>
+    </a>
+  } @else {
+    @if (authService.canManageEvents()) {
+      <a mat-menu-item routerLink="/adauga-eveniment">
+        <mat-icon>add_circle</mat-icon>
+        <span>{{ 'NAV.ADD_EVENT' | translate }}</span>
+      </a>
+      <a mat-menu-item routerLink="/administrare-eveniment">
+        <mat-icon>dashboard_customize</mat-icon>
+        <span>{{ 'NAV.MANAGE_PROJECTS_NGO' | translate }}</span>
+      </a>
+      <a mat-menu-item routerLink="/scanare-prezenta">
+        <mat-icon>qr_code_scanner</mat-icon>
+        <span>{{ 'NAV.SCAN_PRESENCE' | translate }}</span>
+      </a>
+    } @else {
+      <a mat-menu-item routerLink="/proiecte">
+        <mat-icon>list_alt</mat-icon>
+        <span>{{ 'NAV.MY_PROJECTS' | translate }}</span>
+      </a>
+    }
+    <a mat-menu-item routerLink="/profil">
+      <mat-icon>person</mat-icon>
+      <span>{{ 'NAV.MY_PROFILE' | translate }}</span>
+    </a>
+    <mat-divider></mat-divider>
+    <button mat-menu-item (click)="logout()" class="logout-menu-item">
+      <mat-icon color="warn">logout</mat-icon>
+      <span>{{ 'NAV.LOGOUT' | translate }}</span>
+    </button>
+  }
+</mat-menu>

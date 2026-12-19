@@ -1,0 +1,124 @@
+<div class="edit-card">
+  <div class="edit-header">
+    <div>
+      <h2 class="edit-title">{{ 'PROFILE.EDIT.TITLE' | translate }}</h2>
+      <p class="edit-subtitle">{{ 'PROFILE.EDIT.SUBTITLE' | translate }}</p>
+    </div>
+    <button type="button" class="btn-close" (click)="close.emit()" [attr.aria-label]="'PROFILE.EDIT.CLOSE_ARIA' | translate">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  @if (error()) {
+    <div class="alert-error">
+      <mat-icon>error_outline</mat-icon>
+      <span>{{ error() }}</span>
+    </div>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" class="edit-form">
+    <!-- Name and Surname Row -->
+    <div class="form-row">
+      <!-- First Name (Prenume / Name) -->
+      <div class="form-group">
+        <label for="firstName">{{ 'PROFILE.EDIT.FIRST_NAME' | translate }} *</label>
+        <div class="input-wrap" [class.has-error]="form.get('firstName')?.invalid && form.get('firstName')?.touched">
+          <mat-icon>person</mat-icon>
+          <input
+            id="firstName"
+            type="text"
+            formControlName="firstName"
+            [placeholder]="'PROFILE.EDIT.FIRST_NAME_PLACEHOLDER' | translate" />
+        </div>
+        @if (form.get('firstName')?.invalid && form.get('firstName')?.touched) {
+          <span class="field-error">{{ 'PROFILE.EDIT.FIRST_NAME_REQUIRED' | translate }}</span>
+        }
+      </div>
+
+      <!-- Last Name (Nume de familie / Surname) -->
+      <div class="form-group">
+        <label for="lastName">{{ 'PROFILE.EDIT.LAST_NAME' | translate }} *</label>
+        <div class="input-wrap" [class.has-error]="form.get('lastName')?.invalid && form.get('lastName')?.touched">
+          <mat-icon>badge</mat-icon>
+          <input
+            id="lastName"
+            type="text"
+            formControlName="lastName"
+            [placeholder]="'PROFILE.EDIT.LAST_NAME_PLACEHOLDER' | translate" />
+        </div>
+        @if (form.get('lastName')?.invalid && form.get('lastName')?.touched) {
+          <span class="field-error">{{ 'PROFILE.EDIT.LAST_NAME_REQUIRED' | translate }}</span>
+        }
+      </div>
+    </div>
+
+    <!-- Phone Number -->
+    <div class="form-group phone-group">
+      <label for="phoneNumber">{{ 'PROFILE.EDIT.PHONE' | translate }} *</label>
+      <div class="input-wrap" [class.has-error]="form.get('phoneNumber')?.invalid && form.get('phoneNumber')?.touched">
+        <mat-icon>phone</mat-icon>
+        <input
+          id="phoneNumber"
+          type="tel"
+          formControlName="phoneNumber"
+          [placeholder]="'PROFILE.EDIT.PHONE_PLACEHOLDER' | translate" />
+      </div>
+      @if (form.get('phoneNumber')?.invalid && form.get('phoneNumber')?.touched) {
+        <span class="field-error">{{ 'PROFILE.EDIT.PHONE_REQUIRED' | translate }}</span>
+      }
+    </div>
+
+    <!-- Biography -->
+    <div class="form-group">
+      <label for="biography">{{ 'PROFILE.EDIT.BIOGRAPHY' | translate }}</label>
+      <div class="textarea-wrap">
+        <textarea
+          id="biography"
+          formControlName="biography"
+          rows="3"
+          [placeholder]="'PROFILE.EDIT.BIOGRAPHY_PLACEHOLDER' | translate"></textarea>
+      </div>
+    </div>
+
+    <!-- Category Preferences -->
+    <div class="preferences-section">
+      <div class="section-header">
+        <span class="section-title">{{ 'PROFILE.EDIT.CATEGORIES_TITLE' | translate }}</span>
+        <span class="section-counter">{{ selectedCategories().length }} {{ 'PROFILE.EDIT.SELECTED_COUNT' | translate }}</span>
+      </div>
+
+      <div class="chips-container">
+        @for (item of categories; track item) {
+          @if (item) {
+            <button
+              type="button"
+              class="chip"
+              [class.active]="selectedCategories().includes(item)"
+              (click)="toggleCategory(item)">
+              @if (selectedCategories().includes(item)) {
+                <mat-icon class="chip-icon">check</mat-icon>
+              }
+              <span>{{ item }}</span>
+            </button>
+          }
+        }
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="edit-actions">
+      <button type="button" class="btn-cancel" [disabled]="loading()" (click)="close.emit()">
+        {{ 'PROFILE.EDIT.CANCEL' | translate }}
+      </button>
+      <button type="submit" class="btn-save" [disabled]="form.invalid || loading()">
+        @if (loading()) {
+          <span class="spinner"></span>
+          <span>{{ 'PROFILE.EDIT.SAVING' | translate }}</span>
+        } @else {
+          <mat-icon>save</mat-icon>
+          <span>{{ 'PROFILE.EDIT.SAVE' | translate }}</span>
+        }
+      </button>
+    </div>
+  </form>
+</div>

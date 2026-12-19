@@ -1,0 +1,16 @@
+<main class="container section">
+  <section class="hero-section">
+    <h1>{{ 'HOME.TITLE' | translate }}</h1>
+    <p class="hero-subtitle">
+      {{ 'HOME.SUBTITLE' | translate }}
+    </p>
+  </section>
+
+  <!-- 3-Column Grid -->
+  <div class="projects-grid">
+    @for (project of projects(); track project.id) {
+    <app-project-card [title]="project.title" [category]="project.category" [location]="project.location"
+      [description]="project.description" [imageUrl]="project.imageUrl" />
+    }
+  </div>
+</main>

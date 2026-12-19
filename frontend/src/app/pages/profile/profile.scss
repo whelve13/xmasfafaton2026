@@ -1,0 +1,74 @@
+
+.profile-page {
+  min-height: 100vh;
+  background-color: var(--color-light-grey, #f4f5f4);
+  padding-bottom: 60px;
+}
+
+.profile-hero-banner {
+  background: linear-gradient(
+      135deg,
+      var(--color-primary-hover) 0%,
+      var(--color-primary) 60%,
+      #366050 100%
+  );
+  color: var(--color-white);
+  padding: 32px 0 64px;
+  position: relative;
+}
+
+.hero-container {
+  width: 100%;
+  max-width: 1280px;
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: 0 20px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.top-nav-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: rgba(255, 255, 255, 0.9);
+    text-decoration: none;
+    font-size: 1rem;
+    font-weight: 500;
+    transition: color 0.2s ease;
+
+    mat-icon {
+      font-size: 24px;
+      width: 24px;
+      height: 24px;
+    }
+
+    &:hover {
+      color: #ffffff;
+      text-decoration: underline;
+    }
+  }
+}
+
+@media (max-width: 700px) {
+  .profile-hero-banner {
+    padding: 24px 0 40px;
+  }
+
+  .hero-container {
+    padding: 0 16px;
+    gap: 20px;
+  }
+
+  .top-nav-bar .back-link {
+    font-size: 0.9rem;
+  }
+}

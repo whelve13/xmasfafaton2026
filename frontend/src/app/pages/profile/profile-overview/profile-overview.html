@@ -1,0 +1,79 @@
+@if (user; as u) {
+  <!-- Main Profile Card -->
+  <div class="profile-card">
+    <div class="profile-card-header">
+      <!-- Avatar -->
+      <div class="avatar-wrap">
+        <div class="profile-avatar" [class.ngo-avatar]="u.role !== 'VOLUNTEER'">
+          {{ u.firstName.charAt(0) }}{{ u.lastName.charAt(0) }}
+        </div>
+      </div>
+
+      <!-- Main Info -->
+      <div class="profile-info-content">
+        <div class="title-role-row">
+          <h1 class="profile-title">
+            {{ u.firstName }} {{ u.lastName }}
+          </h1>
+
+          @if (u.role === 'VOLUNTEER') {
+            <span class="role-badge volunteer-badge">
+              <mat-icon class="badge-icon">volunteer_activism</mat-icon>
+              {{ 'PROFILE.ROLE.' + u.role | translate }}
+            </span>
+          } @else {
+            <span class="role-badge ngo-badge">
+              <mat-icon class="badge-icon">verified</mat-icon>
+              {{ 'PROFILE.ROLE.' + u.role | translate }}
+            </span>
+          }
+
+          <p class="profile-tagline">
+            {{ 'PROFILE.TAGLINE_ROLE.' + u.role | translate }}
+
+            @if (u.eventCategoryPreferences?.[0]; as pref) {
+              <span>•</span>
+              {{ 'PROFILE.TAGLINE_CATEGORY.' + pref | translate }}
+            }
+          </p>
+
+          <!-- Meta attributes -->
+          <div class="profile-meta-row">
+            <div class="meta-item">
+              <mat-icon>email</mat-icon>
+              <span>{{ u.email }}</span>
+            </div>
+
+            @if (u.phoneNumber) {
+              <div class="meta-item">
+                <mat-icon>phone</mat-icon>
+                <span>{{ u.phoneNumber }}</span>
+              </div>
+            }
+          </div>
+        </div>
+
+        <!-- Action buttons -->
+        <div class="profile-actions-col">
+          <button
+            type="button"
+            class="action-btn edit-profile-btn"
+            [class.active]="isEditingPersonalDetails()"
+            (click)="onEditPersonalDetails()">
+            <mat-icon>edit</mat-icon>
+            <span>{{ 'PROFILE.EDIT_PROFILE' | translate }}</span>
+          </button>
+
+          <button
+            type="button"
+            class="action-btn settings-link-btn"
+            [class.active]="isEditingSettings()"
+            (click)="onEditSettings()">
+            <mat-icon>settings</mat-icon>
+            <span>{{ 'PROFILE.ACCOUNT_SETTINGS' | translate }}</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+}

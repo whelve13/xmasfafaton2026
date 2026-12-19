@@ -1,0 +1,21 @@
+#set($subject = $messages.get("email.welcome.title", $locale))
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8"/>
+    #parse("shared/styles.vm")
+</head>
+
+<body>
+
+    #parse("shared/header.vm")
+
+<div class="page">
+    <div class="content">
+        <h1 class="title">$messages.get("email.welcome.title", $locale)</h1>
+        <p class="content"> $messages.get("email.welcome.content", $locale)</p>
+    </div>
+</div>
+
+</body>
+</html>

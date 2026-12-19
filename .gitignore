@@ -1,0 +1,7 @@
+.env
+.env.*
+!.env.example
+backend/config/google/
+**/StoredCredential
+**/credentials.json
+.DS_Store
