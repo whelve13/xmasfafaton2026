@@ -114,7 +114,8 @@ class IntakeHttpTest {
                     override fun requireOrganizer(event: String, actor: String) = Unit
                 }
                 val service = ImportService(isolated)
-                fun preview() = service.preview(event, "owner", Files.readAllBytes(volunteers), Files.readAllBytes(shifts))
+                fun preview() = service.preview(event, "owner",
+                    Files.readAllBytes(volunteers), Files.readAllBytes(shifts))
                 val upload = preview()
                 val first = service.commit(event, "owner", CommitRequest(upload.previewId, 0))
                 val saved = store.read(event)

@@ -54,7 +54,9 @@ internal class Availability(shifts: List<IntakeShift>) {
     private val hours = shifts.groupBy { it.day }.mapValues { (day, items) ->
         Window(day, items.minOf { it.start }, items.maxOf { it.end })
     }
-    private val period = Regex("""(?:(?:de la|intre) )?(\d{1,2}(?::\d\d)?)\s*(?:-|pana la|la|si|to)\s*(\d{1,2}(?::\d\d)?)""")
+    private val period = Regex(
+        """(?:(?:de la|intre) )?(\d{1,2}(?::\d\d)?)\s*(?:-|pana la|la|si|to)\s*(\d{1,2}(?::\d\d)?)"""
+    )
     private val after = Regex("""(?:dupa|after) (?:ora )?(\d{1,2}(?::\d\d)?)""")
 
     // Fail closed on partial interpretations. Never turn a missing day into a weekend.
@@ -64,29 +66,34 @@ internal class Availability(shifts: List<IntakeShift>) {
             .replace(Regex("""(?U)\b(ambele zile|weekend|oricand|both days|anytime)\b"""), "sat sun")
             .replace(Regex("""(sat|sun)\s*(?:\+|si|and|,)\s*(sat|sun)\b"""), "$1 $2")
             .replace(Regex("""(sat sun|sun sat),\s*all day"""), "$1 all day")
-        val result = mutableListOf<Window>()
+        val result = mutableListOf<Window?>()
         for (part in text.split(Regex("""[,;\n]|\s+(?:si|and)\s+(?=sat|sun)"""))) {
             val days = Regex("""(?U)\b(sat|sun)\b""").findAll(part).map { it.value.uppercase() }.toSet()
             if (days.isEmpty()) return emptyList()
-            val words = part.replace(Regex("""(?U)\b(sat|sun|doar|only)\b"""), "").trim(' ', ':').replace(Regex(" +"), " ")
+            val words = part.replace(Regex("""(?U)\b(sat|sun|doar|only)\b"""), "")
+                .trim(' ', ':').replace(Regex(" +"), " ")
             for (day in days) {
                 val bounds = hours[day] ?: continue
-                val range = period.matchEntire(words)?.groupValues
-                val from = after.matchEntire(words)?.groupValues
-                val (start, end) = when {
-                    range != null -> clock(range[1]) to clock(range[2])
-                    from != null -> clock(from[1]) to bounds.end
-                    words in listOf("", "toata ziua", "all day", "весь день") -> bounds.start to bounds.end
-                    words in listOf("dimineata", "morning", "утро") -> bounds.start to minOf(bounds.end, "12:00")
-                    words in listOf("dupa-amiaza", "dupa amiaza", "afternoon", "dupa pranz") ->
-                        maxOf(bounds.start, "12:00") to minOf(bounds.end, "16:00")
-                    words in listOf("seara", "evening") -> maxOf(bounds.start, "16:00") to bounds.end
-                    else -> return emptyList()
-                }
-                if (start == null || end == null || start >= end) return emptyList()
-                result += Window(day, start, end)
+                result += interval(words, bounds)
             }
         }
-        return mergeWindows(result)
+        return if (null in result) emptyList() else mergeWindows(result.filterNotNull())
+    }
+
+    private fun interval(words: String, bounds: Window): Window? {
+        val range = period.matchEntire(words)?.groupValues
+        val from = after.matchEntire(words)?.groupValues
+        val (start, end) = when {
+            range != null -> clock(range[1]) to clock(range[2])
+            from != null -> clock(from[1]) to bounds.end
+            words in listOf("", "toata ziua", "all day", "весь день") -> bounds.start to bounds.end
+            words in listOf("dimineata", "morning", "утро") -> bounds.start to minOf(bounds.end, "12:00")
+            words in listOf("dupa-amiaza", "dupa amiaza", "afternoon", "dupa pranz") ->
+                maxOf(bounds.start, "12:00") to minOf(bounds.end, "16:00")
+            words in listOf("seara", "evening") -> maxOf(bounds.start, "16:00") to bounds.end
+            else -> null to null
+        }
+        if (start == null || end == null || start >= end) return null
+        return Window(bounds.day, start, end)
     }
 }

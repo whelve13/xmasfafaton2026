@@ -61,14 +61,26 @@ private fun mergePeople(rows: List<Signup>): Collection<List<Signup>> {
     return rows.indices.groupBy({ root(it) }, rows::get).values
 }
 
-private fun review(group: List<Signup>, parser: Availability, posts: Set<String>, eventId: String, known: Map<String, String>): PersonReview {
+private fun availabilityChanged(rows: List<Signup>, parser: Availability): Boolean {
+    val choices = rows.map { it.availability }.filter(String::isNotBlank)
+    return choices.distinctBy { parser.parseAvailability(it).takeIf(List<Window>::isNotEmpty) ?: fold(it) }.size > 1
+}
+
+private fun historyWarnings(
+    rows: List<Signup>, parser: Availability, times: Map<Signup, LocalDateTime?>
+) = buildList {
+    if (rows.map { fold(it.name) }.filter(String::isNotBlank).distinct().size > 1) add("Nume diferite.")
+    if (availabilityChanged(rows, parser)) add("Disponibilitate modificată. Verificați ultima valoare.")
+    if (rows.any { it.timestamp.isNotBlank() && times[it] == null }) add("Dată nevalidă.")
+}
+
+private fun review(group: List<Signup>, parser: Availability,
+    posts: Set<String>, eventId: String, known: Map<String, String>): PersonReview {
     val times = group.associateWith { timestamp(it.timestamp) }
     val rows = group.sortedWith(compareByDescending<Signup> { times[it] }.thenByDescending { it.row })
     fun newest(field: (Signup) -> String) = rows.firstNotNullOfOrNull { field(it).takeIf(String::isNotBlank) }.orEmpty()
     val keys = rows.flatMap { it.keys() }
-    val previous = keys.mapNotNull(known::get).distinct()
-    if (previous.size > 1) throw IntakeError("IDENTITY_CONFLICT",
-        "Două identități existente se suprapun. Verificați rândul " + rows.first().row, 409)
+    val id = personId(keys, known, eventId, rows.first().row)
     val repeated = keys.groupingBy { it }.eachCount().filterValues { it > 1 }.keys
     val matches = repeated.map { if (it.startsWith("+")) "telefon" else "email" }.distinct()
     val raw = newest(Signup::availability)
@@ -79,22 +91,22 @@ private fun review(group: List<Signup>, parser: Availability, posts: Set<String>
         if (name.isBlank()) add("Completați numele.")
         if (keys.isEmpty()) add("Adăugați un email sau telefon valid.")
         if (windows.isEmpty()) add("Precizați ziua și orele disponibile.")
-        if (rows.map { fold(it.name) }.filter(String::isNotBlank).distinct().size > 1) add("Nume diferite.")
-        val choices = rows.map { it.availability }.filter(String::isNotBlank)
-        if (choices.distinctBy { parser.parseAvailability(it).takeIf(List<Window>::isNotEmpty) ?: fold(it) }.size > 1)
-            add("Disponibilitate modificată. Verificați ultima valoare.")
-        if (rows.any { it.timestamp.isNotBlank() && times[it] == null }) add("Dată nevalidă.")
+        addAll(historyWarnings(rows, parser, times))
         if (post.isNotEmpty() && fold(post) !in posts) add("Post necunoscut. Preferința va fi ignorată.")
     }
     return PersonReview(
-        previous.singleOrNull() ?: stableId(eventId, keys, rows.first().row), name,
+        id, name,
         newest { emailKey(it.email).orEmpty() }, newest { phoneKey(it.phone).orEmpty() },
         newest(Signup::age), newest(Signup::shirt), newest(Signup::notes),
         post.takeIf { fold(it) in posts }.orEmpty(), raw, windows, rows, matches, warnings
     )
 }
 
-private fun stableId(eventId: String, keys: List<String>, row: Int): String {
+private fun personId(keys: List<String>, known: Map<String, String>, eventId: String, row: Int): String {
+    val previous = keys.mapNotNull(known::get).distinct()
+    if (previous.size > 1) throw IntakeError("IDENTITY_CONFLICT",
+        "Două identități existente se suprapun. Verificați rândul " + row, CONFLICT)
+    previous.singleOrNull()?.let { return it }
     val key = keys.filter { it.contains('@') }.minOrNull() ?: keys.minOrNull() ?: "row:$row"
     return "p_" + UUID.nameUUIDFromBytes("$eventId|$key".toByteArray())
 }

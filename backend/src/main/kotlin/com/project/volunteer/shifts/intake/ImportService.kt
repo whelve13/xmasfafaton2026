@@ -3,11 +3,18 @@ package com.project.volunteer.shifts.intake
 import java.time.Clock
 import java.util.UUID
 
+private const val MAX_NAME = 200
+private const val MAX_EMAIL = 320
+private const val MAX_PHONE = 80
+private const val MAX_WINDOWS = 24
+private const val CACHE_LIMIT = 24
+
 data class Correction(
     val personId: String, val displayName: String? = null, val email: String? = null,
     val phone: String? = null, val windows: List<Window>? = null, val skip: Boolean = false
 )
-data class CommitRequest(val previewId: String, val expectedRevision: Long, val corrections: List<Correction> = emptyList())
+data class CommitRequest(val previewId: String, val expectedRevision: Long,
+    val corrections: List<Correction> = emptyList())
 data class ImportResult(val revision: Long, val imported: Int, val added: Int, val skipped: Int, val shifts: Int)
 data class IntakePreview(
     val previewId: String, val revision: Long, val expiresAt: Long,
@@ -27,7 +34,8 @@ data class IntakeSnapshot(
             val keys = p.sources.flatMap(Signup::keys) + listOfNotNull(emailKey(p.email), phoneKey(p.phone))
             for (key in keys) {
                 val prior = put(key, p.personId)
-                if (prior != null && prior != p.personId) invalid("Acest contact este deja folosit. Verificați duplicatele.")
+                if (prior != null && prior != p.personId)
+                    invalid("Acest contact este deja folosit. Verificați duplicatele.")
             }
         }
     }
@@ -40,22 +48,26 @@ interface IntakeStore {
 }
 
 internal fun conflict(current: Long? = null): Nothing = throw IntakeError("STALE_REVISION",
-    "Datele s-au schimbat sau există deja alocări. Reîncărcați programul înainte de import.", 409, current)
+    "Datele s-au schimbat sau există deja alocări. Reîncărcați programul înainte de import.", CONFLICT, current)
+
+private fun checkContacts(address: String, number: String) {
+    if (address.length > MAX_EMAIL || number.length > MAX_PHONE) invalid("Contact prea lung.")
+    if (address.isNotEmpty() && emailKey(address) == null) invalid("Verificați adresa de email.")
+    if (number.isNotEmpty() && phoneKey(number) == null) invalid("Verificați numărul de telefon.")
+}
+
+private fun invalidWindow(w: Window) = w.day !in setOf("SAT", "SUN") ||
+    clock(w.start) != w.start || clock(w.end) != w.end || w.start >= w.end
 
 private fun PersonReview.correct(change: Correction?): PersonReview {
     if (change == null) return this
     val name = change.displayName?.trim() ?: displayName
-    if (name.length > 200 && name != displayName) invalid("Numele este prea lung.")
+    if (name.length > MAX_NAME && name != displayName) invalid("Numele este prea lung.")
     val address = change.email?.trim() ?: email
     val number = change.phone?.trim() ?: phone
-    if (address.length > 320 || number.length > 80) invalid("Contact prea lung.")
-    if (address.isNotEmpty() && emailKey(address) == null) invalid("Verificați adresa de email.")
-    if (number.isNotEmpty() && phoneKey(number) == null) invalid("Verificați numărul de telefon.")
+    checkContacts(address, number)
     val intervals = change.windows ?: windows
-    if (intervals.size > 24 || intervals.any {
-        it.day !in setOf("SAT", "SUN") || clock(it.start) != it.start ||
-            clock(it.end) != it.end || it.start >= it.end
-    }) invalid("Verificați ziua și intervalul orar.")
+    if (intervals.size > MAX_WINDOWS || intervals.any(::invalidWindow)) invalid("Verificați ziua și intervalul orar.")
     return copy(displayName = name, email = emailKey(address).orEmpty(),
         phone = phoneKey(number).orEmpty(), windows = mergeWindows(intervals))
 }
@@ -82,7 +94,7 @@ class ImportService(private val store: IntakeStore, private val clock: Clock = C
             retainedSkips, people, draft.shifts, draft.issues, draft.counts)
         synchronized(pending) {
             pending.values.removeIf { it.preview.expiresAt <= now }
-            if (pending.size >= 24) pending.remove(pending.keys.first())
+            if (pending.size >= CACHE_LIMIT) pending.remove(pending.keys.first())
             pending[preview.previewId] = Pending(event, actor, preview)
         }
         return preview
@@ -90,25 +102,10 @@ class ImportService(private val store: IntakeStore, private val clock: Clock = C
 
     fun commit(event: String, actor: String, request: CommitRequest): ImportResult {
         store.requireOrganizer(event, actor)
-        val cached = synchronized(pending) { pending[request.previewId] }
-        if (cached == null || cached.event != event || cached.actor != actor ||
-            cached.preview.expiresAt <= clock.millis()) {
-            throw IntakeError("EXPIRED", "Previzualizarea a expirat. Încărcați din nou fișierele.", 409)
-        }
-        val preview = cached.preview
+        val preview = activePreview(event, actor, request)
         val state = store.read(event)
         if (preview.revision != request.expectedRevision || state.revision != preview.revision) conflict(state.revision)
-        val edits = request.corrections.associateBy { it.personId }
-        val ids = preview.people.map { it.personId }.toSet()
-        if (edits.size != request.corrections.size || !ids.containsAll(edits.keys)) invalid("Corecții necunoscute sau repetate.")
-        val records = preview.people.map { it.correct(edits[it.personId]) }
-        val skipped = records.filter {
-            (edits[it.personId]?.skip ?: (it.personId in preview.previouslySkipped)) || it.displayName.isBlank() ||
-                (it.email.isBlank() && it.phone.isBlank()) || it.windows.isEmpty()
-        }.map { it.personId }
-        if (skipped.size == records.size) invalid("Nu există voluntari disponibili. Corectați cel puțin un rând.")
-        val next = IntakeSnapshot(state.revision, preview.shifts, records, skipped)
-        next.contacts()
+        val next = applyEdits(preview, request.corrections)
         val before = state.roster().map { it.personId }.toSet()
         val added = next.roster().count { it.personId !in before }
         val changed = state != next
@@ -120,7 +117,32 @@ class ImportService(private val store: IntakeStore, private val clock: Clock = C
                 throw error
             }
         }
-        return ImportResult(state.revision + (if (changed) 1 else 0), records.size - skipped.size,
-            added, skipped.size, preview.shifts.size)
+        return ImportResult(state.revision + (if (changed) 1 else 0), next.roster().size,
+            added, next.skipped.size, preview.shifts.size)
+    }
+
+    private fun activePreview(event: String, actor: String, request: CommitRequest): IntakePreview {
+        val cached = synchronized(pending) { pending[request.previewId] }
+        val valid = cached?.takeIf { it.event == event && it.actor == actor }
+        if (valid == null || valid.preview.expiresAt <= clock.millis()) {
+            throw IntakeError("EXPIRED", "Previzualizarea a expirat. Încărcați din nou fișierele.", CONFLICT)
+        }
+        return valid.preview
+    }
+
+    private fun applyEdits(preview: IntakePreview, corrections: List<Correction>): IntakeSnapshot {
+        val edits = corrections.associateBy { it.personId }
+        val ids = preview.people.map { it.personId }.toSet()
+        if (edits.size != corrections.size || !ids.containsAll(edits.keys))
+            invalid("Corecții necunoscute sau repetate.")
+        val records = preview.people.map { it.correct(edits[it.personId]) }
+        val skipped = records.filter {
+            (edits[it.personId]?.skip ?: (it.personId in preview.previouslySkipped)) || it.displayName.isBlank() ||
+                (it.email.isBlank() && it.phone.isBlank()) || it.windows.isEmpty()
+        }.map { it.personId }
+        if (skipped.size == records.size) invalid("Nu există voluntari disponibili. Corectați cel puțin un rând.")
+        val next = IntakeSnapshot(preview.revision, preview.shifts, records, skipped)
+        next.contacts()
+        return next
     }
 }

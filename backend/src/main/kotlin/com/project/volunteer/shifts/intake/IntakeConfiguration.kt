@@ -17,7 +17,8 @@ class IntakeConfiguration {
     // Never accept a caller role from the browser in this feature.
     @Bean
     @ConditionalOnMissingBean(IntakeStore::class)
-    fun intakeStore(mongo: MongoTemplate, events: EventRepository, users: UserRepository, env: Environment): IntakeStore {
+    fun intakeStore(mongo: MongoTemplate, events: EventRepository, users: UserRepository,
+        env: Environment): IntakeStore {
         val adapter = MongoIntakeStore(mongo, events, users)
         val local = env.matchesProfiles("local", "test") && !env.matchesProfiles("prod")
         val memory = env.getProperty("shifts.store", if (local) "memory" else "mongo") == "memory"

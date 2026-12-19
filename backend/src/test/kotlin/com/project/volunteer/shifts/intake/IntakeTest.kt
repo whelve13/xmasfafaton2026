@@ -157,7 +157,9 @@ class IntakeTest {
         val id = draft.people.single().personId
         val edit = Correction(id, "Corrected", windows = listOf(Window("SUN","11:00","13:00")))
         val request = CommitRequest(draft.previewId,0,listOf(edit))
-        assertFailsWith<IntakeError> { service.commit("e","owner",request.copy(corrections = listOf(edit.copy(personId = "bad")))) }
+        assertFailsWith<IntakeError> {
+            service.commit("e","owner",request.copy(corrections = listOf(edit.copy(personId = "bad"))))
+        }
         service.commit("e","owner",request)
         assertEquals("Corrected", store.state.roster().single().displayName)
         assertEquals("SUN", store.state.roster().single().windows.single().day)

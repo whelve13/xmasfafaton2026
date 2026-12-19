@@ -46,7 +46,8 @@ class MongoIntakeStore(
         val user = users.findById(actor).orElse(null)
         if (user?.role != UserRole.NGO || user.status != UserStatus.ACTIVE ||
             events.findByIdAndCreatedBy(event, actor).isEmpty) {
-            throw IntakeError("FORBIDDEN", "Doar organizatorul evenimentului poate importa date.", 403)
+            throw IntakeError("FORBIDDEN", "Doar organizatorul evenimentului poate importa date.",
+                java.net.HttpURLConnection.HTTP_FORBIDDEN)
         }
     }
 

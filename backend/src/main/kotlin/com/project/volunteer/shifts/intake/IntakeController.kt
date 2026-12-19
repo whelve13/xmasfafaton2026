@@ -20,7 +20,8 @@ import org.springframework.web.multipart.support.MissingServletRequestPartExcept
 class IntakeController(private val service: ImportService) {
 
     private fun actor(principal: java.security.Principal?): String =
-        (principal as? Principal)?.userId ?: throw IntakeError("LOGIN", "Autentificați-vă.", 401)
+        (principal as? Principal)?.userId
+            ?: throw IntakeError("LOGIN", "Autentificați-vă.", java.net.HttpURLConnection.HTTP_UNAUTHORIZED)
 
     @PostMapping("/preview", consumes = [MediaType.MULTIPART_FORM_DATA_VALUE])
     fun preview(
@@ -30,13 +31,14 @@ class IntakeController(private val service: ImportService) {
         principal: java.security.Principal?
     ): ResponseEntity<IntakePreview> {
         val id = actor(principal)
-        if (volunteers.size > 1_048_576 || shifts.size > 1_048_576) invalid("Limita este de 1 MB per fișier.")
+        if (volunteers.size > MAX_BYTES || shifts.size > MAX_BYTES) invalid("Limita este de 1 MB per fișier.")
         return ResponseEntity.ok().cacheControl(CacheControl.noStore())
             .body(service.preview(eventId, id, volunteers.bytes, shifts.bytes))
     }
 
     @PostMapping("/import", consumes = [MediaType.APPLICATION_JSON_VALUE])
-    fun commit(@PathVariable eventId: String, @RequestBody request: CommitRequest, principal: java.security.Principal?) =
+    fun commit(@PathVariable eventId: String, @RequestBody request: CommitRequest,
+        principal: java.security.Principal?) =
         service.commit(eventId, actor(principal), request)
 
     @ExceptionHandler(IntakeError::class)
