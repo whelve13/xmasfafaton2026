@@ -1,6 +1,7 @@
 export const environment = {
   production: false,
   envName: 'Local (dev)',
+  mockAuth: false, // Local UI dev only — set to false
   apiUrl: '/api',
   graphqlPublicUrl: '/graphql/public',
   graphqlUrl: '/graphql',

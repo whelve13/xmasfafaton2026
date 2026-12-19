@@ -128,6 +128,33 @@ export const routes: Routes = [
         (m) => m.ModeratorDashboardComponent
       ),
   },
+
+  // Public — NO guards
+  {
+    path: APP_ROUTES.PUBLIC_SCHEDULE,
+    loadComponent: () => import('./pages/public-schedule/public-schedule').then(m => m.PublicScheduleComponent),
+  },
+// Organizer (NGO) only
+  {
+    path: APP_ROUTES.EVENT_IMPORT,
+    canActivate: [authGuard, roleGuard],
+    data: { roles: [USER_ROLES.NGO] },
+    loadComponent: () => import('./pages/shift-planning/import/import').then(m => m.ImportComponent),
+  },
+  {
+    path: APP_ROUTES.EVENT_SHIFTS,
+    canActivate: [authGuard, roleGuard],
+    data: { roles: [USER_ROLES.NGO] },
+    loadComponent: () => import('./pages/shift-planning/shifts/shifts').then(m => m.ShiftsComponent),
+  },
+// Organizer (NGO) + Coordinator
+  {
+    path: APP_ROUTES.EVENT_CHECK_IN,
+    canActivate: [authGuard, roleGuard],
+    data: { roles: [USER_ROLES.NGO, USER_ROLES.COORDINATOR] },
+    loadComponent: () => import('./pages/shift-planning/check-in/check-in').then(m => m.CheckInComponent),
+  },
+
   {
     path: APP_ROUTES.NOT_FOUND,
     redirectTo: '',
