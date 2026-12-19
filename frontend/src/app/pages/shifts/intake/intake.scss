@@ -512,7 +512,7 @@ input[type='file']::file-selector-button {
   padding: 8px 16px;
   border: 0;
   border-radius: 8px;
-  background: var(--ready-accent);
+  background: var(--color-blue, #0067cc);
   color: white;
   font: inherit;
   font-weight: 650;
@@ -521,4 +521,160 @@ input[type='file']::file-selector-button {
 input[type='file']:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+}
+
+/* Cluster Theme Overrides & Editable Roster Table */
+header > span {
+  color: var(--color-blue, #0067cc) !important;
+}
+
+.btn-cluster-primary {
+  background: var(--color-blue, #0067cc) !important;
+  color: #ffffff !important;
+  border: none !important;
+  border-radius: 10px !important;
+  padding: 0.65rem 1.35rem !important;
+  font-weight: 700 !important;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: var(--color-blue-deep, #00398f) !important;
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+}
+
+.btn-cluster-outline {
+  background: #ffffff !important;
+  color: var(--color-blue, #0067cc) !important;
+  border: 1.5px solid var(--color-blue, #0067cc) !important;
+  border-radius: 10px !important;
+  padding: 0.6rem 1.1rem !important;
+  font-weight: 700 !important;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--color-blue-tint, #dcecfa) !important;
+  }
+}
+
+.roster-editor-card {
+  margin-top: 1.5rem;
+  background: var(--color-white, #ffffff);
+  border: 1px solid var(--color-subtle-edge, #e0e0e1);
+  border-radius: 16px;
+  padding: 1.35rem;
+  box-shadow: 0 4px 16px rgba(11, 22, 65, 0.04);
+}
+
+.roster-editor-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1rem;
+
+  h2 {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--color-ink, #0b1641);
+  }
+}
+
+.roster-editor-sub {
+  margin: 0.25rem 0 0;
+  font-size: 0.86rem;
+  color: var(--color-muted, #4b4c52);
+}
+
+.roster-editor-actions {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.callout-success {
+  padding: 0.65rem 0.95rem;
+  border-radius: 10px;
+  background: #dcfce7;
+  color: #166534;
+  font-size: 0.88rem;
+  font-weight: 600;
+  margin-bottom: 0.85rem;
+}
+
+.roster-empty {
+  text-align: center;
+  padding: 1.75rem 1rem;
+  color: var(--color-muted, #4b4c52);
+  background: var(--color-warm-canvas, #f5f7fa);
+  border-radius: 10px;
+  margin: 0;
+}
+
+.roster-table-wrap {
+  overflow-x: auto;
+}
+
+.roster-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+
+  th {
+    text-align: left;
+    padding: 0.6rem 0.5rem;
+    font-size: 0.74rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--color-attribution, #83868f);
+    border-bottom: 1.5px solid var(--color-subtle-edge, #e0e0e1);
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 0.45rem 0.4rem;
+    border-bottom: 1px solid var(--color-subtle-edge, #eef0f4);
+    vertical-align: middle;
+  }
+}
+
+.cell-input {
+  width: 100%;
+  min-width: 110px;
+  padding: 0.4rem 0.55rem;
+  border-radius: 8px;
+  border: 1px solid var(--color-clay, #d1d5db);
+  font-size: 0.84rem;
+  color: var(--color-ink, #0b1641);
+  background: #ffffff;
+
+  &:focus {
+    outline: none;
+    border-color: var(--color-blue, #0067cc);
+  }
+}
+
+.cell-select {
+  min-width: 72px;
+}
+
+.btn-row-remove {
+  padding: 0.35rem 0.65rem;
+  border-radius: 8px;
+  border: 1px solid rgba(185, 28, 28, 0.25);
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+
+  &:hover {
+    background: #fee2e2;
+  }
 }

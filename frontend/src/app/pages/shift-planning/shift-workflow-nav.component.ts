@@ -1,12 +1,13 @@
 import { Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { TranslatePipe } from '../../common/pipes/translate-pipe';
 
 export type ShiftWorkflowStep = 'import' | 'shifts' | 'check-in';
 
 @Component({
   selector: 'app-shift-workflow-nav',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, TranslatePipe],
   template: `
     @if (eventId()) {
       <nav class="workflow-nav" aria-label="Event shift workflow">
@@ -14,9 +15,9 @@ export type ShiftWorkflowStep = 'import' | 'shifts' | 'check-in';
           class="workflow-tab"
           [class.active]="active() === 'import'"
           [attr.aria-current]="active() === 'import' ? 'page' : null"
-          [routerLink]="['/events', eventId(), 'import']"
+          [routerLink]="['/events', eventId(), 'shifts', 'import']"
         >
-          1. Import CSV
+          {{ 'SHIFT_UI.TAB_IMPORT' | translate }}
         </a>
         <a
           class="workflow-tab"
@@ -24,7 +25,7 @@ export type ShiftWorkflowStep = 'import' | 'shifts' | 'check-in';
           [attr.aria-current]="active() === 'shifts' ? 'page' : null"
           [routerLink]="['/events', eventId(), 'shifts']"
         >
-          2. Assign Shifts
+          {{ 'SHIFT_UI.TAB_SHIFTS' | translate }}
         </a>
         <a
           class="workflow-tab"
@@ -32,7 +33,7 @@ export type ShiftWorkflowStep = 'import' | 'shifts' | 'check-in';
           [attr.aria-current]="active() === 'check-in' ? 'page' : null"
           [routerLink]="['/events', eventId(), 'check-in']"
         >
-          3. Check-In & Hours
+          {{ 'SHIFT_UI.TAB_CHECK_IN' | translate }}
         </a>
       </nav>
     }
@@ -41,9 +42,9 @@ export type ShiftWorkflowStep = 'import' | 'shifts' | 'check-in';
     .workflow-nav {
       display: inline-flex;
       flex-wrap: wrap;
-      gap: 0.4rem;
+      gap: 0.35rem;
       padding: 0.35rem;
-      margin-bottom: 1.25rem;
+      margin-bottom: 1.5rem;
       background: var(--color-warm-canvas, #f5f7fa);
       border: 1px solid var(--color-subtle-edge, #e0e0e1);
       border-radius: 12px;
@@ -52,10 +53,10 @@ export type ShiftWorkflowStep = 'import' | 'shifts' | 'check-in';
     .workflow-tab {
       display: inline-flex;
       align-items: center;
-      min-height: 38px;
-      padding: 0.4rem 0.95rem;
-      border-radius: 8px;
-      font-size: 0.86rem;
+      min-height: 40px;
+      padding: 0.45rem 1.05rem;
+      border-radius: 9px;
+      font-size: 0.88rem;
       font-weight: 700;
       color: var(--color-muted, #4b4c52);
       text-decoration: none;
@@ -63,13 +64,13 @@ export type ShiftWorkflowStep = 'import' | 'shifts' | 'check-in';
 
       &:hover {
         color: var(--color-ink, #0b1641);
-        background: rgba(255, 255, 255, 0.7);
+        background: rgba(255, 255, 255, 0.85);
       }
 
       &.active {
-        background: var(--color-white, #ffffff);
-        color: var(--color-blue, #0067cc);
-        box-shadow: 0 2px 6px rgba(11, 22, 65, 0.08);
+        background: var(--color-blue, #0067cc);
+        color: #ffffff;
+        box-shadow: 0 3px 10px rgba(0, 103, 204, 0.24);
       }
     }
   `,

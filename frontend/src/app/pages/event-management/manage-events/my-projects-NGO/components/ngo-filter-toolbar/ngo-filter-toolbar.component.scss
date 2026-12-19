@@ -393,3 +393,16 @@
     transform: translateY(0);
   }
 }
+
+.toolbar-actions-group {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.trash-toggle-btn.active {
+  background: var(--color-ink, #0b1641);
+  color: #ffffff;
+  border-color: var(--color-ink, #0b1641);
+}
