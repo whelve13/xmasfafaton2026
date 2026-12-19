@@ -95,7 +95,10 @@
             "true"
           ],
           "cachePolicy": [
-            "NO_CACHE"
+            "MAX_LIFESPAN"
+          ],
+          "maxLifespan": [
+            "60000"
           ]
         }
       }
