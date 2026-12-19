@@ -14,7 +14,6 @@
             #parse("shared/header.vm")
             <div class="page">
                 <div class="content">
-                    <p class="eyebrow">Cluster</p>
                     <h1 class="title">$messages.get("email.welcome.title", $locale)</h1>
                     <p class="body-text">$messages.get("email.welcome.content", $locale)</p>
                 </div>
