@@ -11,7 +11,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import tools.jackson.databind.json.JsonMapper
 
-private fun code(block: () -> Unit) = assertFailsWith<IntakeError> { block() }
+internal fun code(block: () -> Unit) = assertFailsWith<IntakeError> { block() }
 
 private const val VOL = "vol@example.invalid"
 

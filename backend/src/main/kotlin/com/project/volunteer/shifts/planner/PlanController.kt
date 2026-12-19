@@ -35,7 +35,7 @@ internal fun problem(error: IntakeError) = ResponseEntity.status(error.status).b
 // Planning and access, organizer only.
 @RestController
 @RequestMapping("/api/v1/events/{eventId}/shifts")
-class PlanController(private val plans: PlanService) {
+class PlanController(private val plans: PlanService, private val shifts: ShiftService) {
     @GetMapping("/plan")
     fun plan(@PathVariable eventId: String, principal: JavaPrincipal?) =
         fresh(plans.view(eventId, actorOf(principal)))
@@ -59,6 +59,18 @@ class PlanController(private val plans: PlanService) {
     @PostMapping("/plan/assignments/move")
     fun move(@PathVariable eventId: String, @RequestBody request: MoveRequest, principal: JavaPrincipal?) =
         fresh(plans.move(eventId, actorOf(principal), request))
+
+    @PutMapping("/shift/{shiftId}")
+    fun saveShift(
+        @PathVariable eventId: String, @PathVariable shiftId: String, @RequestBody request: ShiftRequest,
+        principal: JavaPrincipal?
+    ) = fresh(shifts.save(eventId, actorOf(principal), shiftId, request))
+
+    @DeleteMapping("/shift/{shiftId}")
+    fun removeShift(
+        @PathVariable eventId: String, @PathVariable shiftId: String,
+        @RequestParam(required = false) confirm: Boolean?, principal: JavaPrincipal?
+    ) = fresh(shifts.remove(eventId, actorOf(principal), shiftId, confirm))
 
     // Organizers get contacts and age. Coordinators get ids and first names.
     @GetMapping("/people")
@@ -136,6 +148,39 @@ class AttendanceController(private val attendance: AttendanceService, private va
     @DeleteMapping("/publication")
     fun withdraw(@PathVariable eventId: String, principal: JavaPrincipal?) =
         fresh(publication.withdraw(eventId, actorOf(principal)))
+
+    @ExceptionHandler(IntakeError::class)
+    fun failure(error: IntakeError) = problem(error)
+
+    @ExceptionHandler(HttpMessageNotReadableException::class)
+    fun malformed() = problem(IntakeError("INVALID_INPUT", "The request body could not be read.", HTTP_BAD_REQUEST))
+}
+
+// Absences, QR check-in and export.
+@RestController
+@RequestMapping("/api/v1/events/{eventId}/shifts")
+class ExtrasController(private val extras: ShiftExtras) {
+    @GetMapping("/roster/{shiftId}/replacements")
+    fun replacements(@PathVariable eventId: String, @PathVariable shiftId: String, principal: JavaPrincipal?) =
+        fresh(extras.replacements(eventId, actorOf(principal), shiftId))
+
+    @PostMapping("/roster/{shiftId}/cover")
+    fun cover(
+        @PathVariable eventId: String, @PathVariable shiftId: String, @RequestBody request: SeatRequest,
+        principal: JavaPrincipal?
+    ) = fresh(extras.cover(eventId, actorOf(principal), shiftId, required(request.personId, "personId")))
+
+    @PostMapping("/roster/{shiftId}/scan")
+    fun scan(
+        @PathVariable eventId: String, @PathVariable shiftId: String, @RequestBody request: ScanRequest,
+        principal: JavaPrincipal?
+    ) = fresh(extras.scan(eventId, actorOf(principal), shiftId, request))
+
+    @GetMapping("/hours.csv", produces = ["text/csv"])
+    fun export(@PathVariable eventId: String, principal: JavaPrincipal?) = ResponseEntity.ok()
+        .cacheControl(CacheControl.noStore())
+        .header("Content-Disposition", "attachment; filename=\"hours.csv\"")
+        .body(extras.hoursCsv(eventId, actorOf(principal)))
 
     @ExceptionHandler(IntakeError::class)
     fun failure(error: IntakeError) = problem(error)

@@ -35,7 +35,11 @@ data class PlanState(
     val attendance: List<Attendance> = emptyList(),
     val coordinators: List<Coordinator> = emptyList(),
     val links: List<AccountLink> = emptyList(),
-    val publication: Publication? = null
+    val publication: Publication? = null,
+    // Organizer edits layered over the imported shifts, so they work after assignments exist.
+    val customShifts: List<Shift> = emptyList(),
+    val removedShifts: List<String> = emptyList(),
+    val qrSecret: String? = null
 )
 
 data class Account(val id: String, val name: String)

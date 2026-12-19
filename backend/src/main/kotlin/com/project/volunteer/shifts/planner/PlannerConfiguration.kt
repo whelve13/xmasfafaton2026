@@ -45,6 +45,12 @@ class PlannerConfiguration {
     @Bean
     fun planService(kit: PlanKit, access: PlanAccess) = PlanService(kit, access)
 
+    @Bean
+    fun shiftExtras(kit: PlanKit, access: PlanAccess) = ShiftExtras(kit, access)
+
+    @Bean
+    fun shiftService(kit: PlanKit, access: PlanAccess) = ShiftService(kit, access)
+
     private fun titles(events: EventRepository): (String) -> String? =
         { id -> events.findById(id).map { it.details.title.ro }.orElse(null) }
 
