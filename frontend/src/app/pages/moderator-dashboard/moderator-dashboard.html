@@ -97,39 +97,43 @@
               </div>
 
               <div class="card-actions">
-                <button
-                  type="button"
-                  class="btn-reject"
-                  [disabled]="isProcessing() === item.id"
-                  (click)="updateEventStatus(item, EventStatus.Rejected)"
-                >
-                  <mat-icon>close</mat-icon>
-                  <span>{{ 'MODERATOR_DASHBOARD.ACTIONS.REJECT' | translate }}</span>
-                </button>
+                <div class="card-actions-secondary">
+                  <button type="button" class="btn-preview" (click)="selectedEvent.set(item)">
+                    <mat-icon>visibility</mat-icon>
+                    <span>{{ 'MODERATOR_DASHBOARD.ACTIONS.DETAILS' | translate }}</span>
+                  </button>
 
-                <button type="button" class="btn-preview" (click)="selectedEvent.set(item)">
-                  <mat-icon>visibility</mat-icon>
-                  <span>{{ 'MODERATOR_DASHBOARD.ACTIONS.DETAILS' | translate }}</span>
-                </button>
+                  <a class="btn-preview" [routerLink]="routeHelpers.eventVolunteers(item.id)">
+                    <mat-icon>groups</mat-icon>
+                    <span>{{ 'SHIFT_UI.VOLUNTEERS' | translate }}</span>
+                  </a>
+                </div>
 
-                <a class="btn-preview" [routerLink]="routeHelpers.eventVolunteers(item.id)" style="text-decoration: none;">
-                  <mat-icon>groups</mat-icon>
-                  <span>Volunteers</span>
-                </a>
+                <div class="card-actions-primary">
+                  <button
+                    type="button"
+                    class="btn-reject"
+                    [disabled]="isProcessing() === item.id"
+                    (click)="updateEventStatus(item, EventStatus.Rejected)"
+                  >
+                    <mat-icon>close</mat-icon>
+                    <span>{{ 'MODERATOR_DASHBOARD.ACTIONS.REJECT' | translate }}</span>
+                  </button>
 
-                <button
-                  type="button"
-                  class="btn-approve"
-                  [disabled]="isProcessing() === item.id"
-                  (click)="updateEventStatus(item, EventStatus.Published)"
-                >
-                  @if (isProcessing() === item.id) {
-                    <mat-spinner diameter="18"></mat-spinner>
-                  } @else {
-                    <mat-icon>check</mat-icon>
-                  }
-                  <span>{{ 'MODERATOR_DASHBOARD.ACTIONS.APPROVE' | translate }}</span>
-                </button>
+                  <button
+                    type="button"
+                    class="btn-approve"
+                    [disabled]="isProcessing() === item.id"
+                    (click)="updateEventStatus(item, EventStatus.Published)"
+                  >
+                    @if (isProcessing() === item.id) {
+                      <mat-spinner diameter="18"></mat-spinner>
+                    } @else {
+                      <mat-icon>check</mat-icon>
+                    }
+                    <span>{{ 'MODERATOR_DASHBOARD.ACTIONS.APPROVE' | translate }}</span>
+                  </button>
+                </div>
               </div>
             </article>
           }
@@ -189,69 +193,75 @@
       </header>
 
       <div class="modal-body">
-        <div class="modal-image" [style.background-image]="'url(' + getImageUrl(selected) + ')'"></div>
-
-        <div class="modal-details-grid">
-          <div class="detail-item">
-            <mat-icon>calendar_today</mat-icon>
-            <div>
-              <strong>{{ 'MODERATOR_DASHBOARD.MODAL.START_DATE' | translate }}</strong>
-              <p>{{ selected.details.startTime | date: 'dd MMMM yyyy, HH:mm' }}</p>
-            </div>
+        <div class="modal-layout">
+          <div class="modal-media-col">
+            <div class="modal-image" [style.background-image]="'url(' + getImageUrl(selected) + ')'"></div>
           </div>
 
-          @if (selected.details.endTime) {
-            <div class="detail-item">
-              <mat-icon>alarm_on</mat-icon>
-              <div>
-                <strong>{{ 'MODERATOR_DASHBOARD.MODAL.END_DATE' | translate }}</strong>
-                <p>{{ selected.details.endTime | date: 'dd MMMM yyyy, HH:mm' }}</p>
+          <div class="modal-info-col">
+            <div class="modal-details-grid">
+              <div class="detail-item">
+                <mat-icon>calendar_today</mat-icon>
+                <div>
+                  <strong>{{ 'MODERATOR_DASHBOARD.MODAL.START_DATE' | translate }}</strong>
+                  <p>{{ selected.details.startTime | date: 'dd MMMM yyyy, HH:mm' }}</p>
+                </div>
               </div>
-            </div>
-          }
 
-          @if (selected.details.location) {
-            <div class="detail-item">
-              <mat-icon>location_on</mat-icon>
-              <div>
-                <strong>{{ 'MODERATOR_DASHBOARD.MODAL.LOCATION' | translate }}</strong>
-                <p>{{ selected.details.location }}</p>
+              @if (selected.details.endTime) {
+                <div class="detail-item">
+                  <mat-icon>alarm_on</mat-icon>
+                  <div>
+                    <strong>{{ 'MODERATOR_DASHBOARD.MODAL.END_DATE' | translate }}</strong>
+                    <p>{{ selected.details.endTime | date: 'dd MMMM yyyy, HH:mm' }}</p>
+                  </div>
+                </div>
+              }
+
+              @if (selected.details.location) {
+                <div class="detail-item">
+                  <mat-icon>location_on</mat-icon>
+                  <div>
+                    <strong>{{ 'MODERATOR_DASHBOARD.MODAL.LOCATION' | translate }}</strong>
+                    <p>{{ selected.details.location }}</p>
+                  </div>
+                </div>
+              }
+
+              <div class="detail-item">
+                <mat-icon>group</mat-icon>
+                <div>
+                  <strong>{{ 'MODERATOR_DASHBOARD.MODAL.CAPACITY' | translate }}</strong>
+                  <p>{{ 'MODERATOR_DASHBOARD.VOLUNTEERS_NEEDED' | translate: { count: selected.details.nrVolunteers } }}</p>
+                </div>
               </div>
-            </div>
-          }
 
-          <div class="detail-item">
-            <mat-icon>group</mat-icon>
-            <div>
-              <strong>{{ 'MODERATOR_DASHBOARD.MODAL.CAPACITY' | translate }}</strong>
-              <p>{{ 'MODERATOR_DASHBOARD.VOLUNTEERS_NEEDED' | translate: { count: selected.details.nrVolunteers } }}</p>
+              @if (selected.details.contactEmail) {
+                <div class="detail-item">
+                  <mat-icon>email</mat-icon>
+                  <div>
+                    <strong>{{ 'MODERATOR_DASHBOARD.MODAL.EMAIL' | translate }}</strong>
+                    <p>{{ selected.details.contactEmail }}</p>
+                  </div>
+                </div>
+              }
+
+              @if (selected.details.contactPhone) {
+                <div class="detail-item">
+                  <mat-icon>phone</mat-icon>
+                  <div>
+                    <strong>{{ 'MODERATOR_DASHBOARD.MODAL.PHONE' | translate }}</strong>
+                    <p>{{ selected.details.contactPhone }}</p>
+                  </div>
+                </div>
+              }
+            </div>
+
+            <div class="modal-description">
+              <h3>{{ 'MODERATOR_DASHBOARD.MODAL.DESCRIPTION_TITLE' | translate }}</h3>
+              <p>{{ selected.details.description }}</p>
             </div>
           </div>
-
-          @if (selected.details.contactEmail) {
-            <div class="detail-item">
-              <mat-icon>email</mat-icon>
-              <div>
-                <strong>{{ 'MODERATOR_DASHBOARD.MODAL.EMAIL' | translate }}</strong>
-                <p>{{ selected.details.contactEmail }}</p>
-              </div>
-            </div>
-          }
-
-          @if (selected.details.contactPhone) {
-            <div class="detail-item">
-              <mat-icon>phone</mat-icon>
-              <div>
-                <strong>{{ 'MODERATOR_DASHBOARD.MODAL.PHONE' | translate }}</strong>
-                <p>{{ selected.details.contactPhone }}</p>
-              </div>
-            </div>
-          }
-        </div>
-
-        <div class="modal-description">
-          <h3>{{ 'MODERATOR_DASHBOARD.MODAL.DESCRIPTION_TITLE' | translate }}</h3>
-          <p>{{ selected.details.description }}</p>
         </div>
       </div>
 
