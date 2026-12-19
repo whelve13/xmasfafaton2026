@@ -44,13 +44,18 @@ export class OtpConfirmationComponent implements OnInit, OnDestroy {
 
   private timerInterval: ReturnType<typeof setInterval> | null = null;
 
-  ngOnInit(): void {
-    const emailParam = this.route.snapshot.queryParamMap.get('email') || '';
-    this.email.set(emailParam);
+  readonly confirmed = signal(false);
 
-    if (!emailParam) {
-      this.errorMessage.set('Adresa de email lipsește. Vă rugăm să reluați înregistrarea.');
-    }
+  ngOnInit(): void {
+    const value = this.route.snapshot.queryParamMap.get('email') ?? history.state?.registrationEmail;
+    if (typeof value === 'string') this.email.set(value.trim());
+  }
+
+  changeEmail(value: string): void {
+    this.email.set(value);
+    this.otpCode.set('');
+    this.errorMessage.set(null);
+    this.successMessage.set(null);
   }
 
   ngOnDestroy(): void {
@@ -63,6 +68,7 @@ export class OtpConfirmationComponent implements OnInit, OnDestroy {
    * Handle OTP verification submit
    */
   onVerify(): void {
+    if (this.isLoading() || this.isResending() || this.confirmed()) return;
     const code = this.otpCode().trim();
     if (!code) {
       this.errorMessage.set('Vă rugăm să introduceți codul de verificare.');
@@ -90,6 +96,7 @@ export class OtpConfirmationComponent implements OnInit, OnDestroy {
           this.isLoading.set(false);
           const confirmation = result.data?.confirmRegistrationOtp;
           if (confirmation) {
+            this.confirmed.set(true);
             this.successMessage.set(
               'Email verificat cu succes! Te redirecționăm în aplicație...',
             );
@@ -135,7 +142,7 @@ export class OtpConfirmationComponent implements OnInit, OnDestroy {
   }
 
   onResend(): void {
-    if (this.resendCooldown() > 0 || this.isResending() || !this.email()) {
+    if (this.resendCooldown() > 0 || this.isResending() || this.isLoading() || this.confirmed() || !this.email().trim()) {
       return;
     }
 
@@ -150,12 +157,18 @@ export class OtpConfirmationComponent implements OnInit, OnDestroy {
         },
       })
       .subscribe({
-        next: () => {
+        next: (result) => {
           this.isResending.set(false);
+          if (!result.data?.resendRegistrationOtp || result.error) {
+            this.errorMessage.set('Nu am putut retrimite codul. Verifică adresa și încearcă din nou.');
+            return;
+          }
+          this.otpCode.set('');
           this.successMessage.set('Un nou cod de verificare a fost trimis pe adresa ta de email.');
           this.startCooldown(60);
         },
         error: () => {
+          this.isResending.set(false);
           this.errorMessage.set('Nu am putut retrimite codul. Vă rugăm să încercați din nou.');
         },
       });

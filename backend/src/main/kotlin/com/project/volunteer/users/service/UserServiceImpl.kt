@@ -328,6 +328,7 @@ class UserServiceImpl(
         val email = email.trim().lowercase()
 
         return userRepository.findByEmailAndStatus(email)
+            .filter { !it.registrationOtpHash.isNullOrBlank() && it.registrationExpiresAt != null }
             .orElseThrow {
                 UserNotFoundException(email)
             }
