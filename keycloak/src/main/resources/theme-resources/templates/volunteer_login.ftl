@@ -52,6 +52,7 @@
             <button class="vol-button" type="submit"> ${msg("volLoginButton")} </button>
         </div>
         <div class="vol-column">
+            <a class="vol-link vol-mt-16" id="resume-registration" hidden>${msg("volResumeRegistration")}</a>
             <#if realm.resetPasswordAllowed>
                 <a class="vol-link vol-mt-16" href="${url.loginResetCredentialsUrl}">${msg("volResetPassword")}</a>
             </#if>
