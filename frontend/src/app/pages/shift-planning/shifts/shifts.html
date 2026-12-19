@@ -41,6 +41,27 @@
           <span>Auto-Assign Shifts</span>
         }
       </button>
+      <button
+        type="button"
+        class="action-btn action-secondary"
+        [disabled]="isBusy() || publishing() || !plan()"
+        (click)="publishSchedule()"
+      >
+        {{ publishing() ? 'Publishing…' : (publication()?.active ? 'Republish Schedule' : 'Publish Schedule') }}
+      </button>
+
+      @if (publication(); as pub) {
+        @if (pub.active && pub.publicId) {
+          <a
+            class="action-btn action-secondary"
+            [href]="'/schedule/' + pub.publicId"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Open Public Calendar ↗
+          </a>
+        }
+      }
     </div>
   </header>
 

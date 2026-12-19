@@ -1,41 +1,50 @@
 #set($subject = $messages.get("email.shift.${kind}.title", $locale))
 <!DOCTYPE html>
-<html lang="ro">
+<html lang="$locale">
 <head>
     <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet"/>
     #parse("shared/styles.vm")
 </head>
-
 <body>
+<div class="email-wrapper">
+    <div class="email-container">
+        <div class="email-card">
+            #parse("shared/header.vm")
+            <div class="page">
+                <div class="content">
+                    <h1 class="title">$messages.get("email.shift.${kind}.title", $locale)</h1>
+                    <p class="body-text">$messages.get("email.shift.${kind}.content", $locale): <strong class="highlight-text">$eventTitle</strong></p>
 
-    #parse("shared/header.vm")
+                    #if($previous && !$previous.isEmpty())
+                    <div class="shift-section">
+                        <p class="shift-heading">$messages.get("email.shift.previous", $locale)</p>
+                        <div class="shift-list shift-list--previous">
+                            #foreach($line in $previous)
+                            <p class="shift-item">$line.day, $line.start - $line.end &middot; <span class="shift-post">$line.post</span></p>
+                            #end
+                        </div>
+                    </div>
+                    #end
 
-<div class="page">
-    <div class="content">
-        <h1 class="title">$messages.get("email.shift.${kind}.title", $locale)</h1>
-        <p class="content">$messages.get("email.shift.${kind}.content", $locale): <strong>$eventTitle</strong></p>
+                    #if($shifts && !$shifts.isEmpty())
+                    <div class="shift-section">
+                        <p class="shift-heading shift-heading--current">$messages.get("email.shift.current", $locale)</p>
+                        <div class="shift-list">
+                            #foreach($line in $shifts)
+                            <p class="shift-item">$line.day, $line.start - $line.end &middot; <span class="shift-post">$line.post</span></p>
+                            #end
+                        </div>
+                    </div>
+                    #end
 
-        #if($previous && !$previous.isEmpty())
-        <p class="subtitle">$messages.get("email.shift.previous", $locale)</p>
-        <p class="content">
-            #foreach($line in $previous)
-            $line.day, $line.start - $line.end &middot; <strong>$line.post</strong><br/>
-            #end
-        </p>
-        #end
-
-        #if($shifts && !$shifts.isEmpty())
-        <p class="subtitle">$messages.get("email.shift.current", $locale)</p>
-        <p class="content">
-            #foreach($line in $shifts)
-            $line.day, $line.start - $line.end &middot; <strong>$line.post</strong><br/>
-            #end
-        </p>
-        #end
-
-        <p class="subtitle">$messages.get("email.shift.help", $locale)</p>
+                    <div class="note-box">$messages.get("email.shift.help", $locale)</div>
+                </div>
+            </div>
+            #parse("shared/footer.vm")
+        </div>
     </div>
 </div>
-
 </body>
 </html>

@@ -8,6 +8,7 @@ import {
   Candidate,
   PersonRecord,
   PlanView,
+  PublicationView,
   Seat,
   ShiftPlanService,
   ShiftView,
@@ -38,6 +39,8 @@ export class ShiftsComponent {
   readonly eventId = signal('');
   readonly plan = signal<PlanView | null>(null);
   readonly people = signal<PersonRecord[]>([]);
+  readonly publication = signal<PublicationView | null>(null);
+  readonly publishing = signal(false);
 
   readonly loading = signal(false);
   readonly reloading = signal(false);
@@ -550,6 +553,33 @@ export class ShiftsComponent {
       };
     }
     return { status: 0, message: 'An unexpected error occurred. Please try again.' };
+  }
+
+  publishSchedule(): void {
+    const id = this.eventId();
+    if (!id || this.publishing()) return;
+    this.publishing.set(true);
+    this.errorBanner.set('');
+    this.planService
+      .publishSchedule(id)
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.publishing.set(false)),
+      )
+      .subscribe({
+        next: (pub) => {
+          this.publication.set(pub);
+          this.statusMessage.set(
+            pub.publicId
+              ? `Schedule published (v${pub.version}) — public link ready at /schedule/${pub.publicId}`
+              : 'Schedule published.'
+          );
+        },
+        error: (err) => {
+          const parsed = this.extractError(err);
+          this.errorBanner.set(parsed.message);
+        },
+      });
   }
 
   private shiftLabel(view: PlanView, shiftId: string): string {
