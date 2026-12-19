@@ -62,7 +62,7 @@ class AttendanceService(
             if (request.expectedRev != null && request.expectedRev != (old?.rev ?: 0)) {
                 conflict("STALE_MARK", "Someone else changed this check-in. Refresh and retry.")
             }
-            if (old?.status == Status.ABSENT && (status == Status.PRESENT || status == Status.LATE)) {
+            if (old?.status == Status.ABSENT && status != Status.ABSENT) {
                 validateAbsenceCorrection(
                     CoverageInput(
                         eventId = event, shift = shift,

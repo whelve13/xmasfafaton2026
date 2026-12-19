@@ -284,4 +284,22 @@ class ReplacementConfirmationAndHoursTest {
         assertEquals(409, restoreErr.status)
         assertEquals("CAPACITY_EXCEEDED_WITH_REPLACEMENT", restoreErr.code)
     }
+
+    @Test fun clearingAbsenceToPendingWhenReplacementExistsRejectsCapacityOverflow() {
+        val h = ReplacementHarness()
+        val state = h.seedDemoState()
+        h.service.confirmReplacement(
+            h.eventId, "S1", "owner",
+            ConfirmReplacementBody(h.alex.personId, h.candPref.personId, state.version, 1L)
+        )
+        val err = assertFailsWith<IntakeError> {
+            h.attendance.mark(h.eventId, "coord", MarkRequest("S1", h.alex.personId, "PENDING"))
+        }
+        assertEquals(409, err.status)
+        assertEquals("CAPACITY_EXCEEDED_WITH_REPLACEMENT", err.code)
+        val alexMark = h.planStore.read(h.eventId).attendance.firstOrNull {
+            it.shiftId == "S1" && it.personId == h.alex.personId
+        }
+        assertEquals(Status.ABSENT, alexMark?.status)
+    }
 }
