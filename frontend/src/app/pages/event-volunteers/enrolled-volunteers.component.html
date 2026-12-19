@@ -28,7 +28,7 @@
           type="button"
           class="title-refresh-btn"
           [disabled]="loading()"
-          (click)="loadVolunteers()"
+          (click)="loadVolunteers(); loadCoordinators()"
           [title]="'ENROLLED_VOLUNTEERS.REFRESH_ARIA' | translate"
           [attr.aria-label]="'ENROLLED_VOLUNTEERS.REFRESH_ARIA' | translate"
         >
@@ -46,6 +46,56 @@
       <mat-icon>error_outline</mat-icon>
       <span>{{ errorMessage() }}</span>
     </div>
+  }
+
+  @if (coordinatorNotice()) {
+    <div class="alert coord-alert" role="status">
+      <mat-icon>verified_user</mat-icon>
+      <span>{{ coordinatorNotice() }}</span>
+    </div>
+  }
+
+  @if (coordinatorState() === 'no-plan') {
+    <div class="alert coord-info" role="note">
+      <mat-icon>info</mat-icon>
+      <span>{{ 'COORDINATOR.PAGE.NEEDS_PLAN' | translate }}</span>
+      <a [routerLink]="shiftPlanUrl()" class="coord-inline-link">{{ 'COORDINATOR.DASHBOARD.SHIFTS' | translate }}</a>
+    </div>
+  } @else if (coordinatorState() === 'error') {
+    <div class="alert coord-info" role="alert">
+      <mat-icon>error_outline</mat-icon>
+      <span>{{ 'COORDINATOR.ERROR.LOAD' | translate }}</span>
+      <button type="button" class="coord-inline-link" (click)="loadCoordinators()">
+        {{ 'COORDINATOR.DASHBOARD.RETRY' | translate }}
+      </button>
+    </div>
+  }
+
+  @if (showRoles() && pausedGrants().length > 0) {
+    <section class="paused-panel" aria-labelledby="paused-title">
+      <h2 id="paused-title">{{ 'COORDINATOR.PAGE.INACTIVE_TITLE' | translate }}</h2>
+      <p>{{ 'COORDINATOR.PAGE.INACTIVE_HINT' | translate }}</p>
+      <ul>
+        @for (grant of pausedGrants(); track grant.userId) {
+          <li>
+            <div class="paused-who">
+              <strong>{{ grant.name || grant.userId }}</strong>
+              <span class="state-chip">{{ 'COORDINATOR.STATE.' + grant.state | translate }}</span>
+            </div>
+            <div class="role-actions">
+              @if (grant.state === 'REGRANT_REQUIRED') {
+                <button type="button" class="role-btn" (click)="openPaused(grant, false)">
+                  {{ 'COORDINATOR.ACTION.REGRANT' | translate }}
+                </button>
+              }
+              <button type="button" class="role-btn role-btn-danger" (click)="openPaused(grant, true)">
+                {{ 'COORDINATOR.ACTION.REVOKE' | translate }}
+              </button>
+            </div>
+          </li>
+        }
+      </ul>
+    </section>
   }
 
   <section class="controls-bar">
@@ -126,6 +176,12 @@
       </p>
     </div>
   } @else {
+    @if (showRoles() && hasCsvOnly()) {
+      <p class="role-help" id="csv-only-hint">
+        <mat-icon>info</mat-icon>
+        <span>{{ 'COORDINATOR.PAGE.CSV_ONLY_HINT' | translate }}</span>
+      </p>
+    }
     <section class="roster-table-wrap">
       <table class="roster-table">
         <thead>
@@ -137,6 +193,9 @@
             <th>{{ 'ENROLLED_VOLUNTEERS.TABLE.SOURCE' | translate }}</th>
             <th>{{ 'ENROLLED_VOLUNTEERS.TABLE.STATUS' | translate }}</th>
             <th>{{ 'ENROLLED_VOLUNTEERS.TABLE.CHECKED_IN' | translate }}</th>
+            @if (showRoles()) {
+              <th>{{ 'COORDINATOR.ROLE.COLUMN' | translate }}</th>
+            }
           </tr>
         </thead>
         <tbody>
@@ -161,10 +220,59 @@
                   <span class="muted">-</span>
                 }
               </td>
+              @if (showRoles()) {
+                <td [attr.data-label]="'COORDINATOR.ROLE.COLUMN' | translate" class="cell-role">
+                  @let grant = grantOf(volunteer);
+                  @if (!volunteer.userId) {
+                    <span class="role-note">{{ 'COORDINATOR.PAGE.CSV_ONLY' | translate }}</span>
+                    <button
+                      type="button"
+                      class="role-btn"
+                      disabled
+                      [title]="'COORDINATOR.PAGE.CSV_ONLY_HINT' | translate"
+                      aria-describedby="csv-only-hint"
+                    >
+                      {{ 'COORDINATOR.ACTION.MAKE' | translate }}
+                    </button>
+                  } @else if (isSelf(volunteer)) {
+                    <span class="role-note">{{ 'COORDINATOR.ROLE.YOU' | translate }}</span>
+                  } @else if (grant) {
+                    <div class="role-line">
+                      <span class="role-badge">{{ 'COORDINATOR.ROLE.COORDINATOR' | translate }}</span>
+                      <span class="role-scope">{{ scopeText(grant) }}</span>
+                    </div>
+                    <div class="role-actions">
+                      <button type="button" class="role-btn" (click)="openGrant(volunteer)">
+                        {{ 'COORDINATOR.ACTION.MANAGE' | translate }}
+                      </button>
+                      <button type="button" class="role-btn role-btn-danger" (click)="openGrant(volunteer, true)">
+                        {{ 'COORDINATOR.ACTION.REVOKE' | translate }}
+                      </button>
+                    </div>
+                  } @else {
+                    <button type="button" class="role-btn role-btn-primary" (click)="openGrant(volunteer)">
+                      {{ 'COORDINATOR.ACTION.MAKE' | translate }}
+                    </button>
+                  }
+                </td>
+              }
             </tr>
           }
         </tbody>
       </table>
     </section>
+  }
+
+  @if (grantDialog(); as dialog) {
+    <app-coordinator-grant-dialog
+      [eventId]="eventId()"
+      [target]="dialog.target"
+      [shifts]="scopeShifts()"
+      [existing]="dialog.existing"
+      [startWithRevoke]="dialog.revoke"
+      (saved)="onGrantSaved($event)"
+      (revoked)="onGrantRevoked()"
+      (closed)="closeGrantDialog()"
+    />
   }
 </main>

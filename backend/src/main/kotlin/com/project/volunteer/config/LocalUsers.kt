@@ -25,5 +25,14 @@ class LocalUsers(private val users: UserRepository, private val encoder: Passwor
                 status = UserStatus.ACTIVE, createdAt = Instant.now(), language = LanguageApi.EN
             ))
         }
+        val secondVolunteer = "volunteer2@example.test"
+        if (!users.existsByEmail(secondVolunteer)) {
+            users.save(User(
+                firstName = "Volunteer", lastName = "Two", email = secondVolunteer,
+                passwordHash = requireNotNull(encoder.encode("Volunteer123!")),
+                phoneNumber = "+12025550109", role = UserRole.VOLUNTEER,
+                status = UserStatus.ACTIVE, createdAt = Instant.now(), language = LanguageApi.EN
+            ))
+        }
     }
 }

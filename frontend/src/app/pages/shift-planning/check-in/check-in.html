@@ -1,30 +1,53 @@
 <section class="checkin-page" aria-label="Mobile Volunteer Check-In">
-  <app-shift-workflow-nav [eventId]="eventId()" active="check-in" />
+  @if (capabilities()?.manageAccess) {
+    <app-shift-workflow-nav [eventId]="eventId()" active="check-in" />
+  }
+  @if (accessEnded(); as ended) {
+    <section class="access-ended" role="alert">
+      <h1>{{ (ended === 'revoked' ? 'COORDINATOR.CHECKIN.REVOKED_TITLE' : 'COORDINATOR.CHECKIN.NO_ACCESS_TITLE') | translate }}</h1>
+      <p>{{ (ended === 'revoked' ? 'COORDINATOR.CHECKIN.REVOKED_BODY' : 'COORDINATOR.CHECKIN.NO_ACCESS_BODY') | translate }}</p>
+      <div class="access-ended-actions">
+        <a routerLink="/coordinator" class="access-link primary">{{ 'COORDINATOR.CHECKIN.BACK' | translate }}</a>
+        <a routerLink="/my-shifts" class="access-link">{{ 'COORDINATOR.MY_SHIFTS.PERSONAL' | translate }}</a>
+      </div>
+    </section>
+  } @else {
   <header class="checkin-header">
     <div class="header-top">
       <div>
-        <h1 class="page-title">Shift Check-In</h1>
-        <p class="page-subtitle">Tap Present, Late, or Absent to record attendance and hours.</p>
+        <h1 class="page-title">{{ 'COORDINATOR.CHECKIN.TITLE' | translate }}</h1>
+        <p class="page-subtitle">{{ 'COORDINATOR.CHECKIN.SUBTITLE' | translate }}</p>
       </div>
       <div class="header-right-tools">
         <div class="hours-pill" aria-live="polite">
-          <span class="hours-label">Shift hours</span>
+          <span class="hours-label">{{ 'COORDINATOR.CHECKIN.SHIFT_HOURS' | translate }}</span>
           <strong class="hours-value">{{ shiftTotalLabel() }}</strong>
           @if (eventHours(); as eh) {
-            <span class="hours-event-total">Event total: {{ eh.totalLabel }}</span>
+            <span class="hours-event-total">{{ 'COORDINATOR.CHECKIN.EVENT_TOTAL' | translate: { total: eh.totalLabel } }}</span>
           }
         </div>
-        <button type="button" class="scan-btn" (click)="toggleScanner()" [attr.aria-expanded]="scannerOpen()">
-          {{ scannerOpen() ? 'Close scanner' : 'Scan QR' }}
-        </button>
-        <button type="button" class="export-csv-btn" (click)="downloadHoursCsv()">
-          Export Hours CSV
-        </button>
+        @if (capabilities()?.scanCodes !== false) {
+          <button type="button" class="scan-btn" (click)="toggleScanner()" [attr.aria-expanded]="scannerOpen()">
+            {{ (scannerOpen() ? 'COORDINATOR.CHECKIN.CLOSE_SCANNER' : 'COORDINATOR.CHECKIN.SCAN_QR') | translate }}
+          </button>
+        }
+        @if (capabilities()?.exportHours) {
+          <button type="button" class="export-csv-btn" (click)="downloadHoursCsv()">
+            {{ 'COORDINATOR.CHECKIN.EXPORT_CSV' | translate }}
+          </button>
+        }
       </div>
     </div>
 
+    @if (coordinatorMode()) {
+      <p class="mode-banner">
+        <strong>{{ 'COORDINATOR.CHECKIN.MODE' | translate }}</strong>
+        <span>{{ 'COORDINATOR.CHECKIN.MODE_HINT' | translate: { scope: scopeText() } }}</span>
+      </p>
+    }
+
     @if (shifts().length > 0) {
-      <div class="shift-tabs" role="tablist" aria-label="Shifts">
+      <div class="shift-tabs" role="tablist" [attr.aria-label]="'COORDINATOR.DASHBOARD.MANAGED_SHIFTS' | translate">
         @for (entry of shifts(); track entry.shift.shiftId) {
           <button
             type="button"
@@ -35,10 +58,8 @@
             (click)="selectShift(entry.shift.shiftId)"
           >
             <span class="shift-post">{{ entry.shift.post }}</span>
-            <span class="shift-meta">{{ entry.shift.day }}, {{ entry.shift.start }} to {{ entry.shift.end }}</span>
-            <span class="shift-count">
-              {{ entry.counts.present + entry.counts.late }}/{{ entry.assigned }} checked in
-            </span>
+            <span class="shift-meta">{{ dayName(entry.shift.day) }}, {{ entry.shift.start }}–{{ entry.shift.end }}</span>
+            <span class="shift-count">{{ tabCheckedInLabel(entry) }}</span>
           </button>
         }
       </div>
@@ -48,13 +69,13 @@
       <input
         type="search"
         class="search-input"
-        placeholder="Search volunteer by name..."
-        aria-label="Search volunteer"
+        [placeholder]="'COORDINATOR.CHECKIN.SEARCH_PLACEHOLDER' | translate"
+        [attr.aria-label]="'COORDINATOR.CHECKIN.SEARCH_ARIA' | translate"
         [ngModel]="searchQuery()"
         (ngModelChange)="searchQuery.set($event)"
       />
 
-      <div class="filter-chips" role="group" aria-label="Filter by status">
+      <div class="filter-chips" role="group" [attr.aria-label]="'COORDINATOR.CHECKIN.FILTER_ARIA' | translate">
         @for (f of ['ALL', 'PENDING', 'PRESENT', 'LATE', 'ABSENT']; track f) {
           <button
             type="button"
@@ -62,7 +83,7 @@
             [class.active]="statusFilter() === f"
             (click)="statusFilter.set($any(f))"
           >
-            {{ f === 'ALL' ? 'All' : (f | titlecase) }}
+            {{ (f === 'ALL' ? 'COORDINATOR.CHECKIN.FILTER_ALL' : 'COORDINATOR.CHECKIN.STATUS_' + f) | translate }}
           </button>
         }
       </div>
@@ -70,13 +91,13 @@
   </header>
 
   @if (scannerOpen()) {
-    <section class="scanner-panel" aria-label="QR check-in scanner">
+    <section class="scanner-panel" [attr.aria-label]="'COORDINATOR.CHECKIN.SCAN_QR' | translate">
       <div id="checkin-qr-reader" class="scanner-view"></div>
       @if (scannerStatus(); as st) {
         <p class="panel-note">{{ st }}</p>
       }
       <form class="manual-code" (ngSubmit)="submitManualCode()">
-        <label for="manual-code-input" class="late-label">Or type the volunteer's check-in code</label>
+        <label for="manual-code-input" class="late-label">{{ 'COORDINATOR.CHECKIN.MANUAL_CODE_LABEL' | translate }}</label>
         <div class="late-controls">
           <input
             id="manual-code-input"
@@ -89,7 +110,7 @@
             (ngModelChange)="manualCode.set($event)"
           />
           <button type="submit" class="late-save-btn" [disabled]="scanBusy() || !manualCode().trim()">
-            Check in
+            {{ 'COORDINATOR.CHECKIN.CHECK_IN_BTN' | translate }}
           </button>
         </div>
       </form>
@@ -99,43 +120,99 @@
   @if (errorMessage(); as err) {
     <div class="banner banner-error" role="alert">
       <span>{{ err }}</span>
-      <button type="button" class="banner-close" (click)="errorMessage.set(null)" aria-label="Dismiss error">×</button>
+      <button type="button" class="banner-close" (click)="errorMessage.set(null)" [attr.aria-label]="'COORDINATOR.ACTION.CLOSE' | translate">×</button>
     </div>
   }
 
   @if (noticeMessage(); as note) {
     <div class="banner banner-info" role="status">
       <span>{{ note }}</span>
-      <button type="button" class="banner-close" (click)="noticeMessage.set(null)" aria-label="Dismiss notice">×</button>
+      <button type="button" class="banner-close" (click)="noticeMessage.set(null)" [attr.aria-label]="'COORDINATOR.ACTION.CLOSE' | translate">×</button>
     </div>
   }
 
   @if (undoAction(); as undo) {
     <div class="undo-bar" role="status">
-      <span>Updated <strong>{{ undo.label }}</strong>.</span>
-      <button type="button" class="undo-btn" (click)="undoLastAction()">Undo</button>
+      <span>{{ 'COORDINATOR.CHECKIN.UPDATED' | translate: { name: undo.label } }}</span>
+      <button type="button" class="undo-btn" (click)="undoLastAction()">{{ 'COORDINATOR.CHECKIN.UNDO' | translate }}</button>
     </div>
   }
 
+  @if (roster() && coverage(); as cov) {
+    <section class="coverage-strip" [class.short]="understaffed()" aria-live="polite">
+      <div class="coverage-overview-head">
+        <span class="coverage-label">{{ 'COORDINATOR.CHECKIN.OVERVIEW_TITLE' | translate }}</span>
+      </div>
+      <dl class="coverage-grid">
+        <div class="coverage-stat">
+          <dt>{{ 'COORDINATOR.CHECKIN.STAT_COVERAGE' | translate }}</dt>
+          <dd>{{ coverageNow() }} / {{ cov.minRequired }}</dd>
+        </div>
+        <div class="coverage-stat">
+          <dt>{{ 'COORDINATOR.CHECKIN.STAT_CHECKED_IN' | translate }}</dt>
+          <dd>{{ checkedInCount() }} / {{ coverageNow() }}</dd>
+        </div>
+        <div class="coverage-stat" [class.warn]="cov.absentCount > 0">
+          <dt>{{ 'COORDINATOR.CHECKIN.STAT_ABSENT' | translate }}</dt>
+          <dd>{{ cov.absentCount }}</dd>
+        </div>
+        <div class="coverage-stat">
+          <dt>{{ 'COORDINATOR.CHECKIN.STAT_REPLACEMENTS' | translate }}</dt>
+          <dd>
+            {{ cov.confirmedReplacements }}
+            @if ((cov.replacementsAwaitingCheckIn ?? 0) > 0) {
+              <small>{{ 'COORDINATOR.CHECKIN.AWAITING_CHECKIN' | translate: { count: cov.replacementsAwaitingCheckIn ?? 0 } }}</small>
+            }
+          </dd>
+        </div>
+        <div class="coverage-stat">
+          <dt>{{ 'COORDINATOR.CHECKIN.STAT_PENDING' | translate }}</dt>
+          <dd>{{ pendingArrivalsCount() }}</dd>
+        </div>
+      </dl>
+      @if (understaffed()) {
+        <div class="coverage-warn">
+          <span>
+            {{ understaffedText(cov.remainingReplacementNeed) }}
+            @if (cov.uncoveredAbsentVolunteers.length > 0) {
+              {{ uncoveredText(cov.uncoveredAbsentVolunteers.length) }}
+            }
+          </span>
+          @if (cov.uncoveredAbsentVolunteers.length > 0 && capabilities()?.coverAbsences !== false) {
+            <button type="button" class="find-btn" [disabled]="coveringId() !== null" (click)="findFirstReplacement()">
+              {{ 'COORDINATOR.CHECKIN.FIND' | translate }}
+            </button>
+          }
+        </div>
+      }
+    </section>
+  }
+
   @if (loadingShifts() || loadingRoster()) {
-    <div class="state-box" aria-busy="true">Loading roster...</div>
+    <div class="state-box" aria-busy="true">{{ 'COORDINATOR.CHECKIN.LOADING' | translate }}</div>
   } @else if (!roster()) {
-    <div class="state-box">No shifts available for check-in on this event.</div>
+    <div class="state-box">{{ 'COORDINATOR.CHECKIN.NO_SHIFTS' | translate }}</div>
   } @else if (filteredRows().length === 0) {
-    <div class="state-box">No volunteers match your search or filter.</div>
+    <div class="state-box">{{ 'COORDINATOR.CHECKIN.NO_MATCH' | translate }}</div>
   } @else {
     <div class="roster-list">
       @for (row of filteredRows(); track row.personId) {
-        <article class="volunteer-card" [attr.data-status]="row.status">
+        <article class="volunteer-card" [attr.data-status]="row.status" [id]="'row-' + row.personId">
           <div class="card-top">
             <div class="volunteer-info">
               <h2 class="volunteer-name">{{ row.label }}</h2>
               <div class="volunteer-meta">
-                <span class="status-badge" [attr.data-status]="row.status">{{ row.status }}</span>
+                <span class="status-badge" [attr.data-status]="row.status">{{ statusText(row.status) }}</span>
                 @if (row.arrival) {
-                  <span class="meta-chip">Arrived {{ row.arrival }}</span>
+                  <span class="meta-chip">{{ 'COORDINATOR.CHECKIN.ARRIVED' | translate: { time: row.arrival } }}</span>
                 }
                 <span class="meta-chip hours-chip">{{ formatMinutes(row.minutes) }}</span>
+                @if (row.replacing) {
+                  <span class="meta-chip replace-chip">{{ 'COORDINATOR.CHECKIN.REPLACING' | translate: { name: row.replacing } }}</span>
+                }
+                @if (row.coveredBy) {
+                  <span class="meta-chip covered-chip">{{ 'COORDINATOR.CHECKIN.COVERED_BY' | translate: { name: row.coveredBy } }}</span>
+                }
               </div>
             </div>
 
@@ -145,9 +222,9 @@
                 class="reset-btn"
                 [disabled]="isSaving(row.personId)"
                 (click)="markStatus(row, 'PENDING')"
-                title="Reset to pending"
+                [title]="'COORDINATOR.CHECKIN.RESET_TITLE' | translate"
               >
-                Reset
+                {{ 'COORDINATOR.CHECKIN.RESET' | translate }}
               </button>
             }
           </div>
@@ -160,7 +237,7 @@
               [disabled]="isSaving(row.personId)"
               (click)="markStatus(row, 'PRESENT')"
             >
-              Present
+              {{ 'COORDINATOR.CHECKIN.STATUS_PRESENT' | translate }}
             </button>
 
             <button
@@ -170,7 +247,7 @@
               [disabled]="isSaving(row.personId)"
               (click)="openLatePicker(row)"
             >
-              Late
+              {{ 'COORDINATOR.CHECKIN.STATUS_LATE' | translate }}
             </button>
 
             <button
@@ -180,13 +257,13 @@
               [disabled]="isSaving(row.personId)"
               (click)="markStatus(row, 'ABSENT')"
             >
-              Absent
+              {{ 'COORDINATOR.CHECKIN.STATUS_ABSENT' | translate }}
             </button>
           </div>
 
           @if (latePickerPersonId() === row.personId) {
             <div class="late-picker">
-              <label class="late-label" [for]="'late-' + row.personId">Arrival time (HH:mm)</label>
+              <label class="late-label" [for]="'late-' + row.personId">{{ 'COORDINATOR.CHECKIN.ARRIVAL_LABEL' | translate }}</label>
               <div class="late-controls">
                 <input
                   [id]="'late-' + row.personId"
@@ -201,9 +278,9 @@
                   [disabled]="isSaving(row.personId)"
                   (click)="markStatus(row, 'LATE', lateTimeInput())"
                 >
-                  Save Late
+                  {{ 'COORDINATOR.CHECKIN.SAVE_LATE' | translate }}
                 </button>
-                <button type="button" class="late-cancel-btn" (click)="cancelLatePicker()">Cancel</button>
+                <button type="button" class="late-cancel-btn" (click)="cancelLatePicker()">{{ 'COORDINATOR.CHECKIN.CANCEL' | translate }}</button>
               </div>
             </div>
           }
@@ -211,7 +288,7 @@
           @if (row.status === 'PRESENT' || row.status === 'LATE') {
             <div class="departure-extra">
               @if (departurePickerPersonId() === row.personId) {
-                <label class="late-label" [for]="'dep-' + row.personId">Left at (HH:mm)</label>
+                <label class="late-label" [for]="'dep-' + row.personId">{{ 'COORDINATOR.CHECKIN.DEPARTURE_LABEL' | translate }}</label>
                 <div class="late-controls">
                   <input
                     [id]="'dep-' + row.personId"
@@ -226,66 +303,110 @@
                     [disabled]="isSaving(row.personId)"
                     (click)="saveDeparture(row, departureInput())"
                   >
-                    Save
+                    {{ 'COORDINATOR.CHECKIN.SAVE' | translate }}
                   </button>
                   @if (row.departure) {
                     <button type="button" class="late-cancel-btn" [disabled]="isSaving(row.personId)" (click)="saveDeparture(row, null)">
-                      Clear
+                      {{ 'COORDINATOR.CHECKIN.CLEAR' | translate }}
                     </button>
                   }
-                  <button type="button" class="late-cancel-btn" (click)="cancelDeparturePicker()">Cancel</button>
+                  <button type="button" class="late-cancel-btn" (click)="cancelDeparturePicker()">{{ 'COORDINATOR.CHECKIN.CANCEL' | translate }}</button>
                 </div>
               } @else {
                 <button type="button" class="replacement-trigger" (click)="openDeparturePicker(row)">
-                  {{ row.departure ? 'Left at ' + row.departure + ' (edit)' : 'Set departure time' }}
+                  {{
+                    row.departure
+                      ? ('COORDINATOR.CHECKIN.LEFT_AT' | translate: { time: row.departure })
+                      : ('COORDINATOR.CHECKIN.SET_DEPARTURE' | translate)
+                  }}
                 </button>
               }
             </div>
           }
 
-          @if (row.status === 'ABSENT') {
-            <div class="absence-extra">
-              <button type="button" class="replacement-trigger" (click)="openReplacements()">
-                Find Conflict-Free Replacement
-              </button>
-            </div>
+          @if (row.status === 'ABSENT' && !row.coveredBy && capabilities()?.coverAbsences !== false) {
+            @let target = replaceTarget();
+            @if (target?.personId === row.personId) {
+              <section class="replacements-panel" [attr.aria-label]="'COORDINATOR.REPLACE.TITLE' | translate: { name: row.label }">
+                <div class="panel-header">
+                  <div>
+                    <h3>{{ 'COORDINATOR.REPLACE.TITLE' | translate: { name: row.label } }}</h3>
+                    @if (roster(); as view) {
+                      <p class="panel-shift">
+                        {{ dayName(view.shift.day) }} · {{ view.shift.start }}–{{ view.shift.end }} · {{ view.shift.post }}
+                      </p>
+                    }
+                    @if (coverage(); as cov) {
+                      <p class="panel-note">{{ 'COORDINATOR.REPLACE.COVERAGE' | translate: { now: coverageNow(), min: cov.minRequired } }}</p>
+                    }
+                  </div>
+                  <button
+                    type="button"
+                    class="banner-close panel-close"
+                    [disabled]="coveringId() !== null"
+                    (click)="closeReplacements()"
+                    [attr.aria-label]="'COORDINATOR.ACTION.CLOSE' | translate"
+                  >
+                    ×
+                  </button>
+                </div>
+                @if (loadingReplacements()) {
+                  <p class="panel-note" aria-busy="true">{{ 'COORDINATOR.REPLACE.LOADING' | translate }}</p>
+                } @else if (replacements().length === 0) {
+                  <p class="panel-note">{{ 'COORDINATOR.REPLACE.EMPTY' | translate }}</p>
+                } @else {
+                  <ol class="replacement-list">
+                    @for (cand of replacements(); track cand.personId) {
+                      <li class="replacement-item" [class.best]="cand.bestMatch">
+                        <div class="cand-info">
+                          <div class="cand-name">
+                            <span class="cand-rank">{{ 'COORDINATOR.REPLACE.RANK' | translate: { rank: cand.rank } }}</span>
+                            <strong>{{ cand.label }}</strong>
+                            @if (cand.bestMatch) {
+                              <span class="best-badge">{{ 'COORDINATOR.REPLACE.BEST' | translate }}</span>
+                            }
+                          </div>
+                          @if (cand.reasons.length > 0) {
+                            <ul class="cand-reasons">
+                              @for (reason of cand.reasons; track reason) {
+                                <li>{{ reasonKey(reason) | translate }}</li>
+                              }
+                            </ul>
+                          }
+                        </div>
+                        <button
+                          type="button"
+                          class="cover-btn"
+                          [disabled]="coveringId() !== null"
+                          (click)="assignReplacement(cand)"
+                        >
+                          {{ (coveringId() === cand.personId ? 'COORDINATOR.REPLACE.ASSIGNING' : 'COORDINATOR.REPLACE.ASSIGN') | translate }}
+                        </button>
+                      </li>
+                    }
+                  </ol>
+                }
+              </section>
+            } @else {
+              <div class="absence-extra">
+                <button
+                  type="button"
+                  class="replacement-trigger"
+                  [disabled]="coveringId() !== null"
+                  (click)="openReplacements(row)"
+                >
+                  {{ 'COORDINATOR.CHECKIN.FIND' | translate }}
+                </button>
+              </div>
+            }
           }
         </article>
       }
     </div>
   }
 
-  @if (eventId()) {
-    <app-swap-panel [eventId]="eventId()" mode="operator" [canConfigure]="true" />
+  @if (eventId() && capabilities()?.approveSwaps) {
+    <app-swap-panel [eventId]="eventId()" mode="operator" [canConfigure]="capabilities()?.configureSwaps ?? false" />
   }
-
-  @if (replacementsShiftId()) {
-    <aside class="replacements-panel" aria-label="Eligible Replacements">
-      <div class="panel-header">
-        <h3>Conflict-Free Replacements</h3>
-        <button type="button" class="banner-close" (click)="closeReplacements()" aria-label="Close">×</button>
-      </div>
-      @if (loadingReplacements()) {
-        <p class="panel-note">Finding available volunteers...</p>
-      } @else if (replacements().length === 0) {
-        <p class="panel-note">No conflict-free replacements available for this shift.</p>
-      } @else {
-        <ul class="replacement-list">
-          @for (cand of replacements(); track cand.personId) {
-            <li class="replacement-item">
-              <span>{{ cand.name ?? cand.label ?? cand.personId }}</span>
-              <button
-                type="button"
-                class="cover-btn"
-                [disabled]="coveringId() !== null"
-                (click)="assignReplacement(cand)"
-              >
-                {{ coveringId() === cand.personId ? 'Adding...' : 'Cover Shift' }}
-              </button>
-            </li>
-          }
-        </ul>
-      }
-    </aside>
   }
 </section>
