@@ -19,6 +19,10 @@ export const APP_ROUTES = {
   PRIVACY: 'confidentialitate',
   COOKIES: 'cookies',
   SCAN_QR: 'scanare-prezenta',
+  PUBLIC_SCHEDULE: 'schedule',
+  EVENT_IMPORT: 'events/:id/import',
+  EVENT_SHIFTS: 'events/:id/shifts',
+  EVENT_CHECK_IN: 'events/:id/check-in',
   NOT_FOUND: '**'
 } as const;
 
@@ -49,4 +53,8 @@ export const ROUTE_HELPERS = {
     id ? `/${APP_ROUTES.ADMIN_EVENT.replace(':id', String(id))}` : `/${APP_ROUTES.ADMIN_EVENT_DEFAULT}`,
   manageEvents: () => `/${APP_ROUTES.MANAGE_EVENTS}`,
   scanQr: () => `/${APP_ROUTES.SCAN_QR}`,
+  publicSchedule: () => `/${APP_ROUTES.PUBLIC_SCHEDULE}`,
+  eventImport: (id: string | number) => `/${APP_ROUTES.EVENT_IMPORT.replace(':id', String(id))}`,
+  eventShifts: (id: string | number) => `/${APP_ROUTES.EVENT_SHIFTS.replace(':id', String(id))}`,
+  eventCheckIn: (id: string | number) => `/${APP_ROUTES.EVENT_CHECK_IN.replace(':id', String(id))}`,
 } as const;
