@@ -69,7 +69,7 @@ class IntakeRevisionGuardTest {
         private val access = PlanAccess(intake, store, object : Accounts {
             override fun byEmail(email: String): Account? = null
             override fun byId(id: String): Account? = null
-        }, kit)
+        }, kit, { _, _ -> null })
         val plans = PlanService(kit, access)
         val publication = PublicationService(kit, access, store, { "T" })
         private val importer = ImportService(open)

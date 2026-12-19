@@ -91,7 +91,10 @@ class ShiftService(private val kit: PlanKit, private val access: PlanAccess) {
             Change(plan.state.copy(
                 assignments = plan.assignments.filter { it.shiftId != shiftId },
                 customShifts = plan.state.customShifts.filter { it.shiftId != shiftId },
-                removedShifts = plan.state.removedShifts + listOfNotNull(shiftId.takeIf { imported })
+                removedShifts = plan.state.removedShifts + listOfNotNull(shiftId.takeIf { imported }),
+                // A coordinator scoped to this shift loses it. A grant left with no shifts opens nothing
+                // (only allShifts opens the event), and a later shift with the same id is not inherited.
+                coordinators = plan.state.coordinators.map { it.copy(shiftIds = it.shiftIds - shiftId) }
             ), names(plan, seats))
         }
         return ShiftResult(null, dropped, planView(kit.load(event), true))

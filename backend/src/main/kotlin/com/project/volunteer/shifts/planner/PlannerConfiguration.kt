@@ -1,7 +1,10 @@
 package com.project.volunteer.shifts.planner
 
+import com.project.volunteer.enrollment.EnrollmentStatus
+import com.project.volunteer.enrollment.repository.EnrollmentRepository
 import com.project.volunteer.event.repository.EventRepository
 import com.project.volunteer.shifts.intake.IntakeStore
+import com.project.volunteer.users.UserRole
 import com.project.volunteer.users.UserStatus
 import com.project.volunteer.users.repository.UserRepository
 import java.time.Clock
@@ -16,11 +19,21 @@ import org.springframework.data.mongodb.core.MongoTemplate
 internal class UserAccounts(private val users: UserRepository) : Accounts {
     private fun active(id: String?, email: String?) = (id?.let { users.findById(it).orElse(null) }
         ?: email?.let { users.findByEmail(it).orElse(null) })?.takeIf { it.status == UserStatus.ACTIVE }
-        ?.let { Account(it.id.orEmpty(), "${it.firstName} ${it.lastName}".trim()) }
+        ?.let { Account(it.id.orEmpty(), "${it.firstName} ${it.lastName}".trim(), it.role == UserRole.VOLUNTEER) }
 
     override fun byEmail(email: String) = active(null, email)
 
     override fun byId(id: String) = active(id, null)
+}
+
+// Only the account's own portal enrollment counts. Withdrawing deletes it, and a CSV row without an
+// account has no userId, so neither can hold coordinator rights.
+internal class EnrollmentMemberships(private val enrollments: EnrollmentRepository) : Memberships {
+    private val active = setOf(EnrollmentStatus.ENROLLED, EnrollmentStatus.CONFIRMED, EnrollmentStatus.COMPLETED)
+
+    override fun activeEnrollment(event: String, userId: String): String? =
+        enrollments.findByUserId(userId).filter { it.eventId == event && it.status in active }
+            .mapNotNull { it.id }.minOrNull()
 }
 
 @Configuration(proxyBeanMethods = false)
@@ -39,11 +52,15 @@ class PlannerConfiguration {
     internal fun accounts(users: UserRepository): Accounts = UserAccounts(users)
 
     @Bean
+    @ConditionalOnMissingBean(Memberships::class)
+    internal fun memberships(enrollments: EnrollmentRepository): Memberships = EnrollmentMemberships(enrollments)
+
+    @Bean
     fun planKit(intake: IntakeStore, store: PlanStore, listener: PlanListener) = PlanKit(intake, store, listener)
 
     @Bean
-    fun planAccess(intake: IntakeStore, store: PlanStore, accounts: Accounts, kit: PlanKit) =
-        PlanAccess(intake, store, accounts, kit)
+    fun planAccess(intake: IntakeStore, store: PlanStore, accounts: Accounts, kit: PlanKit, memberships: Memberships) =
+        PlanAccess(intake, store, accounts, kit, memberships)
 
     @Bean
     fun planService(kit: PlanKit, access: PlanAccess) = PlanService(kit, access)
