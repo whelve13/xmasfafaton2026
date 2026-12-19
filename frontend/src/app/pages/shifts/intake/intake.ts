@@ -4,6 +4,7 @@ import { ActivatedRoute } from '@angular/router';
 import { environment } from '../../../../environments/environment';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { INTAKE_RO } from './labels.ro';
+import { ShiftWorkflowNavComponent } from '../../shift-planning/shift-workflow-nav.component';
 
 export type IntakeFilter = 'all' | 'ready' | 'blocking' | 'warnings' | 'merged' | 'skipped';
 export type VolunteerStatus = 'ready' | 'warning' | 'blocking' | 'skipped';
@@ -94,6 +95,7 @@ const BLOCKING_SERVER_WARNINGS = new Set([
 @Component({
   selector: 'app-intake',
   standalone: true,
+  imports: [ShiftWorkflowNavComponent],
   templateUrl: './intake.html',
   styleUrl: './intake.scss',
 })
@@ -102,6 +104,12 @@ export class IntakePage {
   private readonly http = inject(HttpClient);
   private readonly destroy = inject(DestroyRef);
   private readonly route = inject(ActivatedRoute);
+  readonly currentEventId = computed(() =>
+    [...this.route.snapshot.pathFromRoot]
+      .reverse()
+      .map((s) => s.paramMap.get('id') || s.paramMap.get('eventId'))
+      .find(Boolean) ?? ''
+  );
   readonly committed = output<number>();
   readonly files = signal<{ volunteers?: File; shifts?: File }>({});
   readonly preview = signal<Preview | null>(null);

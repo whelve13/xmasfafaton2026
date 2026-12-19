@@ -3,6 +3,7 @@ import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { finalize } from 'rxjs';
+import { ShiftWorkflowNavComponent } from '../shift-workflow-nav.component';
 import {
   ApiErrorBody,
   Candidate,
@@ -28,6 +29,7 @@ const CANDIDATE_PREVIEW_LIMIT = 8;
 @Component({
   selector: 'app-shifts',
   standalone: true,
+  imports: [ShiftWorkflowNavComponent],
   templateUrl: './shifts.html',
   styleUrl: './shifts.scss',
 })
@@ -161,6 +163,7 @@ export class ShiftsComponent {
           this.plan.set(view);
           this.noPlan.set(false);
           this.loadPeople(id);
+          this.loadPublication(id);
         },
         error: (err: unknown) => {
           this.handleLoadError(err);
@@ -555,12 +558,26 @@ export class ShiftsComponent {
     return { status: 0, message: 'An unexpected error occurred. Please try again.' };
   }
 
+  private loadPublication(eventId: string): void {
+    this.api
+      .getPublication(eventId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (pub) => {
+          this.publication.set(pub);
+        },
+        error: () => {
+          // Non-blocking if schedule has not been published yet.
+        },
+      });
+  }
+
   publishSchedule(): void {
     const id = this.eventId();
     if (!id || this.publishing()) return;
     this.publishing.set(true);
     this.errorBanner.set('');
-    this.planService
+    this.api
       .publishSchedule(id)
       .pipe(
         takeUntilDestroyed(this.destroyRef),
@@ -571,7 +588,7 @@ export class ShiftsComponent {
           this.publication.set(pub);
           this.statusMessage.set(
             pub.publicId
-              ? `Schedule published (v${pub.version}) — public link ready at /schedule/${pub.publicId}`
+              ? `Schedule published (version ${pub.version}). Public calendar is ready at /schedule/${pub.publicId}`
               : 'Schedule published.'
           );
         },

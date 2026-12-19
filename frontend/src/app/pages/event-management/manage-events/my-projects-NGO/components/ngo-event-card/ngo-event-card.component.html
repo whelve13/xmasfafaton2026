@@ -42,6 +42,21 @@
     </div>
   </div>
 
+  <div class="ngo-card-ops" aria-label="Shift operations">
+    <a class="ops-btn" [routerLink]="['/events', event().id, 'import']" title="Import volunteer and shift CSV files">
+      <mat-icon>upload_file</mat-icon>
+      <span>Import CSV</span>
+    </a>
+    <a class="ops-btn" [routerLink]="['/events', event().id, 'shifts']" title="Assign shifts and publish schedule">
+      <mat-icon>calendar_view_week</mat-icon>
+      <span>Shifts</span>
+    </a>
+    <a class="ops-btn" [routerLink]="['/events', event().id, 'check-in']" title="Record attendance and worked hours">
+      <mat-icon>how_to_reg</mat-icon>
+      <span>Check-In</span>
+    </a>
+  </div>
+
   <div class="ngo-card-footer">
     <button type="button" class="footer-btn edit-btn" (click)="onEdit($event)" [title]="'MY_PROJECTS_NGO.CARD.EDIT_TITLE' | translate">
       <mat-icon>edit</mat-icon>

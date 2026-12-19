@@ -2,7 +2,7 @@
   @if (!schedule() && !loading()) {
     <section class="lookup-hero">
       <div class="lookup-card">
-        <span class="cluster-badge">CLUSTER · PUBLIC SCHEDULE</span>
+        <span class="cluster-badge">Cluster Public Schedule</span>
         <h1>Open an Event Schedule</h1>
         <p>Enter the public schedule ID shared by your event organizer to view shifts, coverage, and volunteer hours.</p>
 
@@ -33,11 +33,11 @@
     <header class="schedule-hero">
       <div class="hero-main">
         <div class="hero-badges">
-          <span class="cluster-badge">LIVE SNAPSHOT · v{{ sched.version }}</span>
+          <span class="cluster-badge">Live Snapshot v{{ sched.version }}</span>
           <span class="meta-timestamp">Published {{ publishedDateLabel() }}</span>
         </div>
         <h1 class="hero-title">{{ sched.title || 'Event Volunteer Schedule' }}</h1>
-        <p class="hero-sub">Public view · First names, shift coverage, and verified volunteer hours only.</p>
+        <p class="hero-sub">Public view showing first names, shift coverage, and verified volunteer hours.</p>
       </div>
 
       <div class="hero-actions">
@@ -151,10 +151,10 @@
               <div class="block-header">
                 <span class="block-post">{{ item.shift.post }}</span>
                 <span class="coverage-pill" [class.shortage]="!item.shift.covered">
-                  {{ item.shift.assigned }}/{{ item.shift.min }}–{{ item.shift.max }}
+                  {{ item.shift.assigned }}/{{ item.shift.min }} to {{ item.shift.max }}
                 </span>
               </div>
-              <div class="block-time">{{ item.shift.start }} – {{ item.shift.end }}</div>
+              <div class="block-time">{{ item.shift.start }} to {{ item.shift.end }}</div>
 
               @if (!item.shift.covered) {
                 <div class="shortage-tag">Needs {{ item.shift.missing }} more</div>
@@ -216,7 +216,7 @@
       <aside class="shift-drawer" role="dialog" aria-label="Shift Details">
         <div class="drawer-head">
           <div>
-            <span class="cluster-badge">{{ formatDay(detail.day) }} · {{ detail.start }}–{{ detail.end }}</span>
+            <span class="cluster-badge">{{ formatDay(detail.day) }}, {{ detail.start }} to {{ detail.end }}</span>
             <h2>{{ detail.post }}</h2>
           </div>
           <button type="button" class="close-btn" (click)="closeDrawer()" aria-label="Close">×</button>
