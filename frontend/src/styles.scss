@@ -1,0 +1,261 @@
+/* You can add global styles to this file, and also import other style files */
+@use '@angular/material' as mat;
+
+// Material 3 setup
+html {
+  @include mat.theme((
+    color: (
+      theme-type: light,
+      primary: mat.$green-palette,
+    ),
+    typography: (
+      brand-family: 'Inter',
+      plain-family: 'Inter',
+    ),
+    density: 0,
+  ));
+}
+
+:root {
+  // Brand colors
+  --color-primary: #2b4c3f; // Primary green (buttons, headers)
+  --color-primary-hover: #1f3a2e;
+  --color-primary-soft: #e9efeb;
+  --color-primary-dark: #122c20;
+  --color-dark-grey: #3a3a3a; // Text color
+  --color-dark-grey-hover: #222222;
+  --color-light-grey: #f4f5f4; // First background
+  --color-medium-grey: #757575;
+  --color-white: #ffffff; // Second background
+
+  // Semantic status colors
+  --color-success: #15803d;
+  --color-success-hover: #166534;
+  --color-success-soft: #ecfdf5;
+  --color-success-border: #a7f3d0;
+
+  --color-warning: #b45309;
+  --color-warning-soft: #fffbeb;
+  --color-warning-border: #fcd34d;
+
+  --color-danger: #dc2626;
+  --color-danger-hover: #b91c1c;
+  --color-danger-soft: #fef2f2;
+  --color-danger-border: #fecaca;
+
+  --color-info: #0284c7;
+  --color-info-soft: #f0f9ff;
+  --color-info-border: #bae6fd;
+
+  // Surfaces and borders
+  --color-bg-subtle: #f8fafc;
+  --color-bg-hover: #f1f5f9;
+  --color-border: #e2e8f0;
+  --color-border-subtle: #cbd5e1;
+  --color-text-muted: #64748b;
+  --color-text-body: #1e293b;
+
+
+  // UI elements
+  // Typography tokens
+  --font-family-base: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-size-h1: 2.5rem; // 40px
+  --font-size-h2: 1.75rem; // 28px
+  --font-size-h3: 1.125rem; // 18px
+  --font-size-body: 1rem; // 16px
+  --font-size-meta: 0.875rem; // 14px
+  --font-size-tag: 0.75rem; // 12px
+
+  // Line heights
+  --line-height-h1: 1.2;
+  --line-height-h2: 1.3;
+  --line-height-h3: 1.4;
+  --line-height-body: 1.6;
+  --line-height-meta: 1.5;
+
+  // Layout and spacing
+  --layout-max-width: 1200px;
+  --layout-grid-gap: 24px;
+  --section-padding-desktop: 80px;
+  --section-padding-mobile: 40px;
+
+  // Safe area insets (iOS notches, dynamic islands, home bars)
+  --safe-area-top: env(safe-area-inset-top, 0px);
+  --safe-area-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-area-left: env(safe-area-inset-left, 0px);
+  --safe-area-right: env(safe-area-inset-right, 0px);
+
+  // Touch target minimum (Apple & Google guideline: 44-48px)
+  --touch-target-min: 44px;
+
+  // Component metrics
+  --btn-height: 48px;
+  --btn-padding: 12px 28px;
+  --btn-border-radius: 50px;
+  --card-border-radius: 12px;
+  --card-padding: 24px;
+  --card-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+
+  // Transitions
+  --transition-fast: 0.3s ease;
+}
+
+// Reset and base typography
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+// Enforce 16px minimum font size on form inputs to prevent iOS Safari auto-zoom
+input, select, textarea {
+  font-size: 16px !important;
+}
+
+// Prevent images, video, svg from overflowing their containers
+img, video, svg {
+  max-width: 100%;
+  height: auto;
+}
+
+html,
+body {
+  overflow-x: hidden;
+  width: 100%;
+  max-width: 100vw;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-family-base);
+  background-color: var(--color-light-grey);
+  color: var(--color-dark-grey);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1 {
+  font-size: clamp(1.75rem, 5vw, var(--font-size-h1));
+  font-weight: 700;
+  line-height: var(--line-height-h1);
+  color: var(--color-dark-grey);
+  margin-top: 0;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+h2 {
+  font-size: clamp(1.35rem, 4vw, var(--font-size-h2));
+  font-weight: 600;
+  line-height: var(--line-height-h2);
+  color: var(--color-dark-grey);
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+h3 {
+  font-size: var(--font-size-h3);
+  font-weight: 500;
+  line-height: var(--line-height-h3);
+  color: var(--color-primary);
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+p {
+  margin: 0 0 1rem 0;
+  color: var(--color-dark-grey);
+}
+
+.text-meta {
+  font-size: var(--font-size-meta);
+  line-height: var(--line-height-meta);
+  color: var(--color-medium-grey);
+}
+
+// Global layout utilities
+.container {
+  max-width: var(--layout-max-width);
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: clamp(1rem, 3.5vw, 1.5rem);
+  padding-right: clamp(1rem, 3.5vw, 1.5rem);
+  width: 100%;
+}
+
+.section {
+  padding-top: var(--section-padding-desktop);
+  padding-bottom: var(--section-padding-desktop);
+
+  @media (max-width: 768px) {
+    padding-top: var(--section-padding-mobile);
+    padding-bottom: var(--section-padding-mobile);
+  }
+}
+
+// Button system
+.btn-base,
+button.btn-primary,
+button.btn-secondary,
+button.btn-outline,
+button.btn-soft,
+a.btn-primary,
+a.btn-secondary,
+a.btn-outline,
+a.btn-soft {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--btn-height);
+  padding: var(--btn-padding);
+  border-radius: var(--btn-border-radius);
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-body);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  border: none;
+  box-sizing: border-box;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+}
+
+// Variant 1: Primary action (Dark Green)
+.btn-primary {
+  background-color: var(--color-primary) !important;
+  color: var(--color-white) !important;
+
+  &:hover {
+    background-color: var(--color-primary-hover) !important;
+  }
+}
+
+// Variant 2: Secondary action (Dark Grey)
+.btn-secondary {
+  background-color: var(--color-dark-grey) !important;
+  color: var(--color-white) !important;
+
+  &:hover {
+    background-color: var(--color-dark-grey-hover) !important;
+  }
+}
+
+// Variant 3: Outline / Tertiary
+.btn-outline {
+  background-color: var(--color-white) !important;
+  border: 2px solid var(--color-dark-grey) !important;
+  color: var(--color-dark-grey) !important;
+
+  &:hover {
+    background-color: var(--color-light-grey) !important;
+  }
+}
+
+// Variant 4: Soft / Card action (10% Primary Tint)
+.btn-soft {
+  background-color: var(--color-primary-soft) !important;
+  color: var(--color-primary) !important;
+
+  &:hover {
+    background-color: #dce5e0 !important;
+  }
+}

@@ -1,0 +1,103 @@
+<footer class="app-footer" role="contentinfo">
+  <!-- Accent Top Border Glow -->
+  <div class="footer-top-accent"></div>
+
+  <div class="footer-container">
+    <!-- Main Footer Grid (Brand, Links, Newsletter) -->
+    <div class="footer-grid">
+      <!-- Col 1: Brand Info & Socials -->
+      <div class="footer-col brand-col">
+        <a [routerLink]="brandRoute()" class="footer-brand-logo">
+          <img src="favicon.ico" alt="Volunteerio Logo" class="brand-logo-img" />
+          <span class="brand-name">VOLUNTEERIO</span>
+        </a>
+
+        <p class="brand-tagline">
+          {{ 'FOOTER.TAGLINE' | translate }}
+        </p>
+
+        <!-- Social Media Icons -->
+        <div class="social-links" aria-label="Social media links">
+          <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" class="social-btn" title="Facebook" aria-label="Facebook">
+            <img src="assets/icons/facebook.svg" alt="Facebook" class="social-svg" />
+          </a>
+          <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="social-btn" title="Instagram" aria-label="Instagram">
+            <img src="assets/icons/instagram.svg" alt="Instagram" class="social-svg" />
+          </a>
+          <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" class="social-btn" title="LinkedIn" aria-label="LinkedIn">
+            <img src="assets/icons/linkedin.svg" alt="LinkedIn" class="social-svg" />
+          </a>
+          <a href="https://t.me" target="_blank" rel="noopener noreferrer" class="social-btn" title="Telegram" aria-label="Telegram">
+            <img src="assets/icons/telegram.svg" alt="Telegram" class="social-svg" />
+          </a>
+        </div>
+      </div>
+
+      <!-- Col 2: Explore Links -->
+      <div class="footer-col links-col">
+        <h4 class="footer-heading">{{ 'FOOTER.EXPLORE_TITLE' | translate }}</h4>
+        <ul class="footer-link-list">
+          <li><a routerLink="/proiecte" class="footer-link">{{ 'FOOTER.PROJECTS' | translate }}</a></li>
+          <li><a routerLink="/proiecte" class="footer-link">{{ 'FOOTER.CATEGORIES' | translate }}</a></li>
+          <li><a routerLink="/calendar" class="footer-link">{{ 'FOOTER.CALENDAR' | translate }}</a></li>
+        </ul>
+      </div>
+
+      <!-- Col 3: For Organizations -->
+      <div class="footer-col links-col">
+        <h4 class="footer-heading">{{ 'FOOTER.ORGANIZATIONS_TITLE' | translate }}</h4>
+        <ul class="footer-link-list">
+          <li><a routerLink="/adauga-eveniment" class="footer-link">{{ 'FOOTER.ADD_EVENT' | translate }}</a></li>
+          <li><a routerLink="/inregistrare" class="footer-link">{{ 'FOOTER.NGO_REGISTER' | translate }}</a></li>
+          <li><a routerLink="/despre" class="footer-link">{{ 'FOOTER.GUIDELINES' | translate }}</a></li>
+          <li><a routerLink="/despre" class="footer-link">{{ 'FOOTER.RESOURCES' | translate }}</a></li>
+        </ul>
+      </div>
+
+      <!-- Col 4: About Us -->
+      <div class="footer-col links-col">
+        <h4 class="footer-heading">{{ 'FOOTER.ABOUT_TITLE' | translate }}</h4>
+        <ul class="footer-link-list">
+          <li><a routerLink="/despre" class="footer-link">{{ 'FOOTER.MISSION' | translate }}</a></li>
+          <li><a routerLink="/despre" class="footer-link">{{ 'FOOTER.IMPACT' | translate }}</a></li>
+          <li><a routerLink="/despre" class="footer-link">{{ 'FOOTER.STORIES' | translate }}</a></li>
+          <li><a routerLink="/contact" class="footer-link">{{ 'FOOTER.CONTACT' | translate }}</a></li>
+        </ul>
+      </div>
+
+    </div>
+
+    <!-- Bottom Bar (Legal, Copyright & Scroll to Top) -->
+    <div class="footer-bottom-bar">
+      <div class="copyright-text">
+        &copy; {{ currentYear }} <strong class="brand-highlight">VOLUNTEERIO</strong>. {{ 'FOOTER.ALL_RIGHTS' | translate }}
+      </div>
+
+      <div class="legal-links">
+        <a routerLink="/termeni" class="legal-link">{{ 'FOOTER.TERMS' | translate }}</a>
+        <span class="legal-sep">&bull;</span>
+        <a routerLink="/confidentialitate" class="legal-link">{{ 'FOOTER.PRIVACY' | translate }}</a>
+        <span class="legal-sep">&bull;</span>
+        <a routerLink="/cookies" class="legal-link">{{ 'FOOTER.COOKIES' | translate }}</a>
+      </div>
+
+      <div class="footer-bottom-right">
+        <span class="made-in-md">
+          🇲🇩 {{ 'FOOTER.MADE_WITH' | translate }}
+        </span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- Floating Scroll to Top Button (always visible when scrolled down) -->
+<button
+  type="button"
+  class="floating-scroll-top-btn"
+  [class.visible]="showScrollTop()"
+  (click)="scrollToTop()"
+  title="Mergi sus"
+  aria-label="Scroll to top"
+>
+  <mat-icon class="scroll-icon">keyboard_arrow_up</mat-icon>
+</button>

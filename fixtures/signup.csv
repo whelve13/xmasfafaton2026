@@ -1,0 +1,8 @@
+name,email,phone,age,availability
+Alex,alex@example.invalid,+1 202-555-0100,22,Saturday morning
+Alex,Alex@EXAMPLE.invalid,+1 202-555-0101,22,Saturday morning
+Alex,,+12025550101,22,Saturday morning
+Sam,sam@example.invalid,,31,Saturday 09:00-10:00
+Rae,rae@example.invalid,,26,Saturday 09:00-12:00
+Kim,kim@example.invalid,,,when free
+"No contact, Pat",,,,Saturday morning
