@@ -1,0 +1,113 @@
+[ {
+  "shiftId" : "T01",
+  "day" : "SAT",
+  "start" : "08:00",
+  "end" : "12:00",
+  "post" : "Înregistrare",
+  "min" : 6,
+  "max" : 10
+}, {
+  "shiftId" : "T02",
+  "day" : "SAT",
+  "start" : "08:00",
+  "end" : "12:00",
+  "post" : "Logistică",
+  "min" : 8,
+  "max" : 12
+}, {
+  "shiftId" : "T03",
+  "day" : "SAT",
+  "start" : "12:00",
+  "end" : "16:00",
+  "post" : "Info-point",
+  "min" : 5,
+  "max" : 8
+}, {
+  "shiftId" : "T04",
+  "day" : "SAT",
+  "start" : "12:00",
+  "end" : "16:00",
+  "post" : "Logistică",
+  "min" : 6,
+  "max" : 10
+}, {
+  "shiftId" : "T05",
+  "day" : "SAT",
+  "start" : "12:00",
+  "end" : "16:00",
+  "post" : "Înregistrare",
+  "min" : 4,
+  "max" : 6
+}, {
+  "shiftId" : "T06",
+  "day" : "SAT",
+  "start" : "16:00",
+  "end" : "20:00",
+  "post" : "Info-point",
+  "min" : 5,
+  "max" : 8
+}, {
+  "shiftId" : "T07",
+  "day" : "SAT",
+  "start" : "16:00",
+  "end" : "20:00",
+  "post" : "Logistică",
+  "min" : 8,
+  "max" : 12
+}, {
+  "shiftId" : "T08",
+  "day" : "SUN",
+  "start" : "08:00",
+  "end" : "12:00",
+  "post" : "Înregistrare",
+  "min" : 6,
+  "max" : 10
+}, {
+  "shiftId" : "T09",
+  "day" : "SUN",
+  "start" : "08:00",
+  "end" : "12:00",
+  "post" : "Logistică",
+  "min" : 6,
+  "max" : 10
+}, {
+  "shiftId" : "T10",
+  "day" : "SUN",
+  "start" : "12:00",
+  "end" : "16:00",
+  "post" : "Info-point",
+  "min" : 5,
+  "max" : 8
+}, {
+  "shiftId" : "T11",
+  "day" : "SUN",
+  "start" : "12:00",
+  "end" : "16:00",
+  "post" : "Logistică",
+  "min" : 5,
+  "max" : 8
+}, {
+  "shiftId" : "T12",
+  "day" : "SUN",
+  "start" : "16:00",
+  "end" : "20:00",
+  "post" : "Info-point",
+  "min" : 5,
+  "max" : 8
+}, {
+  "shiftId" : "T13",
+  "day" : "SUN",
+  "start" : "16:00",
+  "end" : "20:00",
+  "post" : "Logistică",
+  "min" : 8,
+  "max" : 12
+}, {
+  "shiftId" : "T14",
+  "day" : "SUN",
+  "start" : "20:00",
+  "end" : "23:00",
+  "post" : "Demontare",
+  "min" : 6,
+  "max" : 10
+} ]
