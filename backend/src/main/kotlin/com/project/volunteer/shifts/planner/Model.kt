@@ -3,6 +3,7 @@ package com.project.volunteer.shifts.planner
 import com.project.volunteer.shifts.contracts.SafePerson
 import com.project.volunteer.shifts.contracts.Shift
 import com.project.volunteer.shifts.intake.IntakeSnapshot
+import com.project.volunteer.shifts.replacement.ReplacementRecord
 
 enum class Source { AUTO, MANUAL }
 
@@ -42,7 +43,8 @@ data class PlanState(
     val removedShifts: List<String> = emptyList(),
     val qrSecret: String? = null,
     val swaps: List<Swap> = emptyList(),
-    val swapApproval: Boolean = false
+    val swapApproval: Boolean = false,
+    val replacements: List<ReplacementRecord> = emptyList()
 )
 
 data class Account(val id: String, val name: String)

@@ -45,15 +45,41 @@ internal fun isLive(plan: Plan, s: Swap) = s.status in ACTIVE &&
 private fun withoutSeat(plan: Plan, s: Swap) =
     plan.assignments.filterNot { it.shiftId == s.shiftId && it.personId == s.offeredBy }
 
+private fun isReplacementOnShift(plan: Plan, shiftId: String, personId: String) =
+    plan.replacements.any { it.shiftId == shiftId && it.replacementPersonId == personId }
+
+// Counts ABSENT original seats already covered by an active (non-absent) replacement.
+// Uncovered absences are never discounted so swaps cannot grow a shift past max.
+private fun coveredAbsent(plan: Plan, shiftId: String, list: List<Assignment>): Int {
+    val covered = plan.replacements.filter {
+        it.shiftId == shiftId &&
+            list.none { a -> a.shiftId == shiftId && a.personId == it.replacementPersonId } &&
+            (it.attendance ?: plan.mark(shiftId, it.replacementPersonId))?.status != Status.ABSENT
+    }.map { it.replacedPersonId }.toSet()
+    return list.count {
+        it.shiftId == shiftId &&
+            it.personId in covered &&
+            plan.mark(shiftId, it.personId)?.status == Status.ABSENT
+    }
+}
+
 private fun isTakeable(plan: Plan, s: Swap, me: String?): Boolean {
     val open = s.status == SwapStatus.OPEN && isLive(plan, s)
-    return me != null && me != s.offeredBy && open &&
-        plan.refusalFor(withoutSeat(plan, s), s.shiftId, me) == null
+    if (me == null || !open) return false
+    val rest = withoutSeat(plan, s)
+    return me != s.offeredBy && !isReplacementOnShift(plan, s.shiftId, me) &&
+        plan.refusalFor(rest, s.shiftId, me, coveredAbsent(plan, s.shiftId, rest)) == null
 }
 
 private fun checkTaker(plan: Plan, swap: Swap, taker: String) {
     if (taker == swap.offeredBy) conflict("OWN_OFFER", "The seat is already theirs.")
-    plan.refusalFor(withoutSeat(plan, swap), swap.shiftId, taker)?.let { conflict(it.code, it.message) }
+    if (isReplacementOnShift(plan, swap.shiftId, taker)) {
+        val name = plan.people[taker]?.displayName ?: "This volunteer"
+        conflict("ALREADY_ASSIGNED", "$name already has ${swap.shiftId}.")
+    }
+    val rest = withoutSeat(plan, swap)
+    plan.refusalFor(rest, swap.shiftId, taker, coveredAbsent(plan, swap.shiftId, rest))
+        ?.let { conflict(it.code, it.message) }
 }
 
 private fun replaceSwap(plan: Plan, next: Swap) =

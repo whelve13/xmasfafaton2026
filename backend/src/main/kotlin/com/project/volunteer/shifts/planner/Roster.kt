@@ -27,7 +27,7 @@ private fun counts(rows: List<RosterRow>) = Counts(
 
 internal fun rosterView(plan: Plan, shiftId: String): RosterView {
     val shift = plan.shifts[shiftId] ?: notFound("shift")
-    val rows = plan.seats(shiftId).map { rosterRow(plan, it) }
+    val rows = plan.allAssignments().filter { it.shiftId == shiftId }.map { rosterRow(plan, it) }
         .sortedWith(compareBy({ it.label.lowercase() }, { it.personId }))
     return RosterView(shift, counts(rows), rows)
 }

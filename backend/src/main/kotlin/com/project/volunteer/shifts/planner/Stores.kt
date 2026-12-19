@@ -2,6 +2,7 @@ package com.project.volunteer.shifts.planner
 
 import com.project.volunteer.shifts.contracts.Shift
 import com.project.volunteer.shifts.intake.IntakeError
+import com.project.volunteer.shifts.replacement.ReplacementRecord
 import org.springframework.dao.DuplicateKeyException
 import org.springframework.data.mongodb.core.MongoTemplate
 import org.springframework.data.mongodb.core.mapping.Document
@@ -31,11 +32,12 @@ data class PlanDocument(
     val removedShifts: List<String> = emptyList(),
     val qrSecret: String? = null,
     val swaps: List<Swap> = emptyList(),
-    val swapApproval: Boolean = false
+    val swapApproval: Boolean = false,
+    val replacements: List<ReplacementRecord> = emptyList()
 ) {
     fun toState() = PlanState(
         planVersion, assignments, attendance, coordinators, links, publication, customShifts, removedShifts, qrSecret,
-        swaps, swapApproval
+        swaps, swapApproval, replacements
     )
 }
 
@@ -52,6 +54,7 @@ class MongoPlanStore(private val mongo: MongoTemplate) : PlanStore {
             .set("links", next.links).set("publication", next.publication)
             .set("customShifts", next.customShifts).set("removedShifts", next.removedShifts)
             .set("qrSecret", next.qrSecret).set("swaps", next.swaps).set("swapApproval", next.swapApproval)
+            .set("replacements", next.replacements)
         try {
             if (mongo.updateFirst(Query(guard), update, PlanDocument::class.java).matchedCount == 0L) stale()
         } catch (_: DuplicateKeyException) {

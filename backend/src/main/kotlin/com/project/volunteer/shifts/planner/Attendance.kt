@@ -2,6 +2,8 @@ package com.project.volunteer.shifts.planner
 
 import com.project.volunteer.shifts.contracts.Shift
 import com.project.volunteer.shifts.intake.IntakeError
+import com.project.volunteer.shifts.replacement.CoverageInput
+import com.project.volunteer.shifts.replacement.validateAbsenceCorrection
 import java.time.Clock
 
 data class MarkRequest(
@@ -54,11 +56,22 @@ class AttendanceService(
         val status = parseStatus(required(request.status, "status"))
         return kit.update(event) { plan ->
             val shift = plan.shifts[shiftId] ?: notFound("shift")
-            val seat = plan.assignments.firstOrNull { it.shiftId == shiftId && it.personId == personId }
+            val seat = plan.allAssignments().firstOrNull { it.shiftId == shiftId && it.personId == personId }
                 ?: conflict("NOT_ASSIGNED", "That person is not assigned to this shift.")
             val old = plan.mark(seat.shiftId, seat.personId)
             if (request.expectedRev != null && request.expectedRev != (old?.rev ?: 0)) {
                 conflict("STALE_MARK", "Someone else changed this check-in. Refresh and retry.")
+            }
+            if (old?.status == Status.ABSENT && status != Status.ABSENT) {
+                validateAbsenceCorrection(
+                    CoverageInput(
+                        eventId = event, shift = shift,
+                        assignments = plan.assignments, attendance = plan.state.attendance,
+                        activeReplacements = plan.replacements, labels = plan.labels,
+                        intakeRevision = plan.snapshot.revision, planVersion = plan.state.version
+                    ),
+                    personId
+                )
             }
             val next = status?.let { build(shift, it, request.copy(personId = personId), old, actor) }
             val marks = if (next === old) plan.state.attendance else rewrite(plan.state.attendance, old, next)
@@ -88,7 +101,7 @@ class AttendanceService(
     fun mine(actor: String): List<MyEvent> = store.linkedEvents(actor).mapNotNull { event ->
         val plan = runCatching { withSecret(event) }.getOrNull() ?: return@mapNotNull null
         val personId = plan.state.links.firstOrNull { it.userId == actor }?.personId ?: return@mapNotNull null
-        val shifts = plan.assignments.filter { it.personId == personId }.mapNotNull { a ->
+        val shifts = plan.allAssignments().filter { it.personId == personId }.mapNotNull { a ->
             plan.shifts[a.shiftId]?.let { MyShift(it, statusOf(plan, a), plan.minutes(a), CheckInCodes.code(plan, a)) }
         }.sortedWith(compareBy({ it.shift.day }, { it.shift.start }, { it.shift.shiftId }))
         val total = shifts.sumOf { it.minutes }

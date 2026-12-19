@@ -50,7 +50,9 @@ class ShiftExtras(
         if (!access.operator(event, actor).covers(shiftId)) forbidden()
         val given = request.code.orEmpty()
         return kit.update(event) { plan ->
-            val seat = plan.seats(shiftId).firstOrNull { CheckInCodes.matches(plan, it, given) }
+            val seat = plan.allAssignments().firstOrNull {
+                it.shiftId == shiftId && CheckInCodes.matches(plan, it, given)
+            }
                 ?: throw IntakeError("INVALID_CODE", "This code does not belong to this shift.", HTTP_NOT_FOUND)
             if (plan.mark(shiftId, seat.personId) != null) return@update Change(plan.state, rosterRow(plan, seat))
             val mark = Attendance(shiftId, seat.personId, Status.PRESENT, null, null, actor, clock.millis())
@@ -63,7 +65,7 @@ class ShiftExtras(
     fun hoursCsv(event: String, actor: String): String {
         access.organizer(event, actor)
         val plan = kit.load(event)
-        val rows = plan.assignments.sortedWith(
+        val rows = plan.allAssignments().sortedWith(
             compareBy({ it.shiftId }, { plan.people.getValue(it.personId).displayName })
         )
         val lines = rows.map { a ->
