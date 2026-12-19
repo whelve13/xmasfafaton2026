@@ -3,7 +3,7 @@ package com.project.volunteer.shifts.intake
 import com.project.volunteer.shifts.contracts.Person
 import com.project.volunteer.shifts.contracts.ReviewFlag
 
-private const val MAX_AGE = 120
+internal const val MAX_AGE = 120
 
 internal const val WARN_MISSING_NAME = "Completați numele."
 internal const val WARN_MISSING_CONTACT = "Adăugați un email sau telefon valid."
@@ -18,8 +18,13 @@ internal fun blockingWarnings(name: String, hasContact: Boolean, hasWindows: Boo
 
 internal fun reviewIssues(people: List<PersonReview>): List<Issue> =
     people.flatMap { person ->
-        person.toPerson().review.map { Issue("volunteers", person.sources.first().row, it.message) }
+        person.toPerson().review.map { Issue("volunteers", person.rowFor(it.code), it.message) }
     }
+
+// Point at the sign-up that supplied the unclear availability; other flags concern the merged record.
+private fun PersonReview.rowFor(code: String) =
+    (if (code == "UNKNOWN_AVAILABILITY") sources.firstOrNull { it.availability.isNotBlank() } else null)
+        .let { (it ?: sources.first()).row }
 
 internal fun PersonReview.toPerson(skipped: Boolean = false): Person {
     val flags = buildList {

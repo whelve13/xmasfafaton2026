@@ -55,19 +55,23 @@ internal class Availability(shifts: List<IntakeShift>) {
         Window(day, items.minOf { it.start }, items.maxOf { it.end })
     }
     private val period = Regex(
-        """(?:(?:de la|intre) )?(\d{1,2}(?::\d\d)?)\s*(?:-|pana la|la|si|to)\s*(\d{1,2}(?::\d\d)?)"""
+        """(?:(?:de la|intre) )?(?:ora )?(\d{1,2}(?::\d\d)?)\s*(?:-|pana la|la|si|to)\s*(?:ora )?(\d{1,2}(?::\d\d)?)"""
     )
     private val after = Regex("""(?:dupa|after) (?:ora )?(\d{1,2}(?::\d\d)?)""")
 
     // Fail closed on partial interpretations. Never turn a missing day into a weekend.
     fun parseAvailability(raw: String): List<Window> {
-        val text = fold(raw).replace(Regex("[–—−]"), "-")
+        // Line breaks separate clauses, so turn them into ';' before whitespace is folded away.
+        val text = fold(raw.replace(Regex("[\\r\\n]+"), ";"))
+            .replace(Regex("[\u2010-\u2015\u2212]"), "-")
+            .replace(Regex("""\b(\d{1,2})\.(\d\d)\b"""), "$1:$2")
             .replace(saturday, "sat").replace(sunday, "sun")
-            .replace(Regex("""(?U)\b(ambele zile|weekend|oricand|both days|anytime)\b"""), "sat sun")
-            .replace(Regex("""(sat|sun)\s*(?:\+|si|and|,)\s*(sat|sun)\b"""), "$1 $2")
+            .replace(Regex("""(?U)\b(ambele zile|weekend|oricand|both days|anytime|выходные|оба дня)\b"""), "sat sun")
+            .replace(Regex("""(sat|sun)\s*(?:\+|&|si|and|и|,)\s*(sat|sun)\b"""), "$1 $2")
             .replace(Regex("""(sat sun|sun sat),\s*all day"""), "$1 all day")
         val result = mutableListOf<Window?>()
-        for (part in text.split(Regex("""[,;\n]|\s+(?:si|and)\s+(?=sat|sun)"""))) {
+        for (part in text.split(Regex("""[,;\n]|\s+(?:si|and|и)\s+(?=sat|sun)"""))) {
+            if (part.isBlank()) continue
             val days = Regex("""(?U)\b(sat|sun)\b""").findAll(part).map { it.value.uppercase() }.toSet()
             if (days.isEmpty()) return emptyList()
             val words = part.replace(Regex("""(?U)\b(sat|sun|doar|only)\b"""), "")
@@ -88,9 +92,9 @@ internal class Availability(shifts: List<IntakeShift>) {
             from != null -> clock(from[1]) to bounds.end
             words in listOf("", "toata ziua", "all day", "весь день") -> bounds.start to bounds.end
             words in listOf("dimineata", "morning", "утро") -> bounds.start to minOf(bounds.end, "12:00")
-            words in listOf("dupa-amiaza", "dupa amiaza", "afternoon", "dupa pranz") ->
+            words in listOf("dupa-amiaza", "dupa amiaza", "afternoon", "dupa pranz", "днем", "после обеда") ->
                 maxOf(bounds.start, "12:00") to minOf(bounds.end, "16:00")
-            words in listOf("seara", "evening") -> maxOf(bounds.start, "16:00") to bounds.end
+            words in listOf("seara", "evening", "вечер") -> maxOf(bounds.start, "16:00") to bounds.end
             else -> null to null
         }
         if (start == null || end == null || start >= end) return null
