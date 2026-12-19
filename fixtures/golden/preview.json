@@ -1,0 +1,203 @@
+{
+  "previewId" : "demo-preview",
+  "revision" : 0,
+  "expiresAt" : 0,
+  "previouslySkipped" : [ ],
+  "people" : [ {
+    "personId" : "p_5b93d47f-79e7-3073-8cf3-2c0bae7a37ab",
+    "displayName" : "Alex",
+    "email" : "alex@example.invalid",
+    "phone" : "+12025550101",
+    "age" : "22",
+    "shirt" : "",
+    "notes" : "",
+    "preferredPost" : "",
+    "availability" : "Saturday morning",
+    "windows" : [ {
+      "day" : "SAT",
+      "start" : "09:00",
+      "end" : "12:00"
+    } ],
+    "sources" : [ {
+      "row" : 4,
+      "timestamp" : "",
+      "name" : "Alex",
+      "email" : "",
+      "phone" : "+12025550101",
+      "age" : "22",
+      "availability" : "Saturday morning",
+      "preferredPost" : "",
+      "shirt" : "",
+      "notes" : ""
+    }, {
+      "row" : 3,
+      "timestamp" : "",
+      "name" : "Alex",
+      "email" : "Alex@EXAMPLE.invalid",
+      "phone" : "+1 202-555-0101",
+      "age" : "22",
+      "availability" : "Saturday morning",
+      "preferredPost" : "",
+      "shirt" : "",
+      "notes" : ""
+    }, {
+      "row" : 2,
+      "timestamp" : "",
+      "name" : "Alex",
+      "email" : "alex@example.invalid",
+      "phone" : "+1 202-555-0100",
+      "age" : "22",
+      "availability" : "Saturday morning",
+      "preferredPost" : "",
+      "shirt" : "",
+      "notes" : ""
+    } ],
+    "matches" : [ "telefon", "email" ],
+    "warnings" : [ ]
+  }, {
+    "personId" : "p_f67ee222-53c0-3e84-b285-112f3cfd7822",
+    "displayName" : "Sam",
+    "email" : "sam@example.invalid",
+    "phone" : "",
+    "age" : "31",
+    "shirt" : "",
+    "notes" : "",
+    "preferredPost" : "",
+    "availability" : "Saturday 09:00-10:00",
+    "windows" : [ {
+      "day" : "SAT",
+      "start" : "09:00",
+      "end" : "10:00"
+    } ],
+    "sources" : [ {
+      "row" : 5,
+      "timestamp" : "",
+      "name" : "Sam",
+      "email" : "sam@example.invalid",
+      "phone" : "",
+      "age" : "31",
+      "availability" : "Saturday 09:00-10:00",
+      "preferredPost" : "",
+      "shirt" : "",
+      "notes" : ""
+    } ],
+    "matches" : [ ],
+    "warnings" : [ ]
+  }, {
+    "personId" : "p_0a974c02-10c3-30d0-b85c-02016a5b3975",
+    "displayName" : "Rae",
+    "email" : "rae@example.invalid",
+    "phone" : "",
+    "age" : "26",
+    "shirt" : "",
+    "notes" : "",
+    "preferredPost" : "",
+    "availability" : "Saturday 09:00-12:00",
+    "windows" : [ {
+      "day" : "SAT",
+      "start" : "09:00",
+      "end" : "12:00"
+    } ],
+    "sources" : [ {
+      "row" : 6,
+      "timestamp" : "",
+      "name" : "Rae",
+      "email" : "rae@example.invalid",
+      "phone" : "",
+      "age" : "26",
+      "availability" : "Saturday 09:00-12:00",
+      "preferredPost" : "",
+      "shirt" : "",
+      "notes" : ""
+    } ],
+    "matches" : [ ],
+    "warnings" : [ ]
+  }, {
+    "personId" : "p_1eac5e99-929d-35bd-b3dd-fa4d728b764b",
+    "displayName" : "Kim",
+    "email" : "kim@example.invalid",
+    "phone" : "",
+    "age" : "",
+    "shirt" : "",
+    "notes" : "",
+    "preferredPost" : "",
+    "availability" : "when free",
+    "windows" : [ ],
+    "sources" : [ {
+      "row" : 7,
+      "timestamp" : "",
+      "name" : "Kim",
+      "email" : "kim@example.invalid",
+      "phone" : "",
+      "age" : "",
+      "availability" : "when free",
+      "preferredPost" : "",
+      "shirt" : "",
+      "notes" : ""
+    } ],
+    "matches" : [ ],
+    "warnings" : [ "Precizați ziua și orele disponibile." ]
+  }, {
+    "personId" : "p_269c091f-ad81-305d-bdc2-eb741601e4e8",
+    "displayName" : "No contact, Pat",
+    "email" : "",
+    "phone" : "",
+    "age" : "",
+    "shirt" : "",
+    "notes" : "",
+    "preferredPost" : "",
+    "availability" : "Saturday morning",
+    "windows" : [ {
+      "day" : "SAT",
+      "start" : "09:00",
+      "end" : "12:00"
+    } ],
+    "sources" : [ {
+      "row" : 8,
+      "timestamp" : "",
+      "name" : "No contact, Pat",
+      "email" : "",
+      "phone" : "",
+      "age" : "",
+      "availability" : "Saturday morning",
+      "preferredPost" : "",
+      "shirt" : "",
+      "notes" : ""
+    } ],
+    "matches" : [ ],
+    "warnings" : [ "Adăugați un email sau telefon valid." ]
+  } ],
+  "shifts" : [ {
+    "shiftId" : "S1",
+    "day" : "SAT",
+    "start" : "09:00",
+    "end" : "10:00",
+    "post" : "Înregistrare",
+    "min" : 1,
+    "max" : 1
+  }, {
+    "shiftId" : "S2",
+    "day" : "SAT",
+    "start" : "09:00",
+    "end" : "12:00",
+    "post" : "Hală",
+    "min" : 2,
+    "max" : 2
+  } ],
+  "issues" : [ {
+    "file" : "volunteers",
+    "row" : 7,
+    "message" : "Confirmați disponibilitatea."
+  }, {
+    "file" : "volunteers",
+    "row" : 8,
+    "message" : "Lipsește un contact valid."
+  } ],
+  "counts" : {
+    "rows" : 7,
+    "identities" : 4,
+    "merged" : 2,
+    "shifts" : 2,
+    "review" : 2
+  }
+}

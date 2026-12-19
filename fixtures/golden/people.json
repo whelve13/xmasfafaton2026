@@ -1,0 +1,76 @@
+[ {
+  "personId" : "p_5b93d47f-79e7-3073-8cf3-2c0bae7a37ab",
+  "displayName" : "Alex",
+  "preferredPost" : null,
+  "windows" : [ {
+    "day" : "SAT",
+    "start" : "09:00",
+    "end" : "12:00"
+  } ],
+  "email" : "alex@example.invalid",
+  "phone" : "+12025550101",
+  "age" : 22,
+  "notes" : null,
+  "sourceRows" : [ 2, 3, 4 ],
+  "review" : [ ]
+}, {
+  "personId" : "p_f67ee222-53c0-3e84-b285-112f3cfd7822",
+  "displayName" : "Sam",
+  "preferredPost" : null,
+  "windows" : [ {
+    "day" : "SAT",
+    "start" : "09:00",
+    "end" : "10:00"
+  } ],
+  "email" : "sam@example.invalid",
+  "phone" : null,
+  "age" : 31,
+  "notes" : null,
+  "sourceRows" : [ 5 ],
+  "review" : [ ]
+}, {
+  "personId" : "p_0a974c02-10c3-30d0-b85c-02016a5b3975",
+  "displayName" : "Rae",
+  "preferredPost" : null,
+  "windows" : [ {
+    "day" : "SAT",
+    "start" : "09:00",
+    "end" : "12:00"
+  } ],
+  "email" : "rae@example.invalid",
+  "phone" : null,
+  "age" : 26,
+  "notes" : null,
+  "sourceRows" : [ 6 ],
+  "review" : [ ]
+}, {
+  "personId" : "p_1eac5e99-929d-35bd-b3dd-fa4d728b764b",
+  "displayName" : "Kim",
+  "preferredPost" : null,
+  "windows" : [ ],
+  "email" : "kim@example.invalid",
+  "phone" : null,
+  "age" : null,
+  "notes" : null,
+  "sourceRows" : [ 7 ],
+  "review" : [ {
+    "code" : "UNKNOWN_AVAILABILITY",
+    "message" : "Confirmați disponibilitatea.",
+    "field" : "windows"
+  } ]
+}, {
+  "personId" : "p_269c091f-ad81-305d-bdc2-eb741601e4e8",
+  "displayName" : "No contact, Pat",
+  "preferredPost" : null,
+  "windows" : [ ],
+  "email" : null,
+  "phone" : null,
+  "age" : null,
+  "notes" : null,
+  "sourceRows" : [ 8 ],
+  "review" : [ {
+    "code" : "MISSING_CONTACT",
+    "message" : "Lipsește un contact valid.",
+    "field" : "email"
+  } ]
+} ]
