@@ -27,10 +27,10 @@ spring:
         jwt:
           issuer-uri: https://volunteer-kc.duckdns.org/realms/volunteer
   mail:
-    sender: amanemisalovereaddeathnote@gmail.com
-    host: smtp-relay.brevo.com
-    port: 587
-    username: b97278001@smtp-brevo.com
+    sender: ${BREVO_SENDER_EMAIL}
+    host: ${BREVO_SMTP_HOST:smtp-relay.brevo.com}
+    port: ${BREVO_SMTP_PORT:587}
+    username: ${BREVO_SMTP_USERNAME:b9c379001@smtp-brevo.com}
     password: ${BREVO_SMTP_KEY}
     properties:
       mail:
