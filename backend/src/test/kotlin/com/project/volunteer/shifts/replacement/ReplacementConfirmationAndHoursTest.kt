@@ -232,4 +232,56 @@ class ReplacementConfirmationAndHoursTest {
         assertEquals(3, coverage.actualAttendanceCount)
         assertEquals(0, coverage.replacementsAwaitingCheckIn)
     }
+
+    @Test fun absentReplacementFreesVacancyForAnotherCandidate() {
+        val h = ReplacementHarness()
+        val state = h.seedDemoState()
+        val elenaConf = h.service.confirmReplacement(
+            h.eventId, "S1", "owner",
+            ConfirmReplacementBody(h.alex.personId, h.candPref.personId, state.version, 1L)
+        )
+        assertTrue(elenaConf.created)
+        assertEquals(0, elenaConf.coverage.remainingReplacementNeed)
+        assertEquals(3, elenaConf.coverage.expectedEffectiveStaffing)
+
+        h.attendance.mark(h.eventId, "coord", MarkRequest("S1", h.candPref.personId, "ABSENT"))
+        val afterElenaAbsent = h.service.liveCoverage(h.eventId, "S1", "owner")
+        assertEquals(1, afterElenaAbsent.remainingReplacementNeed)
+        assertEquals(2, afterElenaAbsent.expectedEffectiveStaffing)
+
+        val versionBeforeDan = h.planStore.read(h.eventId).version
+        val danConf = h.service.confirmReplacement(
+            h.eventId, "S1", "owner",
+            ConfirmReplacementBody(h.alex.personId, h.candLight.personId, versionBeforeDan, 1L)
+        )
+        assertTrue(danConf.created)
+        assertEquals(h.candLight.personId, danConf.replacement.replacementVolunteer.personId)
+        assertEquals(0, danConf.coverage.remainingReplacementNeed)
+        assertEquals(3, danConf.coverage.expectedEffectiveStaffing)
+        assertTrue(danConf.coverage.expectedEffectiveStaffing <= danConf.coverage.maxAllowed)
+        assertTrue(danConf.coverage.uncoveredAbsentVolunteers.isEmpty())
+
+        val versionAfterDan = h.planStore.read(h.eventId).version
+        val danRetry = h.service.confirmReplacement(
+            h.eventId, "S1", "owner",
+            ConfirmReplacementBody(h.alex.personId, h.candLight.personId, versionAfterDan, 1L)
+        )
+        assertFalse(danRetry.created)
+        assertEquals(danConf.replacement.replacementId, danRetry.replacement.replacementId)
+
+        val thirdErr = assertFailsWith<IntakeError> {
+            h.service.confirmReplacement(
+                h.eventId, "S1", "owner",
+                ConfirmReplacementBody(h.alex.personId, h.candBackToBack.personId, versionAfterDan, 1L)
+            )
+        }
+        assertEquals(409, thirdErr.status)
+        assertEquals("VACANCY_ALREADY_FILLED", thirdErr.code)
+
+        val restoreErr = assertFailsWith<IntakeError> {
+            h.attendance.mark(h.eventId, "coord", MarkRequest("S1", h.candPref.personId, "PRESENT"))
+        }
+        assertEquals(409, restoreErr.status)
+        assertEquals("CAPACITY_EXCEEDED_WITH_REPLACEMENT", restoreErr.code)
+    }
 }

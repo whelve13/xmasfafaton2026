@@ -29,6 +29,11 @@ private fun requireText(value: String?, field: String): String =
 private fun rejectConflict(code: String, message: String): Nothing =
     throw IntakeError(code, message, HTTP_CONFLICT)
 
+private fun replacementStatus(ctx: EventContext, record: ReplacementRecord): Status? =
+    (record.attendance ?: ctx.planState.attendance.firstOrNull {
+        it.shiftId == record.shiftId && it.personId == record.replacementPersonId
+    })?.status
+
 private data class EventContext(
     val eventId: String,
     val snapshot: IntakeSnapshot,
@@ -188,7 +193,8 @@ class ReplacementService(
         candidateId: String
     ): ReplacementRecord? {
         val existing = ctx.replacements.firstOrNull {
-            it.active && it.shiftId == shiftId && it.replacedPersonId == absentId
+            it.active && it.shiftId == shiftId && it.replacedPersonId == absentId &&
+                replacementStatus(ctx, it) != Status.ABSENT
         } ?: return null
         if (existing.replacementPersonId == candidateId) return existing
         rejectConflict("VACANCY_ALREADY_FILLED", "Această absență are deja un înlocuitor confirmat.")

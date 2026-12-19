@@ -3,7 +3,6 @@ package com.project.volunteer.shifts.replacement
 import com.project.volunteer.shifts.contracts.SafePerson
 import com.project.volunteer.shifts.contracts.Shift
 import com.project.volunteer.shifts.planner.Attendance
-import com.project.volunteer.shifts.planner.PlanStore
 
 enum class ShortageType {
     NONE,
@@ -34,14 +33,6 @@ data class ReplacementRecord(
     val planVersion: Long,
     val attendance: Attendance? = null,
     val active: Boolean = true
-)
-
-data class ConfirmReplacementRequest(
-    val shiftId: String? = null,
-    val absentPersonId: String? = null,
-    val replacementPersonId: String? = null,
-    val expectedIntakeRevision: Long? = null,
-    val expectedPlanVersion: Long? = null
 )
 
 data class RecommendationQuery(
@@ -103,12 +94,6 @@ data class ReplacementRecommendationsView(
     val coverage: LiveCoverageView
 )
 
-data class ReplacementConfirmationResult(
-    val record: ReplacementRecord,
-    val coverage: LiveCoverageView,
-    val created: Boolean
-)
-
 data class ShiftHoursBreakdown(
     val shiftId: String,
     val totalWorkedMinutes: Int,
@@ -143,31 +128,3 @@ data class ReplacementConfirmationView(
     val replacement: ConfirmedReplacementView,
     val coverage: LiveCoverageView
 )
-
-interface ReplacementReader {
-    fun listForEvent(eventId: String): List<ReplacementRecord>
-    fun listForShift(eventId: String, shiftId: String): List<ReplacementRecord>
-}
-
-class PlanStoreReplacementReader(private val planStore: PlanStore) : ReplacementReader {
-    override fun listForEvent(eventId: String): List<ReplacementRecord> =
-        planStore.read(eventId).replacements.filter { it.active && it.eventId == eventId }
-
-    override fun listForShift(eventId: String, shiftId: String): List<ReplacementRecord> =
-        listForEvent(eventId).filter { it.shiftId == shiftId }
-}
-
-// Production writes must go through PlanKit.update so planVersion and intakeRevision stay atomic.
-interface ReplacementRepository : ReplacementReader {
-    fun saveReplacement(
-        eventId: String,
-        expectedIntakeRevision: Long,
-        expectedPlanVersion: Long,
-        record: ReplacementRecord
-    ): ReplacementRecord
-}
-
-object EmptyReplacementReader : ReplacementReader {
-    override fun listForEvent(eventId: String): List<ReplacementRecord> = emptyList()
-    override fun listForShift(eventId: String, shiftId: String): List<ReplacementRecord> = emptyList()
-}

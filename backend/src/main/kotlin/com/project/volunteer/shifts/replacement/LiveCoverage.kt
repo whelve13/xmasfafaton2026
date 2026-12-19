@@ -145,12 +145,20 @@ internal fun validateAbsenceCorrection(input: CoverageInput, personId: String) {
     val current = computeLiveCoverage(input)
     val mark = markFor(input.shift.shiftId, personId, input.attendance)
     if (mark?.status != Status.ABSENT) return
-    val hasActiveReplacement = input.activeReplacements.any {
-        it.active && it.shiftId == input.shift.shiftId &&
-            it.replacedPersonId == personId &&
-            replacementMarkFor(input.shift.shiftId, it, input.attendance)?.status != Status.ABSENT
+    val shiftId = input.shift.shiftId
+    val activeForShift = input.activeReplacements.filter {
+        it.active && it.shiftId == shiftId &&
+            replacementMarkFor(shiftId, it, input.attendance)?.status != Status.ABSENT
     }
-    if (hasActiveReplacement && current.expectedEffectiveStaffing + 1 > input.shift.max) {
+    val selfRepl = input.activeReplacements.firstOrNull {
+        it.active && it.shiftId == shiftId && it.replacementPersonId == personId
+    }
+    val covered = activeForShift.any {
+        val coversOriginal = it.replacedPersonId == personId
+        val coversSameVacancy = selfRepl != null && it.replacedPersonId == selfRepl.replacedPersonId
+        coversOriginal || (coversSameVacancy && it.replacementPersonId != personId)
+    }
+    if (covered && current.expectedEffectiveStaffing + 1 > input.shift.max) {
         throw IntakeError(
             "CAPACITY_EXCEEDED_WITH_REPLACEMENT",
             "Restabilirea voluntarului ar depăși capacitatea maximă a turei deoarece există un înlocuitor activ.",

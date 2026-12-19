@@ -99,58 +99,6 @@ internal class FakeAccountsMap(private val accounts: Map<String, Account>) : Acc
     override fun byId(id: String) = accounts.values.firstOrNull { it.id == id }
 }
 
-// Test-only atomic replacement repository simulating shared-store concurrency semantics.
-internal class InMemoryReplacementRepository(
-    private val intake: IntakeStore,
-    private val planStore: MemoryPlanStore
-) : ReplacementRepository {
-    private val records = mutableListOf<ReplacementRecord>()
-
-    @Synchronized
-    override fun listForEvent(eventId: String): List<ReplacementRecord> =
-        records.filter { it.eventId == eventId }
-
-    @Synchronized
-    override fun listForShift(eventId: String, shiftId: String): List<ReplacementRecord> =
-        records.filter { it.eventId == eventId && it.shiftId == shiftId }
-
-    private fun conflict(code: String, message: String): Nothing =
-        throw IntakeError(code, message, HTTP_CONFLICT)
-
-    @Synchronized
-    override fun saveReplacement(
-        eventId: String,
-        expectedIntakeRevision: Long,
-        expectedPlanVersion: Long,
-        record: ReplacementRecord
-    ): ReplacementRecord {
-        if (intake.read(eventId).revision != expectedIntakeRevision) {
-            conflict("STALE_INTAKE_REVISION", "Intake changed.")
-        }
-        if (planStore.read(eventId).version != expectedPlanVersion) {
-            conflict("STALE_PLAN", "Plan changed.")
-        }
-        val existing = records.firstOrNull {
-            it.active && it.eventId == eventId &&
-                it.shiftId == record.shiftId && it.replacedPersonId == record.replacedPersonId
-        }
-        if (existing != null) {
-            if (existing.replacementPersonId == record.replacementPersonId) return existing
-            conflict("VACANCY_ALREADY_FILLED", "Vacancy already filled.")
-        }
-        records += record
-        return record
-    }
-
-    @Synchronized
-    fun updateAttendance(replacementId: String, attendance: Attendance) {
-        val index = records.indexOfFirst { it.replacementId == replacementId }
-        if (index >= 0) {
-            records[index] = records[index].copy(attendance = attendance)
-        }
-    }
-}
-
 internal class ReplacementHarness {
     val regShift = Shift("S1", "SAT", "09:00", "12:00", "Înregistrare", 3, 3)
     val infoShift = Shift("S2", "SAT", "12:00", "15:00", "Info-point", 1, 2)
