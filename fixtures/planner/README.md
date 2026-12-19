@@ -37,6 +37,12 @@ Base `/api/v1/events/{eventId}/shifts`, all need a login unless noted.
 
 Send `expectedVersion` (from `plan.version`) to refuse a stale plan with 409 `STALE_PLAN`. Without it the server still revalidates every change, so two clients competing for the last seat cannot both win.
 
+## Personal data
+
+- `getUserById` answers only for the caller's own id or an admin. Everyone else gets an access-denied error, whether or not the id exists. `getCurrentUser` is unchanged.
+- `getAllUsers` and the Keycloak user routes were already admin or service only. Anonymous health checks no longer show component details.
+- Signup contacts and age exist only in organizer responses of the planner. Event contact fields on public events are the organization's own published contact.
+
 ## Rules
 
 - Shift edits are stored as an overlay in the plan state (`customShifts`, `removedShifts`), so the intake document is never rewritten and imports keep working.

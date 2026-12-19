@@ -20,11 +20,19 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse
 import io.swagger.v3.oas.annotations.responses.ApiResponses
 import java.time.Instant
 import java.util.Locale
+import org.springframework.security.access.AccessDeniedException
+import org.springframework.security.core.context.SecurityContextHolder
 import org.springframework.graphql.data.method.annotation.Argument
 import org.springframework.graphql.data.method.annotation.MutationMapping
 import org.springframework.graphql.data.method.annotation.QueryMapping
 import org.springframework.stereotype.Controller
 import org.springframework.web.bind.annotation.GetMapping
+
+internal fun requireSelfOrAdmin(id: String) {
+    val auth = SecurityContextHolder.getContext().authentication
+    val admin = auth?.authorities.orEmpty().any { it.authority == "ROLE_ADMIN" }
+    if (auth == null || !(admin || auth.name == id)) throw AccessDeniedException("Access denied")
+}
 
 @Controller
 @SuppressWarnings("TooManyFunctions")
@@ -37,8 +45,10 @@ class UserGraphQlController(
         return userService.getAll().map { it.toUserGql() }
     }
 
+    // Phone and email stay private: a caller reads their own profile (getCurrentUser) or is an admin.
     @QueryMapping
     fun getUserById(@Argument id: String): UserGQL {
+        requireSelfOrAdmin(id)
         return userService.getById(id).toUserGql()
     }
 

@@ -51,7 +51,7 @@ management:
       enabled: false
   endpoint:
     health:
-      show-details: always   # TEMPORARY for debugging, change to when-authorized after
+      show-details: when-authorized
 
 users:
   credentials:
