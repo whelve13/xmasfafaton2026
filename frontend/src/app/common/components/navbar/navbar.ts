@@ -32,7 +32,7 @@ export class NavbarComponent {
   readonly USER_ROLES = USER_ROLES;
 
   readonly brandRoute = computed(() => this.authService.isAuthenticated() ? '/' : '/guest');
-  readonly projectsRoute = computed(() => this.authService.canManageEvents() ? '/administrare-eveniment' : '/proiecte');
+  readonly projectsRoute = computed(() => this.authService.isAuthenticated() ? '/' : '/guest');
 
   changeLanguage(lang: SupportedLanguage): void {
     this.translationService.setLanguage(lang);

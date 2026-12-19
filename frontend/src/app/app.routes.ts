@@ -152,23 +152,23 @@ export const routes: Routes = [
     canActivate: [authGuard],
     loadComponent: () => import('./pages/shift-planning/my-shifts/my-shifts').then(m => m.MyShiftsComponent),
   },
-  // Organizer (NGO) shift planning & attendance
+  // Organizer (NGO / Moderator) shift planning & attendance
   {
     path: APP_ROUTES.EVENT_IMPORT,
     canActivate: [authGuard, roleGuard],
-    data: { roles: [USER_ROLES.NGO] },
+    data: { roles: [USER_ROLES.NGO, USER_ROLES.MODERATOR] },
     loadComponent: () => import('./pages/shifts/intake/intake').then(m => m.IntakePage),
   },
   {
     path: APP_ROUTES.EVENT_SHIFTS,
     canActivate: [authGuard, roleGuard],
-    data: { roles: [USER_ROLES.NGO] },
+    data: { roles: [USER_ROLES.NGO, USER_ROLES.MODERATOR] },
     loadComponent: () => import('./pages/shift-planning/shifts/shifts').then(m => m.ShiftsComponent),
   },
   {
     path: APP_ROUTES.EVENT_CHECK_IN,
     canActivate: [authGuard, roleGuard],
-    data: { roles: [USER_ROLES.NGO] },
+    data: { roles: [USER_ROLES.NGO, USER_ROLES.MODERATOR] },
     loadComponent: () => import('./pages/shift-planning/check-in/check-in').then(m => m.CheckInComponent),
   },
 
