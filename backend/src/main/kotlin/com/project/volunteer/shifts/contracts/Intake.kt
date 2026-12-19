@@ -14,7 +14,7 @@ data class Person(
     val personId: String, val displayName: String, val preferredPost: String? = null,
     val windows: List<Window>, val email: String? = null, val phone: String? = null,
     val age: Int? = null, val notes: String? = null, val sourceRows: List<Int> = emptyList(),
-    val review: List<ReviewFlag> = emptyList()
+    val review: List<ReviewFlag> = emptyList(), val shirtSize: String? = null
 )
 
 data class SafePerson(val personId: String, val label: String)

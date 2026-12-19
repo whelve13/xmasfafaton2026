@@ -26,6 +26,11 @@ private fun PersonReview.rowFor(code: String) =
     (if (code == "UNKNOWN_AVAILABILITY") sources.firstOrNull { it.availability.isNotBlank() } else null)
         .let { (it ?: sources.first()).row }
 
+private val VALID_SHIRT_SIZES = setOf("XS", "S", "M", "L", "XL", "XXL")
+
+private fun normalizeShirtSize(raw: String?): String? =
+    raw?.trim()?.uppercase()?.takeIf { it in VALID_SHIRT_SIZES }
+
 internal fun PersonReview.toPerson(skipped: Boolean = false): Person {
     val flags = buildList {
         if (email.isBlank() && phone.isBlank())
@@ -34,9 +39,10 @@ internal fun PersonReview.toPerson(skipped: Boolean = false): Person {
         if (windows.isEmpty()) add(ReviewFlag("UNKNOWN_AVAILABILITY", "Confirmați disponibilitatea.", "windows"))
         if (skipped && isEmpty()) add(ReviewFlag("SKIPPED", "Omis la import."))
     }
+    val latestShirt = sources.asReversed().firstNotNullOfOrNull { normalizeShirtSize(it.shirt) }
     return Person(
         personId, displayName, preferredPost.ifEmpty { null }, windows.takeIf { flags.isEmpty() }.orEmpty(),
         email.ifEmpty { null }, phone.ifEmpty { null }, age.toIntOrNull()?.takeIf { it in 1..MAX_AGE },
-        notes.ifEmpty { null }, sources.map { it.row }.sorted(), flags
+        notes.ifEmpty { null }, sources.map { it.row }.sorted(), flags, latestShirt
     )
 }
