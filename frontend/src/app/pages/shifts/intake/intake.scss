@@ -756,6 +756,11 @@ footer {
     padding: 0 1rem;
   }
 
+  footer {
+    // Leave room for the global scroll-to-top button.
+    bottom: calc(4.5rem + var(--safe-area-bottom));
+  }
+
   .footer-actions {
     width: 100%;
 
