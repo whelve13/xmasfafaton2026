@@ -5,6 +5,7 @@ RUN --mount=type=cache,id=volunteer-backend,target=/root/.gradle,sharing=locked 
 
 FROM eclipse-temurin:21-jre
 WORKDIR /app
+ENV JAVA_TOOL_OPTIONS="-Xmx350m -XX:+UseSerialGC"
 COPY --from=build /app/build/libs/*.jar app.jar
 EXPOSE 8081
 ENTRYPOINT ["java", "-jar", "app.jar"]

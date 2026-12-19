@@ -5,14 +5,17 @@ import java.io.OutputStream
 import java.nio.file.Files
 import java.nio.file.Path
 import java.util.UUID
+import org.springframework.beans.factory.annotation.Value
 import org.springframework.context.annotation.Profile
 import org.springframework.stereotype.Service
 import org.springframework.web.multipart.MultipartFile
 
 @Service
-@Profile("local")
-class LocalStorageService : StorageService {
-    private val root = Files.createDirectories(Path.of("/data/uploads"))
+@Profile("local", "prod")
+class LocalStorageService(
+    @Value("\${storage.local.path:/data/uploads}") storagePath: String
+) : StorageService {
+    private val root = Files.createDirectories(Path.of(storagePath))
     private fun folder(id: String) = if (id == "root") root else root.resolve(UUID.fromString(id).toString())
 
     private fun path(id: String): Path {
