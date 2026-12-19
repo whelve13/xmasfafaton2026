@@ -1,0 +1,461 @@
+<main class="shifts-page">
+  <header class="page-header">
+    <div class="header-text">
+      <span class="eyebrow">Shift Planning</span>
+      <h1>Shift Assignments</h1>
+      @if (plan(); as current) {
+        <p class="subtitle">
+          Event <code>{{ current.eventId }}</code>
+          <span class="dot" aria-hidden="true">·</span>
+          Plan v{{ current.version }}
+          <span class="dot" aria-hidden="true">·</span>
+          Import rev {{ current.revision }}
+        </p>
+      } @else if (eventId()) {
+        <p class="subtitle">
+          Event <code>{{ eventId() }}</code>
+        </p>
+      }
+    </div>
+
+    <div class="header-actions">
+      <button
+        type="button"
+        class="action-btn action-secondary"
+        [disabled]="isBusy() || !eventId()"
+        (click)="refresh()"
+      >
+        {{ loading() ? 'Loading…' : 'Refresh' }}
+      </button>
+
+      <button
+        type="button"
+        class="action-btn action-primary"
+        [disabled]="isBusy() || !plan()"
+        (click)="autoAssign()"
+      >
+        @if (isGenerating()) {
+          <span class="spinner" aria-hidden="true"></span>
+          <span>Auto-Assigning…</span>
+        } @else {
+          <span>Auto-Assign Shifts</span>
+        }
+      </button>
+    </div>
+  </header>
+
+  @if (conflictBanner()) {
+    <div class="banner banner-conflict" role="alert">
+      <div class="banner-content">
+        <strong>Plan conflict detected.</strong>
+        <span>{{ conflictBanner() }}</span>
+        @if (reloading()) {
+          <span class="banner-meta">Refreshing…</span>
+        }
+      </div>
+      <button type="button" class="banner-close" aria-label="Dismiss conflict notice" (click)="dismissConflict()">
+        ×
+      </button>
+    </div>
+  }
+
+  @if (errorBanner()) {
+    <div class="banner banner-error" role="alert">
+      <div class="banner-content">
+        <strong>Action failed.</strong>
+        <span>{{ errorBanner() }}</span>
+      </div>
+      <div class="banner-actions">
+        @if (!plan() && !noPlan() && eventId()) {
+          <button type="button" class="link-btn" [disabled]="loading()" (click)="loadInitialData()">
+            Retry
+          </button>
+        }
+        <button type="button" class="banner-close" aria-label="Dismiss error" (click)="dismissError()">
+          ×
+        </button>
+      </div>
+    </div>
+  }
+
+  @if (statusMessage()) {
+    <div class="banner banner-success" role="status">
+      <div class="banner-content">{{ statusMessage() }}</div>
+      <button type="button" class="banner-close" aria-label="Dismiss notice" (click)="dismissStatus()">
+        ×
+      </button>
+    </div>
+  }
+
+  @if (loading() && !plan()) {
+    <section class="state-card" aria-live="polite">
+      <span class="spinner spinner-lg" aria-hidden="true"></span>
+      <p>Loading shift plan…</p>
+    </section>
+  } @else if (noPlan()) {
+    <section class="state-card">
+      <h2>No shift plan available yet</h2>
+      <p>Import volunteers and shifts for this event before generating or editing shift assignments.</p>
+    </section>
+  } @else if (plan(); as current) {
+    <section class="summary-strip" aria-label="Coverage summary">
+      <article class="stat-card">
+        <span class="stat-label">Total shifts</span>
+        <strong class="stat-value">{{ totalShifts() }}</strong>
+      </article>
+
+      <article class="stat-card stat-covered">
+        <span class="stat-label">Covered shifts</span>
+        <strong class="stat-value">{{ coveredCount() }}</strong>
+      </article>
+
+      <article class="stat-card" [class.stat-shortage]="understaffedCount() > 0">
+        <span class="stat-label">Understaffed</span>
+        <strong class="stat-value">{{ understaffedCount() }}</strong>
+      </article>
+
+      <article class="stat-card" [class.stat-shortage]="missingSeatsCount() > 0">
+        <span class="stat-label">Missing seats</span>
+        <strong class="stat-value">{{ missingSeatsCount() }}</strong>
+      </article>
+
+      <article class="stat-card">
+        <span class="stat-label">Seats filled</span>
+        <strong class="stat-value">{{ assignedSeatsCount() }} / {{ requiredSeatsCount() }}</strong>
+      </article>
+    </section>
+
+    <section class="toolbar" aria-label="Planner options and filters">
+      <div class="filter-group" role="group" aria-label="Filter shifts">
+        <button
+          type="button"
+          class="filter-pill"
+          [class.active]="filter() === 'all'"
+          [attr.aria-pressed]="filter() === 'all'"
+          (click)="setFilter('all')"
+        >
+          All ({{ totalShifts() }})
+        </button>
+        <button
+          type="button"
+          class="filter-pill"
+          [class.active]="filter() === 'shortage'"
+          [attr.aria-pressed]="filter() === 'shortage'"
+          (click)="setFilter('shortage')"
+        >
+          Understaffed ({{ understaffedCount() }})
+        </button>
+        <button
+          type="button"
+          class="filter-pill"
+          [class.active]="filter() === 'covered'"
+          [attr.aria-pressed]="filter() === 'covered'"
+          (click)="setFilter('covered')"
+        >
+          Covered ({{ coveredCount() }})
+        </button>
+      </div>
+
+      <div class="toolbar-right">
+        <input
+          type="search"
+          class="search-input"
+          placeholder="Search shift, day, or volunteer…"
+          aria-label="Search shifts"
+          [value]="search()"
+          (input)="onSearchInput($event)"
+        />
+      </div>
+
+      <div class="generator-options">
+        <label class="toggle-option">
+          <input
+            type="checkbox"
+            [checked]="keepManual()"
+            [disabled]="isBusy()"
+            (change)="toggleKeepManual($event)"
+          />
+          <span>Keep manual assignments</span>
+        </label>
+        <label class="toggle-option">
+          <input
+            type="checkbox"
+            [checked]="fillOptional()"
+            [disabled]="isBusy()"
+            (change)="toggleFillOptional($event)"
+          />
+          <span>Fill optional seats</span>
+        </label>
+      </div>
+    </section>
+
+    @if (filteredShifts().length === 0) {
+      <section class="state-card">
+        <p>No shifts match the current filter.</p>
+        @if (filter() !== 'all' || search()) {
+          <button
+            type="button"
+            class="action-btn action-secondary"
+            (click)="setFilter('all'); search.set('')"
+          >
+            Clear filters
+          </button>
+        }
+      </section>
+    } @else {
+      <section class="shift-grid" aria-label="Shift board">
+        @for (sv of filteredShifts(); track sv.shift.shiftId) {
+          <article
+            class="shift-card"
+            [class.shift-card-shortage]="shiftStatus(sv) === 'shortage'"
+            [attr.data-shift-id]="sv.shift.shiftId"
+          >
+            <div class="shift-card-header">
+              <div class="shift-title-block">
+                <div class="shift-meta-row">
+                  <span class="day-pill">{{ sv.shift.day }}</span>
+                  <span class="shift-id">{{ sv.shift.shiftId }}</span>
+                  <span class="shift-time">{{ sv.shift.start }}–{{ sv.shift.end }}</span>
+                </div>
+                <h2>{{ sv.shift.post }}</h2>
+              </div>
+
+              <div
+                class="coverage-badge"
+                [class.coverage-shortage]="shiftStatus(sv) === 'shortage'"
+                [class.coverage-covered]="shiftStatus(sv) === 'covered'"
+                [class.coverage-full]="shiftStatus(sv) === 'full'"
+              >
+                <span class="coverage-numbers">{{ coverageRatio(sv) }}</span>
+                <span class="coverage-label">
+                  @if (shiftStatus(sv) === 'shortage') {
+                    Shortage
+                  } @else if (shiftStatus(sv) === 'full') {
+                    Full
+                  } @else {
+                    Covered
+                  }
+                </span>
+              </div>
+            </div>
+
+            @if (sv.missing > 0) {
+              <div class="shortage-alert" role="note">
+                <strong>
+                  Shortage: {{ sv.missing }} {{ sv.missing === 1 ? 'seat' : 'seats' }} missing
+                </strong>
+                @if (sv.note) {
+                  <span>{{ sv.note }}</span>
+                }
+              </div>
+            }
+
+            @if (shiftError(sv.shift.shiftId)) {
+              <div class="inline-error" role="alert">
+                <span>{{ shiftError(sv.shift.shiftId) }}</span>
+                <button
+                  type="button"
+                  class="banner-close"
+                  aria-label="Dismiss shift error"
+                  (click)="clearShiftError(sv.shift.shiftId)"
+                >
+                  ×
+                </button>
+              </div>
+            }
+
+            <div class="shift-section">
+              <div class="section-heading">
+                <h3>Assigned volunteers ({{ sv.assigned }})</h3>
+                <span class="section-meta">{{ sv.open }} open</span>
+              </div>
+
+              @if (sv.volunteers.length === 0) {
+                <p class="empty-hint">No volunteers assigned yet.</p>
+              } @else {
+                <ul class="volunteer-list">
+                  @for (seat of sv.volunteers; track seat.personId) {
+                    <li class="volunteer-row">
+                      <div class="volunteer-info">
+                        <span class="volunteer-name">{{ seat.name }}</span>
+                        <span
+                          class="source-badge"
+                          [class.source-manual]="seat.source === 'MANUAL'"
+                        >
+                          {{ seat.source === 'MANUAL' ? 'Manual' : 'Auto' }}
+                        </span>
+                        @if (seat.attendanceRecorded) {
+                          <span class="lock-badge" title="Attendance is already recorded">
+                            Checked in
+                          </span>
+                        }
+                      </div>
+
+                      <div class="volunteer-actions">
+                        @if (isMoving(sv.shift.shiftId, seat.personId) && moveDraft(); as draft) {
+                          <div class="move-controls">
+                            <select
+                              class="compact-select"
+                              aria-label="Target shift"
+                              [value]="draft.targetShiftId"
+                              [disabled]="isBusy()"
+                              (change)="updateMoveTarget($any($event.target).value)"
+                            >
+                              @for (dest of destinationShifts(sv.shift.shiftId); track dest.shift.shiftId) {
+                                <option [value]="dest.shift.shiftId">
+                                  {{ dest.shift.day }} {{ dest.shift.start }} · {{ dest.shift.post }} ({{ dest.assigned }}/{{ dest.shift.max }})
+                                </option>
+                              }
+                            </select>
+                            <button
+                              type="button"
+                              class="mini-btn mini-primary"
+                              [disabled]="isBusy() || !draft.targetShiftId"
+                              (click)="confirmMove()"
+                            >
+                              Confirm
+                            </button>
+                            <button
+                              type="button"
+                              class="mini-btn"
+                              [disabled]="isBusy()"
+                              (click)="cancelMove()"
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        } @else {
+                          @if (destinationShifts(sv.shift.shiftId).length > 0) {
+                            <button
+                              type="button"
+                              class="mini-btn"
+                              [disabled]="isBusy() || seat.attendanceRecorded"
+                              [attr.title]="
+                                seat.attendanceRecorded
+                                  ? 'Clear recorded attendance before moving'
+                                  : 'Move to another shift'
+                              "
+                              (click)="startMove(sv.shift.shiftId, seat)"
+                            >
+                              Move
+                            </button>
+                          }
+                          <button
+                            type="button"
+                            class="mini-btn mini-danger"
+                            [disabled]="isBusy() || seat.attendanceRecorded"
+                            [attr.title]="
+                              seat.attendanceRecorded
+                                ? 'Clear recorded attendance before removing'
+                                : 'Remove from shift'
+                            "
+                            (click)="unassignVolunteer(sv.shift.shiftId, seat)"
+                          >
+                            Unassign
+                          </button>
+                        }
+                      </div>
+                    </li>
+                  }
+                </ul>
+              }
+            </div>
+
+            @if (sv.open > 0) {
+              <div class="shift-section replacements-section">
+                <div class="section-heading">
+                  <h3>Eligible replacements ({{ sv.candidates.length }})</h3>
+                  @if (sv.missing > 0) {
+                    <span class="priority-tag">Needed</span>
+                  }
+                </div>
+
+                @if (sv.candidates.length > 0) {
+                  <div class="candidate-chips">
+                    @for (candidate of visibleCandidates(sv); track candidate.personId) {
+                      <button
+                        type="button"
+                        class="candidate-chip"
+                        [disabled]="isBusy()"
+                        (click)="assignVolunteer(sv.shift.shiftId, candidate.personId, candidate.name)"
+                      >
+                        <span class="candidate-name">{{ candidate.name }}</span>
+                        <span class="candidate-action">+ Assign</span>
+                      </button>
+                    }
+                  </div>
+                  @if (hiddenCandidateCount(sv) > 0 || isCandidatesExpanded(sv.shift.shiftId)) {
+                    <button
+                      type="button"
+                      class="link-btn"
+                      (click)="toggleCandidates(sv.shift.shiftId)"
+                    >
+                      @if (isCandidatesExpanded(sv.shift.shiftId)) {
+                        Show fewer
+                      } @else {
+                        Show {{ hiddenCandidateCount(sv) }} more
+                      }
+                    </button>
+                  }
+                } @else {
+                  <p class="empty-hint">
+                    No conflict-free volunteers are currently available for this shift.
+                  </p>
+                }
+
+                <div class="manual-assign-row">
+                  <select
+                    class="compact-select"
+                    [attr.aria-label]="'Manually assign volunteer to ' + sv.shift.post"
+                    [value]="selectedPeople()[sv.shift.shiftId] ?? ''"
+                    [disabled]="isBusy() || (sv.candidates.length === 0 && otherPeople(sv.shift.shiftId).length === 0)"
+                    (change)="setSelectedPerson(sv.shift.shiftId, $any($event.target).value)"
+                  >
+                    <option value="">Select volunteer to assign…</option>
+                    @if (sv.candidates.length > 0) {
+                      <optgroup label="Eligible & conflict-free">
+                        @for (c of sv.candidates; track c.personId) {
+                          <option [value]="c.personId">{{ c.name }}</option>
+                        }
+                      </optgroup>
+                    }
+                    @if (otherPeople(sv.shift.shiftId).length > 0) {
+                      <optgroup label="Other imported volunteers">
+                        @for (p of otherPeople(sv.shift.shiftId); track p.personId) {
+                          <option [value]="p.personId">{{ p.name }}</option>
+                        }
+                      </optgroup>
+                    }
+                  </select>
+                  <button
+                    type="button"
+                    class="mini-btn mini-primary"
+                    [disabled]="isBusy() || !selectedPeople()[sv.shift.shiftId]"
+                    (click)="assignSelected(sv.shift.shiftId)"
+                  >
+                    Assign
+                  </button>
+                </div>
+              </div>
+            }
+          </article>
+        }
+      </section>
+    }
+
+    <details class="unassigned-panel" [open]="unassignedCount() > 0 && understaffedCount() > 0">
+      <summary>
+        <span>Unassigned volunteers ({{ unassignedCount() }})</span>
+      </summary>
+      @if (current.unassigned.length === 0) {
+        <p class="empty-hint">Every imported volunteer is assigned to at least one shift.</p>
+      } @else {
+        <div class="unassigned-chips">
+          @for (person of current.unassigned; track person.personId) {
+            <span class="idle-chip">{{ person.name }}</span>
+          }
+        </div>
+      }
+    </details>
+  }
+</main>
