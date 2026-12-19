@@ -142,6 +142,33 @@ export class AuthService {
     });
   }
 
+  async loginWithToken(token: string, redirectUri?: string): Promise<void> {
+    if (MOCK_AUTH_ENABLED) {
+      this.userSession.setUser(MOCK_SUBJECT, MOCK_USER);
+      this.isAuthenticated.set(true);
+      return;
+    }
+
+    if (!isPlatformBrowser(this.platformId)) {
+      return;
+    }
+
+    await this.init();
+
+    if (!this.keycloak) {
+      return;
+    }
+
+    const loginUrl = new URL(
+      await this.keycloak.createLoginUrl({
+        redirectUri: redirectUri || `${window.location.origin}/`,
+        prompt: 'login',
+      }),
+    );
+    loginUrl.searchParams.set('login_token', token);
+    window.location.assign(loginUrl.toString());
+  }
+
   async logout(redirectUri?: string): Promise<void> {
     this.clearSession();
 

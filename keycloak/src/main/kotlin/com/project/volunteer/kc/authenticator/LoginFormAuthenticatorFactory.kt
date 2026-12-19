@@ -1,5 +1,6 @@
 package com.project.volunteer.kc.authenticator
 
+import com.project.volunteer.kc.repository.BackendRepository
 import org.keycloak.Config
 import org.keycloak.authentication.Authenticator
 import org.keycloak.authentication.AuthenticatorFactory
@@ -14,7 +15,7 @@ private const val PROVIDER_ID = "credentials-login-form"
 class LoginFormAuthenticatorFactory : AuthenticatorFactory {
 
   override fun create(session: KeycloakSession?): Authenticator {
-    return LoginFormAuthenticator()
+    return LoginFormAuthenticator(BackendRepository.getInstance())
   }
 
   override fun init(config: Config.Scope?) {

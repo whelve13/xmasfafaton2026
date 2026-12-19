@@ -3,6 +3,7 @@ package com.project.volunteer.kc.repository
 import com.fasterxml.jackson.databind.DeserializationFeature
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
+import com.project.volunteer.kc.ConsumeLoginTokenRequest
 import com.project.volunteer.kc.LoginRequest
 import com.project.volunteer.kc.ResetPasswordRequest
 import com.project.volunteer.kc.UpdatePasswordRequest
@@ -172,6 +173,23 @@ class BackendRepository(
         .build()
 
     return executeOkCheckingRequest(request)
+  }
+
+  fun consumeLoginToken(token: String): VolunteerUser? {
+    val body =
+      MAPPER.writeValueAsString(
+        ConsumeLoginTokenRequest(token = token),
+      )
+
+    val request =
+      Request.Builder()
+        .url("$baseUrl/api/v1/users/auth/login-token/consume")
+        .post(
+          body.toRequestBody(JSON),
+        )
+        .build()
+
+    return executeUserRequest(request, "consumeLoginToken")
   }
 
   private fun executeUserRequest(

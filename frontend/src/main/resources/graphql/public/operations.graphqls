@@ -19,6 +19,17 @@ mutation ValidateRegistrationOtp($email: String!, $otp: String!) {
   }
 }
 
+mutation ConfirmRegistrationOtp($email: String!, $otp: String!) {
+  confirmRegistrationOtp(email: $email, otp: $otp) {
+    user {
+      id
+      email
+      status
+    }
+    loginToken
+  }
+}
+
 mutation ResendRegistrationOtp($email: String!) {
   resendRegistrationOtp(email: $email)
 }

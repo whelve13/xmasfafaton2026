@@ -14,6 +14,10 @@ data class LoginRequest(
   val password: String,
 )
 
+data class ConsumeLoginTokenRequest(
+  val token: String,
+)
+
 data class UpdatePasswordRequest(
   val userId: String,
   val currentPassword: String,

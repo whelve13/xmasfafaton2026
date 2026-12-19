@@ -54,9 +54,9 @@
     "semantic_hash": ""
   },
   "frontend/angular.json": {
-    "mtime": 1797682191.3222234,
-    "seen": 1797684264.6885667,
-    "ast_hash": "5017709066bc7b78bcd4e52aff5b2203",
+    "mtime": 1797690904.20091,
+    "seen": 1797692054.559328,
+    "ast_hash": "9e0549a56a88d61876c4fd7ca182bf08",
     "semantic_hash": ""
   },
   "frontend/codegen.private.ts": {
@@ -84,9 +84,9 @@
     "semantic_hash": ""
   },
   "frontend/package.json": {
-    "mtime": 1797682191.3222234,
-    "seen": 1797684264.6885667,
-    "ast_hash": "24338fe13c0aa4face6eae1bff6b8264",
+    "mtime": 1797690904.2019904,
+    "seen": 1797692054.559328,
+    "ast_hash": "b9bd88cd38a03a5efcf2664efa686c2e",
     "semantic_hash": ""
   },
   "frontend/proxy.conf.json": {
@@ -138,9 +138,9 @@
     "semantic_hash": ""
   },
   "frontend/src/app/app.routes.ts": {
-    "mtime": 1797682191.3404922,
-    "seen": 1797684264.6885667,
-    "ast_hash": "4dae729d5f4377c8e391ba1b5d19c123",
+    "mtime": 1797690904.206047,
+    "seen": 1797692054.559328,
+    "ast_hash": "4d2e41832ea3c369a5c8a6dbddee57b6",
     "semantic_hash": ""
   },
   "frontend/src/app/app.ts": {
@@ -150,9 +150,9 @@
     "semantic_hash": ""
   },
   "frontend/src/app/common/components/footer/footer.ts": {
-    "mtime": 1797682191.3404922,
-    "seen": 1797684264.6885667,
-    "ast_hash": "cd3c79011c06e1e646fc2d161009b1fd",
+    "mtime": 1797690904.2077987,
+    "seen": 1797692054.559328,
+    "ast_hash": "176ba142e1d176ee16b07268344b06fd",
     "semantic_hash": ""
   },
   "frontend/src/app/common/components/global-loader/global-loader.component.ts": {
@@ -174,15 +174,15 @@
     "semantic_hash": ""
   },
   "frontend/src/app/config/roles.config.ts": {
-    "mtime": 1797682191.3539603,
-    "seen": 1797684264.6885667,
-    "ast_hash": "9a8da75c5a3b6049a3912c40ec644458",
+    "mtime": 1797690904.2083206,
+    "seen": 1797692054.5750444,
+    "ast_hash": "513e74062d19775277b45fa7fd19ce01",
     "semantic_hash": ""
   },
   "frontend/src/app/config/routes.config.ts": {
-    "mtime": 1797682191.3539603,
-    "seen": 1797684264.6885667,
-    "ast_hash": "7573b8eb0efb903f6ae4610dfe021ad6",
+    "mtime": 1797690904.208849,
+    "seen": 1797692054.5750444,
+    "ast_hash": "07e0602f120a065e868f29116f6b68d7",
     "semantic_hash": ""
   },
   "frontend/src/app/core/api/auth.interceptor.ts": {
@@ -198,21 +198,21 @@
     "semantic_hash": ""
   },
   "frontend/src/app/core/graphql/services.private.ts": {
-    "mtime": 1797682191.3539603,
-    "seen": 1797684264.6885667,
+    "mtime": 1797692018.0274277,
+    "seen": 1797692054.5750444,
     "ast_hash": "b312b1a77dbd5bd1e10a21aee0d706e6",
     "semantic_hash": ""
   },
   "frontend/src/app/core/graphql/services.public.ts": {
-    "mtime": 1797682191.3539603,
-    "seen": 1797684264.6885667,
-    "ast_hash": "55844a50a64e3864e4d597df0e08f363",
+    "mtime": 1797691913.632147,
+    "seen": 1797692054.5750444,
+    "ast_hash": "ec52039b3028c7b509858ee3133ab0b5",
     "semantic_hash": ""
   },
   "frontend/src/app/core/graphql/types.ts": {
-    "mtime": 1797682191.3539603,
-    "seen": 1797684264.6885667,
-    "ast_hash": "f8474c2bb1a494dead4a078d475949f4",
+    "mtime": 1797691906.498054,
+    "seen": 1797692054.5750444,
+    "ast_hash": "f6a0ab601b58568c44a7b3ef682b073d",
     "semantic_hash": ""
   },
   "frontend/src/app/core/guards/auth.guard.ts": {
@@ -318,9 +318,9 @@
     "semantic_hash": ""
   },
   "frontend/src/app/pages/otp-confirmation/otp-confirmation.ts": {
-    "mtime": 1797682191.370023,
-    "seen": 1797684264.6885667,
-    "ast_hash": "e3488239364f943ef0915983ee9798a2",
+    "mtime": 1797691726.6743178,
+    "seen": 1797692054.5750444,
+    "ast_hash": "43fda3c5f8d3150619e2842cbe2879f8",
     "semantic_hash": ""
   },
   "frontend/src/app/pages/profile/edit-personal-details/edit-personal-details.ts": {
@@ -360,15 +360,15 @@
     "semantic_hash": ""
   },
   "frontend/src/app/service/auth.service.ts": {
-    "mtime": 1797682191.3857007,
-    "seen": 1797684264.6885667,
-    "ast_hash": "9abe7b1b05cbe0cba629e6b9d00f990b",
+    "mtime": 1797691726.6007695,
+    "seen": 1797692054.5750444,
+    "ast_hash": "f76e3799a4f13ceb03fb38d938928479",
     "semantic_hash": ""
   },
   "frontend/src/app/service/current-user-loader.service.ts": {
-    "mtime": 1797682191.3857007,
-    "seen": 1797684264.6885667,
-    "ast_hash": "6437f300bea9cebcaa7985bbaf937b47",
+    "mtime": 1797690904.2185667,
+    "seen": 1797692054.5750444,
+    "ast_hash": "796d9fbcb276fbbd909453f257747a93",
     "semantic_hash": ""
   },
   "frontend/src/app/service/enrollment.service.ts": {
@@ -396,21 +396,21 @@
     "semantic_hash": ""
   },
   "frontend/src/environments/environment.prod.ts": {
-    "mtime": 1797682191.3857007,
-    "seen": 1797684264.6885667,
-    "ast_hash": "ec59359c836ef246ebbfd1b04df5fd02",
+    "mtime": 1797690904.2190616,
+    "seen": 1797692054.5750444,
+    "ast_hash": "440bd65a563426fa4a8d293fb10f972d",
     "semantic_hash": ""
   },
   "frontend/src/environments/environment.test.ts": {
-    "mtime": 1797682191.3857007,
-    "seen": 1797684264.6885667,
-    "ast_hash": "561e05b67ef09119f0469fef3c9cd4b8",
+    "mtime": 1797690904.2196815,
+    "seen": 1797692054.5750444,
+    "ast_hash": "ace761f283529fc30b51c8edf571d846",
     "semantic_hash": ""
   },
   "frontend/src/environments/environment.ts": {
-    "mtime": 1797682191.3857007,
-    "seen": 1797684264.6885667,
-    "ast_hash": "094468048f3e685e21b8c58fee22cc3c",
+    "mtime": 1797690904.2207396,
+    "seen": 1797692054.5750444,
+    "ast_hash": "51a80ff684374b5c223a4abd92e858c5",
     "semantic_hash": ""
   },
   "frontend/src/main.server.ts": {
@@ -516,9 +516,9 @@
     "semantic_hash": ""
   },
   "backend/src/main/kotlin/com/project/volunteer/config/GoogleDriveConfiguration.kt": {
-    "mtime": 1797682191.2681825,
-    "seen": 1797684264.6885667,
-    "ast_hash": "9e356b8420a5d6d4f34e1723f17af7b4",
+    "mtime": 1797690904.1483116,
+    "seen": 1797692054.5435731,
+    "ast_hash": "534666965367499c9c0bf8007104dd27",
     "semantic_hash": ""
   },
   "backend/src/main/kotlin/com/project/volunteer/config/LanguageApi.kt": {
@@ -534,9 +534,9 @@
     "semantic_hash": ""
   },
   "backend/src/main/kotlin/com/project/volunteer/config/SecurityConfig.kt": {
-    "mtime": 1797682191.2681825,
-    "seen": 1797684264.6885667,
-    "ast_hash": "303b3b5ff97cab5264e56cdd11229dcc",
+    "mtime": 1797690904.1488724,
+    "seen": 1797692054.5435731,
+    "ast_hash": "214c75bd9ada88bbf88039c980ecd962",
     "semantic_hash": ""
   },
   "backend/src/main/kotlin/com/project/volunteer/config/StorageConfig.kt": {
@@ -756,8 +756,8 @@
     "semantic_hash": ""
   },
   "backend/src/main/kotlin/com/project/volunteer/notification/service/EmailServiceImpl.kt": {
-    "mtime": 1797684238.786491,
-    "seen": 1797684264.6885667,
+    "mtime": 1797690904.1499448,
+    "seen": 1797692054.559328,
     "ast_hash": "9981c731b862409c5f5e28a15ee393a0",
     "semantic_hash": ""
   },
@@ -810,9 +810,9 @@
     "semantic_hash": ""
   },
   "backend/src/main/kotlin/com/project/volunteer/storage/service/LocalStorageService.kt": {
-    "mtime": 1797682191.298319,
-    "seen": 1797684264.6885667,
-    "ast_hash": "c5abcd035b18dd4ed1d68370eebbfd2c",
+    "mtime": 1797690904.1753423,
+    "seen": 1797692054.559328,
+    "ast_hash": "d3dfc3595cdcbf6d4dd1bb2f5a47f865",
     "semantic_hash": ""
   },
   "backend/src/main/kotlin/com/project/volunteer/storage/service/StorageService.kt": {
@@ -822,9 +822,9 @@
     "semantic_hash": ""
   },
   "backend/src/main/kotlin/com/project/volunteer/storage/service/StorageServiceImpl.kt": {
-    "mtime": 1797682191.3003256,
-    "seen": 1797684264.6885667,
-    "ast_hash": "4320f2709abf466a1091be3fda5eca83",
+    "mtime": 1797690904.1753423,
+    "seen": 1797692054.559328,
+    "ast_hash": "88b2dc3fc133f8673c983d8b4bfba8ae",
     "semantic_hash": ""
   },
   "backend/src/main/kotlin/com/project/volunteer/twoFactor/Exceptions.kt": {
@@ -876,9 +876,9 @@
     "semantic_hash": ""
   },
   "backend/src/main/kotlin/com/project/volunteer/users/Entity.kt": {
-    "mtime": 1797682191.3043387,
-    "seen": 1797684264.6885667,
-    "ast_hash": "be93de1565169240ef049cf843be4a2f",
+    "mtime": 1797691694.0842094,
+    "seen": 1797692054.559328,
+    "ast_hash": "e1cdfe0853b6a0f54a8c51ecaaa8cfdb",
     "semantic_hash": ""
   },
   "backend/src/main/kotlin/com/project/volunteer/users/Exceptions.kt": {
@@ -894,21 +894,21 @@
     "semantic_hash": ""
   },
   "backend/src/main/kotlin/com/project/volunteer/users/Model.kt": {
-    "mtime": 1797682191.3043387,
-    "seen": 1797684264.6885667,
-    "ast_hash": "78467732ef664681c3f875f025f74a22",
+    "mtime": 1797691694.1173687,
+    "seen": 1797692054.559328,
+    "ast_hash": "acc6e9fafcfe84c6c3bc2058dfab35d8",
     "semantic_hash": ""
   },
   "backend/src/main/kotlin/com/project/volunteer/users/controller/UserController.kt": {
-    "mtime": 1797682191.3043387,
-    "seen": 1797684264.6885667,
-    "ast_hash": "492dd7dfec3dbfd9b62c3e8fd9c71d5e",
+    "mtime": 1797691706.578121,
+    "seen": 1797692054.559328,
+    "ast_hash": "f6b89e7260c0bcddbdf08a4387ba31b7",
     "semantic_hash": ""
   },
   "backend/src/main/kotlin/com/project/volunteer/users/controller/UserGraphQlController.kt": {
-    "mtime": 1797682191.3063455,
-    "seen": 1797684264.6885667,
-    "ast_hash": "ef7c86049cc6b5b0c1abfd9547682592",
+    "mtime": 1797691923.619545,
+    "seen": 1797692054.559328,
+    "ast_hash": "122da84640c8c22b566fc34a65432e59",
     "semantic_hash": ""
   },
   "backend/src/main/kotlin/com/project/volunteer/users/repository/UserRepository.kt": {
@@ -918,15 +918,15 @@
     "semantic_hash": ""
   },
   "backend/src/main/kotlin/com/project/volunteer/users/service/UserService.kt": {
-    "mtime": 1797682191.3063455,
-    "seen": 1797684264.6885667,
-    "ast_hash": "001e2374793ca53efe1d0e64585c1599",
+    "mtime": 1797691698.365296,
+    "seen": 1797692054.559328,
+    "ast_hash": "5d56897c43da116702c11b5f57fc82f1",
     "semantic_hash": ""
   },
   "backend/src/main/kotlin/com/project/volunteer/users/service/UserServiceImpl.kt": {
-    "mtime": 1797682191.3063455,
-    "seen": 1797684264.6885667,
-    "ast_hash": "347cf196e26d7f8990d31503231577b8",
+    "mtime": 1797691706.5199213,
+    "seen": 1797692054.559328,
+    "ast_hash": "c61d825ebd235d65bfef6bfa56aca14c",
     "semantic_hash": ""
   },
   "backend/src/test/kotlin/com/project/volunteer/ApplicationTests.kt": {
@@ -936,9 +936,9 @@
     "semantic_hash": ""
   },
   "AGENTS.md": {
-    "mtime": 1797682191.243149,
-    "seen": 1797684264.6885667,
-    "ast_hash": "dd470684eb4790af681efcde4218559e",
+    "mtime": 1797690904.1450574,
+    "seen": 1797692054.5750444,
+    "ast_hash": "244f6a3991d40112d4137534eae4cedf",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
@@ -948,9 +948,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1797682191.243149,
-    "seen": 1797684264.6885667,
-    "ast_hash": "ad2915f54bb981d4e3c6cd907f24f144",
+    "mtime": 1797690904.14666,
+    "seen": 1797692054.5750444,
+    "ast_hash": "0eacffba296b58e003bc4edc721680c1",
     "semantic_hash": ""
   },
   "backend/.github/workflows/ci.yml": {
@@ -972,15 +972,15 @@
     "semantic_hash": ""
   },
   "backend/src/main/resources/application-local.yml": {
-    "mtime": 1797682191.3063455,
-    "seen": 1797684264.6885667,
-    "ast_hash": "bc9cadd0dec2dc0616d7a534569f8c3d",
+    "mtime": 1797690904.1794622,
+    "seen": 1797692054.559328,
+    "ast_hash": "61c8d106b4f079d14bbdddbd01b84ef5",
     "semantic_hash": ""
   },
   "backend/src/main/resources/application-prod.yml": {
-    "mtime": 1797682191.3063455,
-    "seen": 1797684264.6885667,
-    "ast_hash": "b30ead45edab1dad1fb986544be4d04a",
+    "mtime": 1797691689.3444054,
+    "seen": 1797692054.559328,
+    "ast_hash": "472e8b187dfbbe038abdf8f6e647139d",
     "semantic_hash": ""
   },
   "backend/src/main/resources/application-test.yml": {
@@ -990,9 +990,9 @@
     "semantic_hash": ""
   },
   "backend/src/main/resources/application.yml": {
-    "mtime": 1797684238.6897893,
-    "seen": 1797684264.6885667,
-    "ast_hash": "ebb32c6be54c99c7a4f2030b07e3f4a7",
+    "mtime": 1797690904.1814668,
+    "seen": 1797692054.559328,
+    "ast_hash": "631f52d0b81db0d54725fa0ae3244bfe",
     "semantic_hash": ""
   },
   "compose.yaml": {
@@ -1020,9 +1020,9 @@
     "semantic_hash": ""
   },
   "frontend/src/app/common/components/footer/footer.html": {
-    "mtime": 1797682191.3404922,
-    "seen": 1797684264.6885667,
-    "ast_hash": "9f5bc88d43dd68d7fe8fa4068c855ec5",
+    "mtime": 1797690904.2067459,
+    "seen": 1797692054.5750444,
+    "ast_hash": "f257560d5c91f16e0e128ad2946f6a1b",
     "semantic_hash": ""
   },
   "frontend/src/app/common/components/global-loader/global-loader.component.html": {
@@ -1290,9 +1290,9 @@
     "semantic_hash": ""
   },
   "keycloak/src/main/kotlin/com/project/volunteer/kc/Models.kt": {
-    "mtime": 1797682191.4332767,
-    "seen": 1797684264.6885667,
-    "ast_hash": "29a11ec74e48095d20e660a60992193a",
+    "mtime": 1797691720.2242894,
+    "seen": 1797692054.5750444,
+    "ast_hash": "412b4d494d303d087038b2abfe86e5b4",
     "semantic_hash": ""
   },
   "keycloak/src/main/kotlin/com/project/volunteer/kc/authenticator/ForgotPasswordAuthenticator.kt": {
@@ -1308,15 +1308,15 @@
     "semantic_hash": ""
   },
   "keycloak/src/main/kotlin/com/project/volunteer/kc/authenticator/LoginFormAuthenticator.kt": {
-    "mtime": 1797682191.4332767,
-    "seen": 1797684264.6885667,
-    "ast_hash": "fdb2d6a6696d9813dad52bab5f59ac2e",
+    "mtime": 1797691720.3393302,
+    "seen": 1797692054.5750444,
+    "ast_hash": "ecd470407a57f5d107a03fb38143675f",
     "semantic_hash": ""
   },
   "keycloak/src/main/kotlin/com/project/volunteer/kc/authenticator/LoginFormAuthenticatorFactory.kt": {
-    "mtime": 1797682191.4332767,
-    "seen": 1797684264.6885667,
-    "ast_hash": "52d727544fc8f58407511d2277659d2d",
+    "mtime": 1797691726.263745,
+    "seen": 1797692054.5750444,
+    "ast_hash": "1a68be9a88841f2b221f2b30ce052dff",
     "semantic_hash": ""
   },
   "keycloak/src/main/kotlin/com/project/volunteer/kc/authenticator/ResetCredentialsAuthenticator.kt": {
@@ -1356,9 +1356,9 @@
     "semantic_hash": ""
   },
   "keycloak/src/main/kotlin/com/project/volunteer/kc/repository/BackendRepository.kt": {
-    "mtime": 1797682191.4332767,
-    "seen": 1797684264.6885667,
-    "ast_hash": "5c4f41cc903db60f52ab990b3a4519db",
+    "mtime": 1797691720.2845662,
+    "seen": 1797692054.5750444,
+    "ast_hash": "d0a2cf3e3c8c13953a1f8b3064feeeb2",
     "semantic_hash": ""
   },
   "keycloak/src/main/kotlin/com/project/volunteer/kc/repository/CommonModels.kt": {
@@ -1380,15 +1380,381 @@
     "semantic_hash": ""
   },
   "COORDINATION.md": {
-    "mtime": 1797682482.3973334,
-    "seen": 1797684264.6885667,
-    "ast_hash": "fe3fabd890f70ee723bd387f7dc71432",
+    "mtime": 1797690904.1461258,
+    "seen": 1797692054.5750444,
+    "ast_hash": "2b0cc5bf8d8805b475bc5f0984808289",
     "semantic_hash": ""
   },
   "GEMINI.md": {
     "mtime": 1797682482.4067113,
     "seen": 1797684264.6885667,
     "ast_hash": "6d3bdf3a14a3c1a1233bf70157e78741",
+    "semantic_hash": ""
+  },
+  ".github/workflows/build-apk.yml": {
+    "mtime": 1797690904.1434712,
+    "seen": 1797692054.5435731,
+    "ast_hash": "11ba256136018e7a829bdda17a4de36b",
+    "semantic_hash": ""
+  },
+  "backend/src/main/kotlin/com/project/volunteer/shifts/contracts/Intake.kt": {
+    "mtime": 1797690904.1510355,
+    "seen": 1797692054.559328,
+    "ast_hash": "782ca10cd0fb725115bf27c71f5ba4a2",
+    "semantic_hash": ""
+  },
+  "backend/src/main/kotlin/com/project/volunteer/shifts/intake/Availability.kt": {
+    "mtime": 1797690904.1521373,
+    "seen": 1797692054.559328,
+    "ast_hash": "7a889886981fdab94482993fbdfb1aa8",
+    "semantic_hash": ""
+  },
+  "backend/src/main/kotlin/com/project/volunteer/shifts/intake/Csv.kt": {
+    "mtime": 1797690904.1526656,
+    "seen": 1797692054.559328,
+    "ast_hash": "77ce701722a12a9073d6d2f3783d5390",
+    "semantic_hash": ""
+  },
+  "backend/src/main/kotlin/com/project/volunteer/shifts/intake/ImportService.kt": {
+    "mtime": 1797690904.1531904,
+    "seen": 1797692054.559328,
+    "ast_hash": "4607e30bd8be0a37276084f933be06b1",
+    "semantic_hash": ""
+  },
+  "backend/src/main/kotlin/com/project/volunteer/shifts/intake/Intake.kt": {
+    "mtime": 1797690904.153751,
+    "seen": 1797692054.559328,
+    "ast_hash": "0eaee6a490a758ff4c877c26364b5c97",
+    "semantic_hash": ""
+  },
+  "backend/src/main/kotlin/com/project/volunteer/shifts/intake/IntakeConfiguration.kt": {
+    "mtime": 1797690904.1542783,
+    "seen": 1797692054.559328,
+    "ast_hash": "5725a1fd6e452b99c8ceb8d3565a2012",
+    "semantic_hash": ""
+  },
+  "backend/src/main/kotlin/com/project/volunteer/shifts/intake/IntakeController.kt": {
+    "mtime": 1797690904.154809,
+    "seen": 1797692054.559328,
+    "ast_hash": "af5057e38437aa5a42d28d95b1b634ef",
+    "semantic_hash": ""
+  },
+  "backend/src/main/kotlin/com/project/volunteer/shifts/intake/IssuesExport.kt": {
+    "mtime": 1797690904.154809,
+    "seen": 1797692054.559328,
+    "ast_hash": "c0d410e7ea02488b387fa17b366912f2",
+    "semantic_hash": ""
+  },
+  "backend/src/main/kotlin/com/project/volunteer/shifts/intake/MongoIntakeStore.kt": {
+    "mtime": 1797690904.154809,
+    "seen": 1797692054.559328,
+    "ast_hash": "aad0bb4edcd34476c291911f7b2b5a26",
+    "semantic_hash": ""
+  },
+  "backend/src/main/kotlin/com/project/volunteer/shifts/intake/People.kt": {
+    "mtime": 1797690904.154809,
+    "seen": 1797692054.559328,
+    "ast_hash": "12c42318f083feeb150a3d3abb97fdda",
+    "semantic_hash": ""
+  },
+  "backend/src/main/kotlin/com/project/volunteer/shifts/intake/Reconcile.kt": {
+    "mtime": 1797690904.154809,
+    "seen": 1797692054.559328,
+    "ast_hash": "c18f2e9bc9ad66e177642c568c7ec15f",
+    "semantic_hash": ""
+  },
+  "backend/src/main/kotlin/com/project/volunteer/shifts/planner/Access.kt": {
+    "mtime": 1797690904.154809,
+    "seen": 1797692054.559328,
+    "ast_hash": "d53573ea759c34f56f2e577571722fed",
+    "semantic_hash": ""
+  },
+  "backend/src/main/kotlin/com/project/volunteer/shifts/planner/Attendance.kt": {
+    "mtime": 1797690904.1607394,
+    "seen": 1797692054.559328,
+    "ast_hash": "8abfc462a75f80f4513f14fe080a05bc",
+    "semantic_hash": ""
+  },
+  "backend/src/main/kotlin/com/project/volunteer/shifts/planner/Generator.kt": {
+    "mtime": 1797690904.1610434,
+    "seen": 1797692054.559328,
+    "ast_hash": "9c712b35bf096a7ad934e160d56f0195",
+    "semantic_hash": ""
+  },
+  "backend/src/main/kotlin/com/project/volunteer/shifts/planner/Hours.kt": {
+    "mtime": 1797690904.1610434,
+    "seen": 1797692054.559328,
+    "ast_hash": "de29d140f7ce6af117a292b118e61095",
+    "semantic_hash": ""
+  },
+  "backend/src/main/kotlin/com/project/volunteer/shifts/planner/Labels.kt": {
+    "mtime": 1797690904.161777,
+    "seen": 1797692054.559328,
+    "ast_hash": "470bd9ee0befa7cc23b14a2ea1ee16fe",
+    "semantic_hash": ""
+  },
+  "backend/src/main/kotlin/com/project/volunteer/shifts/planner/Model.kt": {
+    "mtime": 1797690904.1628423,
+    "seen": 1797692054.559328,
+    "ast_hash": "fd164aa4b0f30633a893e7f47389b27b",
+    "semantic_hash": ""
+  },
+  "backend/src/main/kotlin/com/project/volunteer/shifts/planner/Plan.kt": {
+    "mtime": 1797690904.1645455,
+    "seen": 1797692054.559328,
+    "ast_hash": "e595681908e81ebae5a5c7811e42a7dd",
+    "semantic_hash": ""
+  },
+  "backend/src/main/kotlin/com/project/volunteer/shifts/planner/PlanController.kt": {
+    "mtime": 1797690904.1655471,
+    "seen": 1797692054.559328,
+    "ast_hash": "94f1b4cea49fd0086749567833605d8a",
+    "semantic_hash": ""
+  },
+  "backend/src/main/kotlin/com/project/volunteer/shifts/planner/PlanService.kt": {
+    "mtime": 1797690904.1665468,
+    "seen": 1797692054.559328,
+    "ast_hash": "88b97a33a53fb35ef80dc4f6ea823877",
+    "semantic_hash": ""
+  },
+  "backend/src/main/kotlin/com/project/volunteer/shifts/planner/PlannerConfiguration.kt": {
+    "mtime": 1797690904.1665468,
+    "seen": 1797692054.559328,
+    "ast_hash": "da6d19961c561fa6efcbab2d73dbd8a7",
+    "semantic_hash": ""
+  },
+  "backend/src/main/kotlin/com/project/volunteer/shifts/planner/Publication.kt": {
+    "mtime": 1797690904.1675467,
+    "seen": 1797692054.559328,
+    "ast_hash": "171ba64ad117bd556c4da423fc136379",
+    "semantic_hash": ""
+  },
+  "backend/src/main/kotlin/com/project/volunteer/shifts/planner/Roster.kt": {
+    "mtime": 1797690904.1716292,
+    "seen": 1797692054.559328,
+    "ast_hash": "f75b0f292adb64638f51a84c09c2161d",
+    "semantic_hash": ""
+  },
+  "backend/src/main/kotlin/com/project/volunteer/shifts/planner/Rules.kt": {
+    "mtime": 1797690904.172624,
+    "seen": 1797692054.559328,
+    "ast_hash": "0b0e2383d15ec4bb9ae1220bb1008389",
+    "semantic_hash": ""
+  },
+  "backend/src/main/kotlin/com/project/volunteer/shifts/planner/Stores.kt": {
+    "mtime": 1797690904.1736288,
+    "seen": 1797692054.559328,
+    "ast_hash": "ac19db895f4d5e6cf0be7598adfd2740",
+    "semantic_hash": ""
+  },
+  "backend/src/main/kotlin/com/project/volunteer/shifts/planner/Views.kt": {
+    "mtime": 1797690904.1744685,
+    "seen": 1797692054.559328,
+    "ast_hash": "133708973e4faa423a3f8ca3920b4978",
+    "semantic_hash": ""
+  },
+  "backend/src/test/kotlin/com/project/volunteer/shifts/intake/AvailabilityTableTest.kt": {
+    "mtime": 1797690904.1834638,
+    "seen": 1797692054.559328,
+    "ast_hash": "c672fe1e804c9deda80754af72fdf3d9",
+    "semantic_hash": ""
+  },
+  "backend/src/test/kotlin/com/project/volunteer/shifts/intake/CsvRobustnessTest.kt": {
+    "mtime": 1797690904.1834638,
+    "seen": 1797692054.559328,
+    "ast_hash": "1cb1e5646c7fba99dfbbe84ed02b2fb8",
+    "semantic_hash": ""
+  },
+  "backend/src/test/kotlin/com/project/volunteer/shifts/intake/DuplicateDetectionTest.kt": {
+    "mtime": 1797690904.1844633,
+    "seen": 1797692054.559328,
+    "ast_hash": "3d59f3bda910e0abe93b1696a6a60fbd",
+    "semantic_hash": ""
+  },
+  "backend/src/test/kotlin/com/project/volunteer/shifts/intake/ImportIntegrityTest.kt": {
+    "mtime": 1797690904.1854644,
+    "seen": 1797692054.559328,
+    "ast_hash": "a610e2f024309acd03a8e257c7169fde",
+    "semantic_hash": ""
+  },
+  "backend/src/test/kotlin/com/project/volunteer/shifts/intake/IntakeGoldenTest.kt": {
+    "mtime": 1797690904.1854644,
+    "seen": 1797692054.559328,
+    "ast_hash": "5eaa5bc53f74af8139e479b85597050b",
+    "semantic_hash": ""
+  },
+  "backend/src/test/kotlin/com/project/volunteer/shifts/intake/IntakeHttpTest.kt": {
+    "mtime": 1797690904.1884618,
+    "seen": 1797692054.559328,
+    "ast_hash": "451e9d8a73bf753952202b500e4daa7e",
+    "semantic_hash": ""
+  },
+  "backend/src/test/kotlin/com/project/volunteer/shifts/intake/IntakeTest.kt": {
+    "mtime": 1797690904.1884618,
+    "seen": 1797692054.559328,
+    "ast_hash": "e0b0a7fbeed396edc225fc5cbb12c06f",
+    "semantic_hash": ""
+  },
+  "backend/src/test/kotlin/com/project/volunteer/shifts/intake/IssuesExportTest.kt": {
+    "mtime": 1797690904.1894777,
+    "seen": 1797692054.559328,
+    "ast_hash": "075d65e6a852495c14aced1f8b0ec8e2",
+    "semantic_hash": ""
+  },
+  "backend/src/test/kotlin/com/project/volunteer/shifts/intake/MongoIntegrationTest.kt": {
+    "mtime": 1797690904.190461,
+    "seen": 1797692054.559328,
+    "ast_hash": "79e2133def3d331acdf884d129c12786",
+    "semantic_hash": ""
+  },
+  "backend/src/test/kotlin/com/project/volunteer/shifts/intake/PlannerIntegrationTest.kt": {
+    "mtime": 1797690904.190461,
+    "seen": 1797692054.559328,
+    "ast_hash": "9ef0dc181a45e8ef61414bbfc0d1d93a",
+    "semantic_hash": ""
+  },
+  "backend/src/test/kotlin/com/project/volunteer/shifts/intake/ReimportTest.kt": {
+    "mtime": 1797690904.1912594,
+    "seen": 1797692054.559328,
+    "ast_hash": "7d4bf142255cb2cb442fdae27455ac8e",
+    "semantic_hash": ""
+  },
+  "backend/src/test/kotlin/com/project/volunteer/shifts/planner/Fixtures.kt": {
+    "mtime": 1797690904.1924007,
+    "seen": 1797692054.559328,
+    "ast_hash": "e3d8553ef0aee199f7862f7af15d885f",
+    "semantic_hash": ""
+  },
+  "backend/src/test/kotlin/com/project/volunteer/shifts/planner/PlanHttpTest.kt": {
+    "mtime": 1797690904.193384,
+    "seen": 1797692054.559328,
+    "ast_hash": "7a5ea36e8d13f86cf137cf24feaaa8a4",
+    "semantic_hash": ""
+  },
+  "backend/src/test/kotlin/com/project/volunteer/shifts/planner/PlanServiceTest.kt": {
+    "mtime": 1797690904.193384,
+    "seen": 1797692054.559328,
+    "ast_hash": "2f9d09707f1066b0c44945c996a88255",
+    "semantic_hash": ""
+  },
+  "backend/src/test/kotlin/com/project/volunteer/shifts/planner/PlannerTest.kt": {
+    "mtime": 1797690904.1943839,
+    "seen": 1797692054.559328,
+    "ast_hash": "850f35b763c7f7accc6fe9795de1758e",
+    "semantic_hash": ""
+  },
+  "backend/src/test/kotlin/com/project/volunteer/users/service/RegistrationAutoLoginTest.kt": {
+    "mtime": 1797692017.693387,
+    "seen": 1797692054.559328,
+    "ast_hash": "d951326ed87a78582442cb4ada950242",
+    "semantic_hash": ""
+  },
+  "fixtures/golden/people.json": {
+    "mtime": 1797690904.1943839,
+    "seen": 1797692054.559328,
+    "ast_hash": "43584c10a6b671beb851e5701160b5af",
+    "semantic_hash": ""
+  },
+  "fixtures/golden/preview.json": {
+    "mtime": 1797690904.1953838,
+    "seen": 1797692054.559328,
+    "ast_hash": "0774cbfb41bc2e7cb98e1dca0fc3de79",
+    "semantic_hash": ""
+  },
+  "fixtures/golden/shifts-real.json": {
+    "mtime": 1797690904.1953838,
+    "seen": 1797692054.559328,
+    "ast_hash": "d106a63f60de0e116ceb24d272cb151f",
+    "semantic_hash": ""
+  },
+  "fixtures/golden/shifts-shortage.json": {
+    "mtime": 1797690904.1963925,
+    "seen": 1797692054.559328,
+    "ast_hash": "86bda62aaee0b8e3372191203b64fd47",
+    "semantic_hash": ""
+  },
+  "fixtures/golden/shifts.json": {
+    "mtime": 1797690904.1963925,
+    "seen": 1797692054.559328,
+    "ast_hash": "72fdde5d0cc58ecf5d22fcbca88b89ba",
+    "semantic_hash": ""
+  },
+  "frontend/capacitor.config.ts": {
+    "mtime": 1797690904.2014523,
+    "seen": 1797692054.559328,
+    "ast_hash": "57c8ce206630ae96ed8d9c2ab00118c3",
+    "semantic_hash": ""
+  },
+  "frontend/src/app/pages/public-schedule/public-schedule.ts": {
+    "mtime": 1797690904.2104514,
+    "seen": 1797692054.5750444,
+    "ast_hash": "aa95992c09eefc08fa1c4f5abc92eb2a",
+    "semantic_hash": ""
+  },
+  "frontend/src/app/pages/shift-planning/check-in/check-in.ts": {
+    "mtime": 1797690904.2115433,
+    "seen": 1797692054.5750444,
+    "ast_hash": "34d26f1cc74ce8a1b1afaad5720a7850",
+    "semantic_hash": ""
+  },
+  "frontend/src/app/pages/shift-planning/import/import.ts": {
+    "mtime": 1797690904.2126844,
+    "seen": 1797692054.5750444,
+    "ast_hash": "5ace9ec280e8f2f6fc1cbcf252b73a62",
+    "semantic_hash": ""
+  },
+  "frontend/src/app/pages/shift-planning/shifts/shifts.ts": {
+    "mtime": 1797690904.2132146,
+    "seen": 1797692054.5750444,
+    "ast_hash": "4fe2a8e23bef34c51b222b64ca0b6fc3",
+    "semantic_hash": ""
+  },
+  "frontend/src/app/pages/shifts/intake/intake.spec.ts": {
+    "mtime": 1797690904.2160246,
+    "seen": 1797692054.5750444,
+    "ast_hash": "14383fc14ec4553af2c5b8aef3780d10",
+    "semantic_hash": ""
+  },
+  "frontend/src/app/pages/shifts/intake/intake.ts": {
+    "mtime": 1797690904.216561,
+    "seen": 1797692054.5750444,
+    "ast_hash": "7a0281cbe38a82a1d811b4e65ab7b901",
+    "semantic_hash": ""
+  },
+  "frontend/src/app/pages/shifts/intake/labels.ro.ts": {
+    "mtime": 1797690904.216561,
+    "seen": 1797692054.5750444,
+    "ast_hash": "d3824389c32e811a5e30cdb173eeb024",
+    "semantic_hash": ""
+  },
+  "frontend/src/app/pages/shifts/intake/routes.ts": {
+    "mtime": 1797690904.216561,
+    "seen": 1797692054.5750444,
+    "ast_hash": "045588492cf21127458f9eb3c97f67d9",
+    "semantic_hash": ""
+  },
+  "keycloak/realm/volunteer-realm.json": {
+    "mtime": 1797690904.2535748,
+    "seen": 1797692054.5750444,
+    "ast_hash": "ba314a6ccefd3b10610e2c5a723fad05",
+    "semantic_hash": ""
+  },
+  "fixtures/intake/README.md": {
+    "mtime": 1797690904.197383,
+    "seen": 1797692054.5750444,
+    "ast_hash": "c50b6467c84c1007ee4b4eebf9106579",
+    "semantic_hash": ""
+  },
+  "fixtures/planner/README.md": {
+    "mtime": 1797690904.198317,
+    "seen": 1797692054.5750444,
+    "ast_hash": "b149f9ed5d685f5ca089b3c23b871242",
+    "semantic_hash": ""
+  },
+  "frontend/src/app/pages/shifts/intake/intake.html": {
+    "mtime": 1797690904.2149737,
+    "seen": 1797692054.590953,
+    "ast_hash": "5b9c0be56548350de5045d69c0e540ed",
     "semantic_hash": ""
   },
   "frontend/package-lock.json": {
@@ -1398,9 +1764,9 @@
     "semantic_hash": ""
   },
   "frontend/pnpm-lock.yaml": {
-    "mtime": 1797682191.3382354,
-    "seen": 1797684264.6885667,
-    "ast_hash": "64dd94fabb2c6cc2f27e3da23cba3fac",
+    "mtime": 1797691970.4162855,
+    "seen": 1797692054.590953,
+    "ast_hash": "882c05cb84db44665357b0acd9b80218",
     "semantic_hash": ""
   }
 }

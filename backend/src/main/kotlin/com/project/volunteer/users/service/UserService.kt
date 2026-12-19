@@ -4,6 +4,7 @@ import com.project.volunteer.config.LanguageApi
 import com.project.volunteer.users.CreateUserApi
 import com.project.volunteer.users.LoginResponseApi
 import com.project.volunteer.users.LoginUserApi
+import com.project.volunteer.users.RegistrationConfirmationApi
 import com.project.volunteer.users.UpdatePasswordApi
 import com.project.volunteer.users.UpdateUserApi
 import com.project.volunteer.users.UserApi
@@ -54,6 +55,13 @@ interface UserService {
         email: String,
         otp: String
     ): UserApi
+
+    fun confirmRegistrationOtp(
+        email: String,
+        otp: String
+    ): RegistrationConfirmationApi
+
+    fun consumeLoginToken(token: String): UserApi
 
     fun resendRegistrationOtp(
         email: String,
