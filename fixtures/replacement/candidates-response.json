@@ -1,0 +1,108 @@
+{
+  "withRecommendations": {
+    "eventId": "E-DEMO",
+    "shift": { "shiftId": "S1", "day": "SAT", "start": "09:00", "end": "12:00", "post": "Înregistrare", "min": 3, "max": 3 },
+    "replacementNeeded": true,
+    "remainingReplacementNeed": 1,
+    "totalEligible": 3,
+    "returnedCount": 3,
+    "message": null,
+    "candidates": [
+      {
+        "personId": "p_elena",
+        "label": "Elena",
+        "preferredPostMatch": true,
+        "assignedMinutes": 0,
+        "assignedShiftCount": 0,
+        "reasons": [
+          { "code": "AVAILABLE_FULL_SHIFT", "label": "Disponibil pe întreaga tură" },
+          { "code": "PREFERRED_POST_MATCH", "label": "Preferă acest post" },
+          { "code": "NO_OVERLAPPING_SHIFTS", "label": "Nu are ture suprapuse" },
+          { "code": "NO_PRIOR_ASSIGNMENTS", "label": "Nu are alte ture repartizate" }
+        ]
+      },
+      {
+        "personId": "p_radu",
+        "label": "Radu",
+        "preferredPostMatch": true,
+        "assignedMinutes": 180,
+        "assignedShiftCount": 1,
+        "reasons": [
+          { "code": "AVAILABLE_FULL_SHIFT", "label": "Disponibil pe întreaga tură" },
+          { "code": "PREFERRED_POST_MATCH", "label": "Preferă acest post" },
+          { "code": "NO_OVERLAPPING_SHIFTS", "label": "Nu are ture suprapuse" }
+        ]
+      },
+      {
+        "personId": "p_dan",
+        "label": "Dan",
+        "preferredPostMatch": false,
+        "assignedMinutes": 0,
+        "assignedShiftCount": 0,
+        "reasons": [
+          { "code": "AVAILABLE_FULL_SHIFT", "label": "Disponibil pe întreaga tură" },
+          { "code": "NO_OVERLAPPING_SHIFTS", "label": "Nu are ture suprapuse" },
+          { "code": "NO_PRIOR_ASSIGNMENTS", "label": "Nu are alte ture repartizate" }
+        ]
+      }
+    ],
+    "coverage": {
+      "eventId": "E-DEMO",
+      "shift": { "shiftId": "S1", "day": "SAT", "start": "09:00", "end": "12:00", "post": "Înregistrare", "min": 3, "max": 3 },
+      "minRequired": 3,
+      "maxAllowed": 3,
+      "originallyAssigned": 3,
+      "presentCount": 2,
+      "lateCount": 0,
+      "absentCount": 1,
+      "pendingCount": 0,
+      "confirmedReplacements": 0,
+      "replacementsAwaitingCheckIn": 0,
+      "actualAttendanceCount": 2,
+      "expectedEffectiveStaffing": 2,
+      "schedulingShortage": 0,
+      "absenceInducedShortage": 1,
+      "remainingReplacementNeed": 1,
+      "shortageType": "ABSENCE_SHORTAGE",
+      "actualCoveragePercent": 67,
+      "plannedCoveragePercent": 100,
+      "uncoveredAbsentVolunteers": [{ "personId": "p_alex", "label": "Alex" }],
+      "intakeRevision": 1,
+      "planVersion": 1
+    }
+  },
+  "noCandidatesAvailable": {
+    "eventId": "E-DEMO",
+    "shift": { "shiftId": "S5", "day": "SUN", "start": "18:00", "end": "20:00", "post": "Demontare", "min": 1, "max": 1 },
+    "replacementNeeded": true,
+    "remainingReplacementNeed": 1,
+    "totalEligible": 0,
+    "returnedCount": 0,
+    "message": "Nu există voluntari disponibili pentru această tură.",
+    "candidates": [],
+    "coverage": {
+      "eventId": "E-DEMO",
+      "shift": { "shiftId": "S5", "day": "SUN", "start": "18:00", "end": "20:00", "post": "Demontare", "min": 1, "max": 1 },
+      "minRequired": 1,
+      "maxAllowed": 1,
+      "originallyAssigned": 1,
+      "presentCount": 0,
+      "lateCount": 0,
+      "absentCount": 1,
+      "pendingCount": 0,
+      "confirmedReplacements": 0,
+      "replacementsAwaitingCheckIn": 0,
+      "actualAttendanceCount": 0,
+      "expectedEffectiveStaffing": 0,
+      "schedulingShortage": 0,
+      "absenceInducedShortage": 1,
+      "remainingReplacementNeed": 1,
+      "shortageType": "ABSENCE_SHORTAGE",
+      "actualCoveragePercent": 0,
+      "plannedCoveragePercent": 100,
+      "uncoveredAbsentVolunteers": [{ "personId": "p_ana", "label": "Ana" }],
+      "intakeRevision": 1,
+      "planVersion": 1
+    }
+  }
+}

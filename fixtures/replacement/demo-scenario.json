@@ -1,0 +1,69 @@
+{
+  "eventId": "E-DEMO",
+  "note": "Synthetic demonstration scenario only. No real personal data.",
+  "shifts": [
+    {
+      "shiftId": "S1",
+      "day": "SAT",
+      "start": "09:00",
+      "end": "12:00",
+      "post": "Înregistrare",
+      "min": 3,
+      "max": 3
+    },
+    {
+      "shiftId": "S2",
+      "day": "SAT",
+      "start": "12:00",
+      "end": "15:00",
+      "post": "Info-point",
+      "min": 1,
+      "max": 2
+    },
+    {
+      "shiftId": "S3",
+      "day": "SAT",
+      "start": "10:00",
+      "end": "13:00",
+      "post": "Logistică",
+      "min": 1,
+      "max": 2
+    },
+    {
+      "shiftId": "S5",
+      "day": "SUN",
+      "start": "18:00",
+      "end": "20:00",
+      "post": "Demontare",
+      "min": 1,
+      "max": 2
+    }
+  ],
+  "originalAssignmentsForS1": [
+    { "personId": "p_ana", "label": "Ana", "status": "PRESENT" },
+    { "personId": "p_maria", "label": "Maria", "status": "PRESENT" },
+    { "personId": "p_alex", "label": "Alex", "status": "ABSENT" }
+  ],
+  "candidatePool": [
+    { "personId": "p_elena", "label": "Elena", "preferredPost": "Înregistrare", "assignedMinutes": 0, "outcome": "ELIGIBLE_RANK_1" },
+    { "personId": "p_radu", "label": "Radu", "preferredPost": "Înregistrare", "assignedMinutes": 180, "otherShift": "S2 (back-to-back 12:00-15:00)", "outcome": "ELIGIBLE_RANK_2" },
+    { "personId": "p_dan", "label": "Dan", "preferredPost": "Logistică", "assignedMinutes": 0, "outcome": "ELIGIBLE_RANK_3" },
+    { "personId": "p_nina", "label": "Nina", "window": "SAT 09:00-11:00", "outcome": "EXCLUDED_PARTIAL_AVAILABILITY" },
+    { "personId": "p_victor", "label": "Victor", "otherShift": "S3 (overlaps 10:00-13:00)", "outcome": "EXCLUDED_OVERLAP" },
+    { "personId": "p_paul", "label": "Paul", "manualSkip": true, "outcome": "EXCLUDED_MANUALLY_SKIPPED" }
+  ],
+  "noReplacementScenario": {
+    "shiftId": "S5",
+    "day": "SUN",
+    "start": "18:00",
+    "end": "20:00",
+    "post": "Demontare",
+    "min": 1,
+    "max": 1,
+    "assigned": [
+      { "personId": "p_ana", "label": "Ana", "status": "ABSENT" }
+    ],
+    "eligibleCount": 0,
+    "message": "Nu există voluntari disponibili pentru această tură."
+  }
+}
