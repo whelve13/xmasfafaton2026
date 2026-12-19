@@ -3,24 +3,24 @@
     <div class="header-top">
       <a [routerLink]="backUrl()" class="back-link">
         <mat-icon>arrow_back</mat-icon>
-        <span>Back</span>
+        <span>{{ 'COORDINATOR.ENROLLED.BACK' | translate }}</span>
       </a>
 
       <div class="header-actions">
         @if (isOrganizer()) {
           <a [routerLink]="shiftImportUrl()" class="btn-base btn-outline action-link">
             <mat-icon>upload_file</mat-icon>
-            <span>Shift intake</span>
+            <span>{{ 'COORDINATOR.ENROLLED.SHIFT_INTAKE' | translate }}</span>
           </a>
           <a [routerLink]="shiftPlanUrl()" class="btn-base btn-soft action-link">
             <mat-icon>calendar_view_week</mat-icon>
-            <span>Shifts</span>
+            <span>{{ 'COORDINATOR.ENROLLED.SHIFTS' | translate }}</span>
           </a>
         }
 
         <label class="btn-base btn-primary upload-btn" [class.is-disabled]="importing()">
           <mat-icon>{{ importing() ? 'hourglass_top' : 'group_add' }}</mat-icon>
-          <span>{{ importing() ? 'Importing...' : 'Import CSV' }}</span>
+          <span>{{ (importing() ? 'COORDINATOR.ENROLLED.IMPORTING' : 'COORDINATOR.ENROLLED.IMPORT_CSV') | translate }}</span>
           <input
             type="file"
             accept=".csv,text/csv"
@@ -34,19 +34,19 @@
           type="button"
           class="btn-base btn-outline refresh-btn"
           [disabled]="loading()"
-          (click)="loadVolunteers()"
+          (click)="loadVolunteers(); loadCoordinators()"
         >
           <mat-icon [class.spin]="loading()">refresh</mat-icon>
-          <span>Refresh</span>
+          <span>{{ 'COORDINATOR.ENROLLED.REFRESH' | translate }}</span>
         </button>
       </div>
     </div>
 
     <div class="title-block">
-      <span class="text-eyebrow">Event attendance</span>
-      <h1>Enrolled volunteers</h1>
+      <span class="text-eyebrow">{{ 'COORDINATOR.ENROLLED.EYEBROW' | translate }}</span>
+      <h1>{{ 'COORDINATOR.ENROLLED.TITLE' | translate }}</h1>
       <p class="text-editorial subtitle">
-        Attendance updates automatically when a volunteer's QR code is scanned. Unscanned entries become absent once the event ends.
+        {{ 'COORDINATOR.ENROLLED.SUBTITLE' | translate }}
       </p>
     </div>
   </header>
@@ -63,43 +63,43 @@
       <div class="summary-header">
         <div class="summary-title">
           <span class="marker-square"></span>
-          <span class="text-eyebrow">CSV import summary</span>
+          <span class="text-eyebrow">{{ 'COORDINATOR.ENROLLED.SUMMARY_TITLE' | translate }}</span>
         </div>
-        <button type="button" class="dismiss-btn" (click)="dismissSummary()" aria-label="Dismiss summary">
+        <button type="button" class="dismiss-btn" (click)="dismissSummary()" [attr.aria-label]="'COORDINATOR.ENROLLED.DISMISS' | translate">
           <mat-icon>close</mat-icon>
         </button>
       </div>
 
       <div class="summary-grid">
         <div class="summary-stat">
-          <span class="stat-label">Rows read</span>
+          <span class="stat-label">{{ 'COORDINATOR.ENROLLED.ROWS_READ' | translate }}</span>
           <span class="stat-value">{{ summary.totalRows }}</span>
         </div>
         <div class="summary-stat">
-          <span class="stat-label">Duplicates merged</span>
+          <span class="stat-label">{{ 'COORDINATOR.ENROLLED.DUPLICATES_MERGED' | translate }}</span>
           <span class="stat-value">{{ summary.duplicatesMerged }}</span>
         </div>
         <div class="summary-stat accent">
-          <span class="stat-label">Newly enrolled</span>
+          <span class="stat-label">{{ 'COORDINATOR.ENROLLED.NEWLY_ENROLLED' | translate }}</span>
           <span class="stat-value">{{ summary.newlyEnrolled }}</span>
         </div>
         <div class="summary-stat">
-          <span class="stat-label">Skipped (already enrolled)</span>
+          <span class="stat-label">{{ 'COORDINATOR.ENROLLED.ALREADY_ENROLLED' | translate }}</span>
           <span class="stat-value">{{ summary.alreadyEnrolled }}</span>
         </div>
         <div class="summary-stat">
-          <span class="stat-label">QR emails sent</span>
+          <span class="stat-label">{{ 'COORDINATOR.ENROLLED.EMAILS_SENT' | translate }}</span>
           <span class="stat-value">{{ summary.emailsSent }}</span>
         </div>
         <div class="summary-stat" [class.warn]="summary.emailsFailed > 0">
-          <span class="stat-label">Emails failed</span>
+          <span class="stat-label">{{ 'COORDINATOR.ENROLLED.EMAILS_FAILED' | translate }}</span>
           <span class="stat-value">{{ summary.emailsFailed }}</span>
         </div>
       </div>
 
       @if (summary.warnings.length > 0) {
         <div class="summary-warnings">
-          <span class="text-eyebrow">Warnings ({{ summary.warnings.length }})</span>
+          <span class="text-eyebrow">{{ 'COORDINATOR.ENROLLED.WARNINGS' | translate: { count: summary.warnings.length } }}</span>
           <ul>
             @for (warning of summary.warnings; track $index) {
               <li>{{ warning }}</li>
@@ -110,15 +110,65 @@
     </section>
   }
 
+  @if (coordinatorNotice()) {
+    <div class="alert coord-alert" role="status">
+      <mat-icon>verified_user</mat-icon>
+      <span>{{ coordinatorNotice() }}</span>
+    </div>
+  }
+
+  @if (coordinatorState() === 'no-plan') {
+    <div class="alert coord-info" role="note">
+      <mat-icon>info</mat-icon>
+      <span>{{ 'COORDINATOR.PAGE.NEEDS_PLAN' | translate }}</span>
+      <a [routerLink]="shiftPlanUrl()" class="coord-inline-link">{{ 'COORDINATOR.DASHBOARD.SHIFTS' | translate }}</a>
+    </div>
+  } @else if (coordinatorState() === 'error') {
+    <div class="alert coord-info" role="alert">
+      <mat-icon>error_outline</mat-icon>
+      <span>{{ 'COORDINATOR.ERROR.LOAD' | translate }}</span>
+      <button type="button" class="coord-inline-link" (click)="loadCoordinators()">
+        {{ 'COORDINATOR.DASHBOARD.RETRY' | translate }}
+      </button>
+    </div>
+  }
+
+  @if (showRoles() && pausedGrants().length > 0) {
+    <section class="paused-panel" aria-labelledby="paused-title">
+      <h2 id="paused-title">{{ 'COORDINATOR.PAGE.INACTIVE_TITLE' | translate }}</h2>
+      <p>{{ 'COORDINATOR.PAGE.INACTIVE_HINT' | translate }}</p>
+      <ul>
+        @for (grant of pausedGrants(); track grant.userId) {
+          <li>
+            <div class="paused-who">
+              <strong>{{ grant.name || grant.userId }}</strong>
+              <span class="state-chip">{{ 'COORDINATOR.STATE.' + grant.state | translate }}</span>
+            </div>
+            <div class="role-actions">
+              @if (grant.state === 'REGRANT_REQUIRED') {
+                <button type="button" class="role-btn" (click)="openPaused(grant, false)">
+                  {{ 'COORDINATOR.ACTION.REGRANT' | translate }}
+                </button>
+              }
+              <button type="button" class="role-btn role-btn-danger" (click)="openPaused(grant, true)">
+                {{ 'COORDINATOR.ACTION.REVOKE' | translate }}
+              </button>
+            </div>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
   <section class="controls-bar">
-    <div class="filter-chips" role="tablist" aria-label="Filter by attendance status">
+    <div class="filter-chips" role="tablist" [attr.aria-label]="'COORDINATOR.CHECKIN.FILTER_ARIA' | translate">
       <button
         type="button"
         class="chip"
         [class.active]="statusFilter() === 'ALL'"
         (click)="setFilter('ALL')"
       >
-        <span>All</span>
+        <span>{{ 'COORDINATOR.ENROLLED.FILTER_ALL' | translate }}</span>
         <span class="chip-count">{{ counts().ALL }}</span>
       </button>
       <button
@@ -127,7 +177,7 @@
         [class.active]="statusFilter() === 'PENDING'"
         (click)="setFilter('PENDING')"
       >
-        <span>Pending</span>
+        <span>{{ 'COORDINATOR.ENROLLED.FILTER_PENDING' | translate }}</span>
         <span class="chip-count">{{ counts().PENDING }}</span>
       </button>
       <button
@@ -136,7 +186,7 @@
         [class.active]="statusFilter() === 'PRESENT'"
         (click)="setFilter('PRESENT')"
       >
-        <span>Present</span>
+        <span>{{ 'COORDINATOR.ENROLLED.FILTER_PRESENT' | translate }}</span>
         <span class="chip-count">{{ counts().PRESENT }}</span>
       </button>
       <button
@@ -145,7 +195,7 @@
         [class.active]="statusFilter() === 'LATE'"
         (click)="setFilter('LATE')"
       >
-        <span>Late</span>
+        <span>{{ 'COORDINATOR.ENROLLED.FILTER_LATE' | translate }}</span>
         <span class="chip-count">{{ counts().LATE }}</span>
       </button>
       <button
@@ -154,7 +204,7 @@
         [class.active]="statusFilter() === 'ABSENT'"
         (click)="setFilter('ABSENT')"
       >
-        <span>Absent</span>
+        <span>{{ 'COORDINATOR.ENROLLED.FILTER_ABSENT' | translate }}</span>
         <span class="chip-count">{{ counts().ABSENT }}</span>
       </button>
     </div>
@@ -164,7 +214,7 @@
       <input
         type="search"
         class="search-input"
-        placeholder="Search by name, source..."
+        [placeholder]="'COORDINATOR.ENROLLED.SEARCH_PLACEHOLDER' | translate"
         [value]="searchQuery()"
         (input)="onSearchInput($event)"
       />
@@ -173,60 +223,118 @@
 
   @if (loading() && volunteers().length === 0) {
     <div class="state-box">
-      <p class="text-eyebrow">Loading enrolled volunteers...</p>
+      <p class="text-eyebrow">{{ 'COORDINATOR.ENROLLED.LOADING' | translate }}</p>
     </div>
   } @else if (filteredVolunteers().length === 0) {
     <div class="state-box">
       <mat-icon class="state-icon">groups</mat-icon>
-      <h3>No volunteers match</h3>
+      <h3>{{ 'COORDINATOR.ENROLLED.EMPTY_TITLE' | translate }}</h3>
       <p class="text-meta">
         @if (volunteers().length === 0) {
-          No one is enrolled yet. Volunteers can sign up through the portal or you can import a CSV list above.
+          {{ 'COORDINATOR.ENROLLED.EMPTY_NONE' | translate }}
         } @else {
-          Try clearing the search query or selecting a different status filter.
+          {{ 'COORDINATOR.ENROLLED.EMPTY_FILTERED' | translate }}
         }
       </p>
     </div>
   } @else {
+    @if (showRoles() && hasCsvOnly()) {
+      <p class="role-help" id="csv-only-hint">
+        <mat-icon>info</mat-icon>
+        <span>{{ 'COORDINATOR.PAGE.CSV_ONLY_HINT' | translate }}</span>
+      </p>
+    }
     <section class="roster-table-wrap">
       <table class="roster-table">
         <thead>
           <tr>
-            <th>Volunteer</th>
+            <th>{{ 'COORDINATOR.ENROLLED.COL_VOLUNTEER' | translate }}</th>
             @if (hasEmailColumn()) {
-              <th>Email</th>
+              <th>{{ 'COORDINATOR.ENROLLED.COL_EMAIL' | translate }}</th>
             }
-            <th>Source</th>
-            <th>Status</th>
-            <th>Checked in</th>
+            <th>{{ 'COORDINATOR.ENROLLED.COL_SOURCE' | translate }}</th>
+            <th>{{ 'COORDINATOR.ENROLLED.COL_STATUS' | translate }}</th>
+            <th>{{ 'COORDINATOR.ENROLLED.COL_CHECKED_IN' | translate }}</th>
+            @if (showRoles()) {
+              <th>{{ 'COORDINATOR.ROLE.COLUMN' | translate }}</th>
+            }
           </tr>
         </thead>
         <tbody>
           @for (volunteer of filteredVolunteers(); track volunteer.enrollmentId) {
             <tr>
-              <td data-label="Volunteer" class="cell-name">{{ volunteer.fullName }}</td>
+              <td [attr.data-label]="'COORDINATOR.ENROLLED.COL_VOLUNTEER' | translate" class="cell-name">{{ volunteer.fullName }}</td>
               @if (hasEmailColumn()) {
-                <td data-label="Email" class="cell-email">{{ volunteer.email || '—' }}</td>
+                <td [attr.data-label]="'COORDINATOR.ENROLLED.COL_EMAIL' | translate" class="cell-email">{{ volunteer.email || '—' }}</td>
               }
-              <td data-label="Source">
+              <td [attr.data-label]="'COORDINATOR.ENROLLED.COL_SOURCE' | translate">
                 <span class="source-badge">{{ sourceLabel(volunteer.source) }}</span>
               </td>
-              <td data-label="Status">
+              <td [attr.data-label]="'COORDINATOR.ENROLLED.COL_STATUS' | translate">
                 <span class="status-pill" [attr.data-status]="volunteer.status">
                   {{ statusLabel(volunteer.status) }}
                 </span>
               </td>
-              <td data-label="Checked in" class="cell-time">
+              <td [attr.data-label]="'COORDINATOR.ENROLLED.COL_CHECKED_IN' | translate" class="cell-time">
                 @if (volunteer.checkedInAt) {
                   {{ volunteer.checkedInAt | date: 'dd MMM, HH:mm' }}
                 } @else {
                   <span class="muted">—</span>
                 }
               </td>
+              @if (showRoles()) {
+                <td [attr.data-label]="'COORDINATOR.ROLE.COLUMN' | translate" class="cell-role">
+                  @let grant = grantOf(volunteer);
+                  @if (!volunteer.userId) {
+                    <span class="role-note">{{ 'COORDINATOR.PAGE.CSV_ONLY' | translate }}</span>
+                    <button
+                      type="button"
+                      class="role-btn"
+                      disabled
+                      [title]="'COORDINATOR.PAGE.CSV_ONLY_HINT' | translate"
+                      aria-describedby="csv-only-hint"
+                    >
+                      {{ 'COORDINATOR.ACTION.MAKE' | translate }}
+                    </button>
+                  } @else if (isSelf(volunteer)) {
+                    <span class="role-note">{{ 'COORDINATOR.ROLE.YOU' | translate }}</span>
+                  } @else if (grant) {
+                    <div class="role-line">
+                      <span class="role-badge">{{ 'COORDINATOR.ROLE.COORDINATOR' | translate }}</span>
+                      <span class="role-scope">{{ scopeText(grant) }}</span>
+                    </div>
+                    <div class="role-actions">
+                      <button type="button" class="role-btn" (click)="openGrant(volunteer)">
+                        {{ 'COORDINATOR.ACTION.MANAGE' | translate }}
+                      </button>
+                      <button type="button" class="role-btn role-btn-danger" (click)="openGrant(volunteer, true)">
+                        {{ 'COORDINATOR.ACTION.REVOKE' | translate }}
+                      </button>
+                    </div>
+                  } @else {
+                    <button type="button" class="role-btn role-btn-primary" (click)="openGrant(volunteer)">
+                      {{ 'COORDINATOR.ACTION.MAKE' | translate }}
+                    </button>
+                  }
+                </td>
+              }
             </tr>
           }
         </tbody>
       </table>
     </section>
+  }
+
+  @if (grantDialog(); as dialog) {
+    <app-coordinator-grant-dialog
+      [eventId]="eventId()"
+      [target]="dialog.target"
+      [shifts]="scopeShifts()"
+      [existing]="dialog.existing"
+      [startWithRevoke]="dialog.revoke"
+      (saved)="onGrantSaved($event)"
+      (revoked)="onGrantRevoked()"
+      (closed)="closeGrantDialog()"
+    />
   }
 </main>

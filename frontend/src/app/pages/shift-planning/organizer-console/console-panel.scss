@@ -217,3 +217,12 @@
     margin: 0 0 0.5rem;
   }
 }
+
+.cp-paused {
+  background: var(--color-warning-soft, #fffbeb);
+}
+
+.cp-state {
+  color: var(--color-warning, #b45309) !important;
+  font-weight: 600;
+}

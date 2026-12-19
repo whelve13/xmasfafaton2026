@@ -1,6 +1,8 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
+import { TranslatePipe } from '../../../common/pipes/translate-pipe';
+import { TranslationService } from '../../../service/translation.service';
 import { ShiftSwapService, SwapList, SwapView } from './swap.service';
 
 export type SwapMode = 'volunteer' | 'operator';
@@ -31,11 +33,12 @@ export function swapStatusLabel(swap: SwapView): string {
 @Component({
   selector: 'app-swap-panel',
   standalone: true,
+  imports: [TranslatePipe],
   template: `
     @if (!hidden()) {
-      <section class="swap-panel" aria-label="Quick shift swaps">
+      <section class="swap-panel" [attr.aria-label]="'COORDINATOR.SWAPS.TITLE' | translate">
         <header class="swap-head">
-          <h3>Quick swaps</h3>
+          <h3>{{ 'COORDINATOR.SWAPS.TITLE' | translate }}</h3>
           @if (canConfigure()) {
             <label class="approval-toggle">
               <input
@@ -44,7 +47,7 @@ export function swapStatusLabel(swap: SwapView): string {
                 [disabled]="busyId() !== null"
                 (change)="toggleApproval($any($event.target).checked)"
               />
-              Coordinator approves swaps
+              {{ 'COORDINATOR.SWAPS.APPROVAL_TOGGLE' | translate }}
             </label>
           }
         </header>
@@ -57,44 +60,44 @@ export function swapStatusLabel(swap: SwapView): string {
         }
 
         @if (loading()) {
-          <p class="swap-empty">Loading swap offers...</p>
+          <p class="swap-empty">{{ 'COORDINATOR.SWAPS.LOADING' | translate }}</p>
         } @else if (active().length === 0) {
-          <p class="swap-empty">No open swap offers.</p>
+          <p class="swap-empty">{{ 'COORDINATOR.SWAPS.EMPTY' | translate }}</p>
         } @else {
           <ul class="swap-list">
             @for (swap of active(); track swap.id) {
               <li class="swap-item">
                 <div class="swap-info">
                   <strong>{{ swap.shift.post }}</strong>
-                  <span>{{ swap.shift.day }}, {{ swap.shift.start }} to {{ swap.shift.end }}</span>
+                  <span>{{ dayName(swap.shift.day) }}, {{ swap.shift.start }}–{{ swap.shift.end }}</span>
                   <span class="swap-meta">
-                    Offered by {{ swap.mine ? 'you' : swap.offeredBy }} ·
-                    <span class="swap-status" [attr.data-status]="swap.status">{{ label(swap) }}</span>
+                    {{ 'COORDINATOR.SWAPS.OFFERED_BY' | translate: { name: swap.mine ? ('COORDINATOR.SWAPS.YOU' | translate) : swap.offeredBy } }} ·
+                    <span class="swap-status" [attr.data-status]="swap.status">{{ localizedStatus(swap) }}</span>
                   </span>
                 </div>
                 <div class="swap-actions">
                   @if (mode() === 'volunteer') {
                     @if (swap.canTake) {
                       <button type="button" class="swap-btn primary" [disabled]="busyId() !== null" (click)="take(swap)">
-                        Take shift
+                        {{ 'COORDINATOR.SWAPS.TAKE' | translate }}
                       </button>
                     }
                     @if (swap.mine) {
                       <button type="button" class="swap-btn" [disabled]="busyId() !== null" (click)="cancel(swap)">
-                        Cancel offer
+                        {{ 'COORDINATOR.SWAPS.CANCEL_OFFER' | translate }}
                       </button>
                     }
                   } @else {
                     @if (swap.status === 'CLAIMED') {
                       <button type="button" class="swap-btn primary" [disabled]="busyId() !== null" (click)="approve(swap)">
-                        Approve
+                        {{ 'COORDINATOR.SWAPS.APPROVE' | translate }}
                       </button>
                       <button type="button" class="swap-btn" [disabled]="busyId() !== null" (click)="reject(swap)">
-                        Reject
+                        {{ 'COORDINATOR.SWAPS.REJECT' | translate }}
                       </button>
                     }
                     <button type="button" class="swap-btn" [disabled]="busyId() !== null" (click)="cancel(swap)">
-                      Cancel
+                      {{ 'COORDINATOR.SWAPS.CANCEL' | translate }}
                     </button>
                   }
                 </div>
@@ -206,6 +209,7 @@ export function swapStatusLabel(swap: SwapView): string {
 })
 export class SwapPanelComponent {
   private readonly api = inject(ShiftSwapService);
+  private readonly i18n = inject(TranslationService);
 
   readonly eventId = input.required<string>();
   readonly mode = input<SwapMode>('volunteer');
@@ -237,6 +241,29 @@ export class SwapPanelComponent {
     });
   }
 
+  dayName(day: string): string {
+    const key = `COORDINATOR.DAY.${day.toUpperCase()}`;
+    const label = this.i18n.translate(key);
+    return label === key ? day : label;
+  }
+
+  localizedStatus(swap: SwapView): string {
+    switch (swap.status) {
+      case 'OPEN':
+        return this.i18n.translate('COORDINATOR.SWAPS.STATUS_OPEN');
+      case 'CLAIMED':
+        return swap.claimedBy
+          ? this.i18n.translate('COORDINATOR.SWAPS.STATUS_CLAIMED_BY', { name: swap.claimedBy })
+          : this.i18n.translate('COORDINATOR.SWAPS.STATUS_CLAIMED');
+      case 'DONE':
+        return swap.takenBy
+          ? this.i18n.translate('COORDINATOR.SWAPS.STATUS_TAKEN_BY', { name: swap.takenBy })
+          : this.i18n.translate('COORDINATOR.SWAPS.STATUS_DONE');
+      default:
+        return this.i18n.translate('COORDINATOR.SWAPS.STATUS_CANCELLED');
+    }
+  }
+
   async reload(eventId = this.eventId()): Promise<void> {
     try {
       this.data.set(await firstValueFrom(this.api.list(eventId)));
@@ -246,7 +273,7 @@ export class SwapPanelComponent {
       if (err instanceof HttpErrorResponse && (err.status === 403 || err.status === 404)) {
         this.hidden.set(true);
       } else {
-        this.error.set(swapErrorMessage(err, 'Could not load swap offers.'));
+        this.error.set(swapErrorMessage(err, this.i18n.translate('COORDINATOR.SWAPS.ERR_LOAD')));
       }
     } finally {
       this.loading.set(false);
@@ -254,23 +281,23 @@ export class SwapPanelComponent {
   }
 
   take(swap: SwapView): Promise<void> {
-    return this.run(swap.id, () => this.api.take(this.eventId(), swap.id), 'Swap request sent.');
+    return this.run(swap.id, () => this.api.take(this.eventId(), swap.id), this.i18n.translate('COORDINATOR.SWAPS.NOTICE_TAKEN'));
   }
 
   approve(swap: SwapView): Promise<void> {
-    return this.run(swap.id, () => this.api.approve(this.eventId(), swap.id), 'Swap approved.');
+    return this.run(swap.id, () => this.api.approve(this.eventId(), swap.id), this.i18n.translate('COORDINATOR.SWAPS.NOTICE_APPROVED'));
   }
 
   reject(swap: SwapView): Promise<void> {
-    return this.run(swap.id, () => this.api.reject(this.eventId(), swap.id), 'Offer put back to open.');
+    return this.run(swap.id, () => this.api.reject(this.eventId(), swap.id), this.i18n.translate('COORDINATOR.SWAPS.NOTICE_REJECTED'));
   }
 
   cancel(swap: SwapView): Promise<void> {
-    return this.run(swap.id, () => this.api.cancel(this.eventId(), swap.id), 'Offer cancelled.');
+    return this.run(swap.id, () => this.api.cancel(this.eventId(), swap.id), this.i18n.translate('COORDINATOR.SWAPS.NOTICE_CANCELLED'));
   }
 
   toggleApproval(value: boolean): Promise<void> {
-    return this.run('settings', () => this.api.setApproval(this.eventId(), value), 'Swap setting saved.');
+    return this.run('settings', () => this.api.setApproval(this.eventId(), value), this.i18n.translate('COORDINATOR.SWAPS.NOTICE_SETTING'));
   }
 
   private async run(busy: string, call: () => ReturnType<ShiftSwapService['cancel']>, done: string): Promise<void> {
@@ -284,7 +311,7 @@ export class SwapPanelComponent {
       await firstValueFrom(call());
       this.notice.set(done);
     } catch (err) {
-      this.error.set(swapErrorMessage(err, 'Could not update the swap.'));
+      this.error.set(swapErrorMessage(err, this.i18n.translate('COORDINATOR.SWAPS.ERR_UPDATE')));
     } finally {
       this.busyId.set(null);
       await this.reload();

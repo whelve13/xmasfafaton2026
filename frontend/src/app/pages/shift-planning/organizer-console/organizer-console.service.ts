@@ -13,11 +13,16 @@ export interface ShiftDraft {
   max: number;
 }
 
+/** Why a stored grant gives no access right now; ACTIVE when it does. */
+export type GrantState = 'ACTIVE' | 'NOT_ENROLLED' | 'ACCOUNT_NOT_ACTIVE' | 'REGRANT_REQUIRED';
+
 export interface CoordinatorEntry {
   userId: string;
   name: string | null;
   allShifts: boolean;
   shiftIds: string[];
+  state?: GrantState;
+  active?: boolean;
 }
 
 export interface LinkEntry {
@@ -32,10 +37,21 @@ export interface AccessView {
   links: LinkEntry[];
 }
 
+/** Pick the person by userId (enrolled volunteers list) or by email (access panel), never both. */
 export interface CoordinatorGrant {
-  email: string;
+  email?: string;
+  userId?: string;
   allShifts?: boolean;
   shiftIds?: string[];
+}
+
+/** One shift as the organizer roster lists it; enough to choose a coordinator's scope. */
+export interface ScopeShift {
+  shiftId: string;
+  day: string;
+  start: string;
+  end: string;
+  post: string;
 }
 
 interface ShiftResult {
@@ -94,6 +110,13 @@ export class OrganizerConsoleService {
         params,
       })
       .pipe(map((r) => r.plan));
+  }
+
+  /** Every shift of the event, from the organizer roster. */
+  scopeShifts(eventId: string): Observable<ScopeShift[]> {
+    return this.http
+      .get<{ shift: ScopeShift }[]>(`${this.base(eventId)}/roster`)
+      .pipe(map((entries) => entries.map((e) => e.shift)));
   }
 
   access(eventId: string): Observable<AccessView> {
