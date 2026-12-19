@@ -19,7 +19,9 @@ data class MyEvent(
     val eventId: String, val title: String?, val shifts: List<MyShift>, val totalMinutes: Int, val total: String
 )
 
-data class CoordinatedEvent(val eventId: String, val title: String?, val shiftIds: List<String>)
+data class CoordinatedEvent(
+    val eventId: String, val title: String?, val allShifts: Boolean, val shiftIds: List<String>
+)
 
 private const val CLEAR = "PENDING"
 
@@ -152,7 +154,8 @@ class AttendanceService(
 
     fun coordinated(actor: String): List<CoordinatedEvent> = store.coordinatedEvents(actor).mapNotNull { event ->
         val own = store.read(event).coordinators.filter { it.userId == actor }
-        if (own.isEmpty()) null else CoordinatedEvent(event, titles(event),
-            if (own.any { it.shiftIds.isEmpty() }) emptyList() else own.flatMap { it.shiftIds }.distinct().sorted())
+        val all = own.any { it.shiftIds.isEmpty() }
+        if (own.isEmpty()) null else CoordinatedEvent(event, titles(event), all,
+            if (all) emptyList() else own.flatMap { it.shiftIds }.distinct().sorted())
     }
 }

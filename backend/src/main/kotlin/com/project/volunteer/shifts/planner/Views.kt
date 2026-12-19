@@ -83,3 +83,22 @@ internal fun hoursView(plan: Plan): HoursView {
     return HoursView(total, durationText(total), states["PENDING"] ?: 0, states["PRESENT"] ?: 0,
         states["LATE"] ?: 0, states["ABSENT"] ?: 0, rows)
 }
+
+data class StrategyResult(
+    val strategy: String, val fillOptional: Boolean, val requiredSeats: Int, val maxSeats: Int,
+    val assignedSeats: Int, val optionalSeatsFilled: Int, val missingSeats: Int, val uncovered: List<String>,
+    val volunteersAssigned: Int, val unassigned: List<Candidate>
+)
+
+// Same plan version and intake revision for every strategy, so the numbers are comparable.
+data class StrategyComparison(
+    val eventId: String, val version: Long, val revision: Long, val strategies: List<StrategyResult>
+)
+
+internal fun strategyOf(name: String, optional: Boolean, view: PlanView): StrategyResult {
+    val people = view.shifts.flatMap { it.volunteers }.map { it.personId }.toSet().size
+    val aboveMinimum = view.shifts.sumOf { maxOf(0, it.assigned - it.shift.min) }
+    return StrategyResult(name, optional, view.summary.requiredSeats, view.shifts.sumOf { it.shift.max },
+        view.summary.assignedSeats, aboveMinimum, view.summary.missingSeats, view.summary.uncovered, people,
+        view.unassigned)
+}

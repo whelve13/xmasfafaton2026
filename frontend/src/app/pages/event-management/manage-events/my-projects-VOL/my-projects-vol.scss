@@ -10,6 +10,11 @@
 }
 
 .page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
   margin-bottom: 32px;
 
   .page-title {
@@ -17,6 +22,43 @@
     font-weight: 800;
     color: var(--color-dark-grey);
     margin: 0;
+  }
+
+  .header-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .header-link-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 40px;
+    padding: 0 1rem;
+    border-radius: 10px;
+    border: 1px solid var(--color-subtle-edge, #e0e0e1);
+    background: var(--color-white, #ffffff);
+    color: var(--color-ink, #0b1641);
+    font-size: 0.88rem;
+    font-weight: 700;
+    text-decoration: none;
+
+    mat-icon {
+      font-size: 18px;
+      width: 18px;
+      height: 18px;
+    }
+
+    &.primary {
+      background: var(--color-blue, #0067cc);
+      border-color: var(--color-blue, #0067cc);
+      color: #ffffff;
+    }
+
+    &:hover {
+      opacity: 0.92;
+    }
   }
 }
 

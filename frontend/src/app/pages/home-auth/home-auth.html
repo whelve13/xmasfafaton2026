@@ -215,17 +215,6 @@
                 >
                   {{ 'HOME_AUTH.VIEW_PROJECT' | translate }}
                 </button>
-                @if (authService.canManageEvents()) {
-                  <button
-                    type="button"
-                    class="card-footer-edit-btn"
-                    (click)="administerProject(project.id, $event)"
-                    [title]="'HOME_AUTH.ADMINISTER_PROJECT' | translate"
-                    aria-label="Administer event"
-                  >
-                    <mat-icon>manage_accounts</mat-icon>
-                  </button>
-                }
               </div>
             </div>
           </article>

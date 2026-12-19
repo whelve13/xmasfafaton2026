@@ -7,15 +7,34 @@ internal const val HTTP_FORBIDDEN = 403
 private const val MAX_EMAIL = 320
 private const val MAX_SCOPE = 500
 
-data class CoordinatorRequest(val email: String? = null, val shiftIds: List<String>? = null)
+// Scope must be explicit: either a non-empty shiftIds list, or allShifts = true with no shiftIds.
+// An empty or missing scope is refused, so a forgotten field can never open the whole event.
+data class CoordinatorRequest(
+    val email: String? = null, val shiftIds: List<String>? = null, val allShifts: Boolean? = null
+)
 
 data class LinkRequest(val email: String? = null)
 
-data class CoordinatorView(val userId: String, val name: String?, val shiftIds: List<String>)
+data class CoordinatorView(
+    val userId: String, val name: String?, val allShifts: Boolean, val shiftIds: List<String>
+)
 
 data class LinkView(val personId: String, val name: String, val userId: String, val account: String?)
 
 data class AccessView(val coordinators: List<CoordinatorView>, val links: List<LinkView>)
+
+private fun requestedScope(request: CoordinatorRequest): List<String> {
+    val scope = request.shiftIds.orEmpty().map { it.trim() }.filter { it.isNotEmpty() }.distinct().sorted()
+    val (code, message) = when {
+        request.allShifts == true && scope.isNotEmpty() ->
+            "INVALID_SCOPE" to "Send either allShifts or a list of shiftIds, not both."
+        request.allShifts != true && scope.isEmpty() ->
+            "SCOPE_REQUIRED" to "Choose the shifts this coordinator may open, or set allShifts to true."
+        scope.size > MAX_SCOPE -> "INVALID_INPUT" to "Too many shifts."
+        else -> return scope
+    }
+    throw IntakeError(code, message, HTTP_BAD_REQUEST)
+}
 
 // scope null means every shift of the event.
 class Operator(val role: Role, val scope: Set<String>?) {
@@ -72,7 +91,7 @@ class PlanAccess(
         organizer(event, actor)
         val plan = kit.load(event)
         val coordinators = plan.state.coordinators.map {
-            CoordinatorView(it.userId, accounts.byId(it.userId)?.name, it.shiftIds)
+            CoordinatorView(it.userId, accounts.byId(it.userId)?.name, it.shiftIds.isEmpty(), it.shiftIds)
         }
         val names = plan.snapshot.people().associate { it.personId to it.displayName }
         val links = plan.state.links.filter { it.personId in names }.map {
@@ -94,14 +113,14 @@ class PlanAccess(
     fun grant(event: String, actor: String, request: CoordinatorRequest): CoordinatorView {
         organizer(event, actor)
         val account = resolve(request.email)
-        val scope = request.shiftIds.orEmpty().distinct().sorted()
-        if (scope.size > MAX_SCOPE) throw IntakeError("INVALID_INPUT", "Too many shifts.", HTTP_BAD_REQUEST)
+        val scope = requestedScope(request)
+        val all = request.allShifts == true
         kit.update(event) { plan ->
             if (!plan.shifts.keys.containsAll(scope)) notFound("shift")
             val rest = plan.state.coordinators.filter { it.userId != account.id }
             Change(plan.state.copy(coordinators = rest + Coordinator(account.id, scope)), Unit)
         }
-        return CoordinatorView(account.id, account.name, scope)
+        return CoordinatorView(account.id, account.name, all, scope)
     }
 
     fun revoke(event: String, actor: String, userId: String) {

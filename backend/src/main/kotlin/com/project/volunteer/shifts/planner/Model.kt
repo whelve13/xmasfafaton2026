@@ -20,7 +20,7 @@ data class Attendance(
     val markedBy: String, val markedAt: Long, val rev: Int = 1
 )
 
-// Empty shiftIds means every shift of the event.
+// Stored form: empty shiftIds means every shift. The API only creates that through allShifts = true.
 data class Coordinator(val userId: String, val shiftIds: List<String> = emptyList())
 
 data class AccountLink(val personId: String, val userId: String)
@@ -54,9 +54,11 @@ interface Accounts {
     fun byId(id: String): Account?
 }
 
-// Told after a plan change was saved. Swaps and moves arrive here too, as the same before/after lists.
+// Told after a plan change was saved, using the effective shifts before and after the change.
 fun interface PlanListener {
-    fun assignmentsChanged(event: String, before: List<Assignment>, after: List<Assignment>, snapshot: IntakeSnapshot)
+    fun assignmentsChanged(
+        event: String, before: Map<String, List<Shift>>, after: Map<String, List<Shift>>, snapshot: IntakeSnapshot
+    )
 
     companion object {
         val NONE = PlanListener { _, _, _, _ -> }

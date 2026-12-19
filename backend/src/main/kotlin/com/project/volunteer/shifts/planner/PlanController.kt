@@ -49,6 +49,13 @@ class PlanController(private val plans: PlanService, private val shifts: ShiftSe
         principal: JavaPrincipal?
     ) = fresh(plans.generate(eventId, actorOf(principal), request ?: GenerateRequest()))
 
+    // Read-only: minimum staffing against optional seats filled, from one plan version.
+    @PostMapping("/plan/compare")
+    fun compare(
+        @PathVariable eventId: String, @RequestBody(required = false) request: GenerateRequest?,
+        principal: JavaPrincipal?
+    ) = fresh(plans.compare(eventId, actorOf(principal), request ?: GenerateRequest()))
+
     @PostMapping("/plan/assignments")
     fun assign(@PathVariable eventId: String, @RequestBody request: SeatRequest, principal: JavaPrincipal?) =
         fresh(plans.assign(eventId, actorOf(principal), request))
@@ -169,9 +176,12 @@ class ExtrasController(private val extras: ShiftExtras) {
 
     @PostMapping("/roster/{shiftId}/cover")
     fun cover(
-        @PathVariable eventId: String, @PathVariable shiftId: String, @RequestBody request: SeatRequest,
+        @PathVariable eventId: String, @PathVariable shiftId: String, @RequestBody request: CoverRequest,
         principal: JavaPrincipal?
-    ) = fresh(extras.cover(eventId, actorOf(principal), shiftId, required(request.personId, "personId")))
+    ) = fresh(
+        extras.cover(eventId, actorOf(principal), shiftId, required(request.personId, "personId"),
+            request.absentPersonId)
+    )
 
     @PostMapping("/roster/{shiftId}/scan")
     fun scan(
