@@ -72,6 +72,37 @@ This is synthetic. Assume Saturday morning means 09:00–12:00. Seven rows shoul
 
 Create registration 09:00–10:00 min 1 max 1 and hall 09:00–12:00 min 2 max 2. Sam must take registration so Alex and Rae can cover hall. Add a third overlapping shift min 1 max 1 to show a real shortage, then remove it. For completed shifts mark Sam present, Alex late at 09:15 and Rae absent. Expect 60 + 165 + 0 = 225 minutes (3 h 45 min). Correct Rae to present and expect 6 h 45 min even after a retry.
 
+## Run the whole demo with one command
+
+With the stack running (`docker compose up --build --wait`), this runs the judged story against the real backend with real Keycloak logins for all four roles. It uses only Python 3's standard library and creates new events every time, so it can be repeated and never erases other data.
+
+```sh
+python3 local/demo.py
+```
+
+| Option | Effect |
+|---|---|
+| `--only story` or `--only messy` | Run one half |
+| `--pause` | Wait for Enter between steps, for a live presentation |
+| `DEMO_APP`, `DEMO_KEYCLOAK` | Environment variables for a stack on other ports (defaults `http://localhost:4200`, `http://localhost:8080`) |
+
+The output is a narrated list of ticks. It exits with 0 when every check passes. It covers:
+
+1. The NGO creates an event and the moderator approves it.
+2. Import of `fixtures/signup.csv` with `fixtures/intake/demo.csv`: seven rows, Alex's three rows merged on email and phone, Sam and Rae kept apart, availability parsed, Kim and Pat flagged for review, and a second import that adds nobody.
+3. Plan generation: Sam on Registration, Alex and Rae on the Hall, nothing missing.
+4. A third concurrent shift shows one uncovered shift with the reason. Removing it restores coverage.
+5. The NGO makes `moderator@example.test` coordinator of this event and links `volunteer@example.test` to Sam.
+6. The coordinator checks in: Sam present by scanning his QR code (60 min), Alex late at 09:15 (165 min), Rae absent (0 min). Total 3 h 45 min.
+7. The organizer publishes. The signed-out public schedule shows coverage per shift and the total hours.
+8. Rae is corrected to present, twice (a retry changes nothing). The public total becomes 6 h 45 min.
+9. The hours CSV export.
+10. Permissions: only the organizer sees email, phone and age. The coordinator and the volunteer receive no contact fields. Writes and reads outside their rights, other events and anonymous calls are refused with 401 or 403.
+
+**Messy data.** The second half first saves a good roster, then sends a BOM file with CRLF and blank rows, Windows-1252 bytes, odd availability text, broken and unterminated rows, formula cells, an empty file, header-only and wrong-header files, binary noise, an oversized file, bad shift files and a non-upload request. Every answer must be below 500 with a readable `{code, message}`. The good roster must be unchanged afterwards. It ends with a deterministic synthetic sheet of 150 rows with duplicates, blanks and mixed availability. Importer messages are in Romanian and the planner's in English. Files that are not valid UTF-8 are refused with a clear message instead of being guessed.
+
+Run it on a second stack without touching the one on port 4200 by giving Compose another project name and ports, then set `DEMO_APP` and `DEMO_KEYCLOAK`. The Keycloak address must also be set in `KC_HOSTNAME` and `SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI`, and the app port must be 4200 or 4201 because of the realm's redirect list.
+
 ## Five-minute demo
 
 - 0:00–1:00 Import and explain the three-row merge and flagged rows.
