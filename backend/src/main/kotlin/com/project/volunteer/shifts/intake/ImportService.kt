@@ -68,8 +68,14 @@ private fun PersonReview.correct(change: Correction?): PersonReview {
     checkContacts(address, number)
     val intervals = change.windows ?: windows
     if (intervals.size > MAX_WINDOWS || intervals.any(::invalidWindow)) invalid("Verificați ziua și intervalul orar.")
-    return copy(displayName = name, email = emailKey(address).orEmpty(),
-        phone = phoneKey(number).orEmpty(), windows = mergeWindows(intervals))
+    val cleanEmail = emailKey(address).orEmpty()
+    val cleanPhone = phoneKey(number).orEmpty()
+    val merged = mergeWindows(intervals)
+    val hasContact = cleanEmail.isNotBlank() || cleanPhone.isNotBlank()
+    val updatedWarnings = blockingWarnings(name, hasContact, merged.isNotEmpty()) +
+        warnings.filterNot { it in BLOCKING_WARNINGS }
+    return copy(displayName = name, email = cleanEmail, phone = cleanPhone,
+        windows = merged, warnings = updatedWarnings)
 }
 
 class ImportService(private val store: IntakeStore, private val clock: Clock = Clock.systemUTC()) {
@@ -89,9 +95,17 @@ class ImportService(private val store: IntakeStore, private val clock: Clock = C
         val retainedSkips = people.filter { it.personId in state.skipped && old[it.personId] == it &&
             it.windows.isNotEmpty() && (it.email.isNotBlank() || it.phone.isNotBlank()) && it.displayName.isNotBlank()
         }.map { it.personId }
+        val counts = Counts(
+            rows = draft.counts.rows,
+            identities = people.count { it.email.isNotBlank() || it.phone.isNotBlank() },
+            merged = draft.counts.merged,
+            shifts = draft.shifts.size,
+            review = people.count { it.warnings.isNotEmpty() }
+        )
+        val resolvedIssues = draft.parseIssues + reviewIssues(people)
         val now = clock.millis()
         val preview = IntakePreview(UUID.randomUUID().toString(), state.revision, now + 900_000,
-            retainedSkips, people, draft.shifts, draft.issues, draft.counts)
+            retainedSkips, people, draft.shifts, resolvedIssues, counts)
         synchronized(pending) {
             pending.values.removeIf { it.preview.expiresAt <= now }
             if (pending.size >= CACHE_LIMIT) pending.remove(pending.keys.first())

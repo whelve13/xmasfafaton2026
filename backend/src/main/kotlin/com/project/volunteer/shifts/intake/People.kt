@@ -5,6 +5,22 @@ import com.project.volunteer.shifts.contracts.ReviewFlag
 
 private const val MAX_AGE = 120
 
+internal const val WARN_MISSING_NAME = "Completați numele."
+internal const val WARN_MISSING_CONTACT = "Adăugați un email sau telefon valid."
+internal const val WARN_MISSING_AVAILABILITY = "Precizați ziua și orele disponibile."
+internal val BLOCKING_WARNINGS = setOf(WARN_MISSING_NAME, WARN_MISSING_CONTACT, WARN_MISSING_AVAILABILITY)
+
+internal fun blockingWarnings(name: String, hasContact: Boolean, hasWindows: Boolean): List<String> = buildList {
+    if (name.isBlank()) add(WARN_MISSING_NAME)
+    if (!hasContact) add(WARN_MISSING_CONTACT)
+    if (!hasWindows) add(WARN_MISSING_AVAILABILITY)
+}
+
+internal fun reviewIssues(people: List<PersonReview>): List<Issue> =
+    people.flatMap { person ->
+        person.toPerson().review.map { Issue("volunteers", person.sources.first().row, it.message) }
+    }
+
 internal fun PersonReview.toPerson(skipped: Boolean = false): Person {
     val flags = buildList {
         if (email.isBlank() && phone.isBlank())

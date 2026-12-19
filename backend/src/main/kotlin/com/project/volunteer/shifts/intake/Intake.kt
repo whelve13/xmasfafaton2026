@@ -17,7 +17,8 @@ data class PersonReview(
 )
 data class Counts(val rows: Int, val identities: Int, val merged: Int, val shifts: Int, val review: Int)
 data class IntakeDraft(
-    val people: List<PersonReview>, val shifts: List<IntakeShift>, val issues: List<Issue>, val counts: Counts
+    val people: List<PersonReview>, val shifts: List<IntakeShift>, val issues: List<Issue>, val counts: Counts,
+    val parseIssues: List<Issue> = issues
 )
 
 private val mail = Regex("""[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+""")
@@ -88,9 +89,7 @@ private fun review(group: List<Signup>, parser: Availability,
     val name = newest(Signup::name)
     val post = newest(Signup::preferredPost)
     val warnings = buildList {
-        if (name.isBlank()) add("Completați numele.")
-        if (keys.isEmpty()) add("Adăugați un email sau telefon valid.")
-        if (windows.isEmpty()) add("Precizați ziua și orele disponibile.")
+        addAll(blockingWarnings(name, keys.isNotEmpty(), windows.isNotEmpty()))
         addAll(historyWarnings(rows, parser, times))
         if (post.isNotEmpty() && fold(post) !in posts) add("Post necunoscut. Preferința va fi ignorată.")
     }
@@ -130,11 +129,9 @@ internal fun prepare(
     val people = mergePeople(rows).map { review(it, parser, posts, eventId, known) }
     if (people.distinctBy { it.personId }.size != people.size)
         invalid("O identitate existentă apare în grupuri separate. Verificați contactele.")
-    for (person in people) {
-        val review = person.toPerson().review
-        review.forEach { issues += Issue("volunteers", person.sources.first().row, it.message) }
-    }
+    val parseIssues = issues.toList()
+    val allIssues = parseIssues + reviewIssues(people)
     val count = people.count { it.email.isNotBlank() || it.phone.isNotBlank() }
-    return IntakeDraft(people, slots, issues, Counts(rows.size, count, rows.size - people.size,
-        slots.size, people.count { it.warnings.isNotEmpty() }))
+    return IntakeDraft(people, slots, allIssues, Counts(rows.size, count, rows.size - people.size,
+        slots.size, people.count { it.warnings.isNotEmpty() }), parseIssues)
 }

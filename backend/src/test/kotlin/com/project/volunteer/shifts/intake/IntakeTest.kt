@@ -167,6 +167,131 @@ class IntakeTest {
         assertEquals("Corrected", service.preview("e","owner",signup,shifts).people.single().displayName)
     }
 
+    @Test fun blockingAndNonBlockingCountsPreserveReviewCompatibility() {
+        val data = """timestamp,name,email,phone,availability,preferred post
+            |2026-11-20 09:00,Clean,clean@example.invalid,,sat 09-12,Info
+            |2026-11-20 09:00,Merged,merged@example.invalid,,sat 09-12,Info
+            |2026-11-21 09:00,Merged,merged@example.invalid,,sat 10-12,Info
+            |2026-11-20 09:00,Blocked,blocked@example.invalid,,unknown,Info""".trimMargin()
+        val draft = prepare(data.toByteArray(), shifts)
+        val blocking = draft.people.count { p -> p.warnings.any { it in BLOCKING_WARNINGS } }
+        val nonBlocking = draft.people.count { p ->
+            p.warnings.isNotEmpty() && p.warnings.none { it in BLOCKING_WARNINGS }
+        }
+        assertEquals(Counts(rows = 4, identities = 3, merged = 1, shifts = 2, review = 2), draft.counts)
+        assertEquals(1, blocking)
+        assertEquals(1, nonBlocking)
+        assertEquals(2, draft.people.size - blocking)
+    }
+
+    @Test fun fixingBlockingIssueClearsErrorAndPreservesHistoryWarning() {
+        val data = """timestamp,name,email,phone,availability
+            |2026-11-20 09:00,Alex,alex@example.invalid,,sat 09-12
+            |2026-11-21 09:00,Alex,alex@example.invalid,,depinde""".trimMargin()
+        val store = Store()
+        val service = ImportService(store)
+        val first = service.preview("e", "owner", data.toByteArray(), shifts)
+        assertEquals(1, first.counts.review)
+        val person = first.people.single()
+        assertTrue(person.warnings.any { it in BLOCKING_WARNINGS })
+        assertTrue(person.warnings.any { it !in BLOCKING_WARNINGS })
+
+        val fix = Correction(person.personId, windows = listOf(Window("SAT", "09:00", "12:00")))
+        val committed = service.commit("e", "owner", CommitRequest(first.previewId, 0, listOf(fix)))
+        assertEquals(ImportResult(1, 1, 1, 0, 2), committed)
+
+        val repeat = service.preview("e", "owner", data.toByteArray(), shifts)
+        val updated = repeat.people.single()
+        assertTrue(updated.warnings.none { it in BLOCKING_WARNINGS })
+        assertTrue(updated.warnings.any { it !in BLOCKING_WARNINGS })
+        assertEquals(1, repeat.counts.review)
+    }
+
+    @Test fun reimportClearsResolvedVolunteerIssuesWhileKeepingParseAndShiftIssues() {
+        val mixedShifts = """ID,Zi,Început,Sfârșit,Post,Minim,Maxim
+            |A,Sâmbătă,08:00,20:00,Info,0,2
+            |BAD,Fri,08:00,12:00,Info,1,2""".trimMargin().toByteArray()
+        val mixedSignups = """name,email,phone,availability
+            |Ready,ready@example.invalid,,sat 09-12
+            |Short,short@example.invalid
+            |Blocked,blocked@example.invalid,,depinde""".trimMargin().toByteArray()
+        val store = Store()
+        val service = ImportService(store)
+
+        val missingCellsMsg = "Câmpurile lipsă sunt tratate ca goale."
+        val first = service.preview("e", "owner", mixedSignups, mixedShifts)
+        assertTrue(first.issues.any { it.file == "shifts" && it.row == 3 })
+        assertTrue(first.issues.any { it.file == "volunteers" && it.message == missingCellsMsg })
+        assertTrue(first.issues.any { it.message == "Confirmați disponibilitatea." })
+
+        val blocked = first.people.first { it.displayName == "Blocked" }
+        val shortPerson = first.people.first { it.displayName == "Short" }
+        val fixes = listOf(
+            Correction(blocked.personId, windows = listOf(Window("SAT", "09:00", "12:00"))),
+            Correction(shortPerson.personId, windows = listOf(Window("SAT", "10:00", "12:00")))
+        )
+        service.commit("e", "owner", CommitRequest(first.previewId, 0, fixes))
+
+        val repeat = service.preview("e", "owner", mixedSignups, mixedShifts)
+        assertTrue(repeat.issues.any { it.file == "shifts" && it.row == 3 })
+        assertTrue(repeat.issues.any { it.file == "volunteers" && it.message == missingCellsMsg })
+        assertTrue(repeat.issues.none { it.message == "Confirmați disponibilitatea." })
+        assertTrue(repeat.people.first { it.personId == blocked.personId }.warnings.isEmpty())
+        assertEquals(0, repeat.counts.review)
+    }
+
+    @Test fun manualSkipPersistsAcrossRepeatedImportAndCanBeRestored() {
+        val store = Store()
+        val service = ImportService(store)
+        val data = """name,email,availability
+            |One,one@example.invalid,sat 09-12
+            |Two,two@example.invalid,sat 09-12""".trimMargin().toByteArray()
+        val first = service.preview("e", "owner", data, shifts)
+        val oneId = first.people.first { it.displayName == "One" }.personId
+        val skip = Correction(oneId, skip = true)
+        assertEquals(ImportResult(1, 1, 1, 1, 2),
+            service.commit("e", "owner", CommitRequest(first.previewId, 0, listOf(skip))))
+
+        val repeat = service.preview("e", "owner", data, shifts)
+        assertEquals(listOf(oneId), repeat.previouslySkipped)
+        val retry = service.commit("e", "owner", CommitRequest(repeat.previewId, 1))
+        assertEquals(ImportResult(1, 1, 0, 1, 2), retry)
+        assertEquals(1, store.writes)
+
+        val restore = Correction(oneId, skip = false)
+        assertEquals(ImportResult(2, 2, 1, 0, 2),
+            service.commit("e", "owner", CommitRequest(repeat.previewId, 1, listOf(restore))))
+        assertEquals(2, store.writes)
+    }
+
+    @Test fun invalidTimeIntervalAndContactCorrectionsAreRejected() {
+        val store = Store()
+        val service = ImportService(store)
+        val draft = service.preview("e", "owner", signup, shifts)
+        val id = draft.people.single().personId
+        val badWindows = listOf(
+            Window("SAT", "12:00", "10:00"),
+            Window("SAT", "10:00", "10:00"),
+            Window("SAT", "25:00", "26:00"),
+            Window("FRI", "09:00", "12:00")
+        )
+        for (window in badWindows) {
+            assertFailsWith<IntakeError> {
+                service.commit("e", "owner", CommitRequest(draft.previewId, 0,
+                    listOf(Correction(id, windows = listOf(window)))))
+            }
+        }
+        assertFailsWith<IntakeError> {
+            service.commit("e", "owner", CommitRequest(draft.previewId, 0,
+                listOf(Correction(id, email = "not-an-email"))))
+        }
+        assertFailsWith<IntakeError> {
+            service.commit("e", "owner", CommitRequest(draft.previewId, 0,
+                listOf(Correction(id, phone = "123"))))
+        }
+        assertEquals(0, store.writes)
+    }
+
     @Test fun localChallengeFilesWhenPresent() {
         val volunteers = Path.of("../voluntari.csv")
         val shiftsFile = Path.of("../ture.csv")
@@ -180,6 +305,15 @@ class IntakeTest {
         assertEquals(30,d.people.count { it.sources.size == 2 })
         assertEquals(90,d.people.count { it.sources.size == 1 })
         assertEquals(14,d.shifts.size)
+        assertEquals(Counts(rows = 150, identities = 120, merged = 30, shifts = 14, review = 36), d.counts)
+        val blockingCount = d.people.count { p -> p.warnings.any { it in BLOCKING_WARNINGS } }
+        val readyCount = d.people.size - blockingCount
+        val nonBlockingOnlyCount = d.people.count { p ->
+            p.warnings.isNotEmpty() && p.warnings.none { it in BLOCKING_WARNINGS }
+        }
+        assertEquals(21, blockingCount)
+        assertEquals(99, readyCount)
+        assertEquals(15, nonBlockingOnlyCount)
         val rows = d.people.flatMap { it.sources }
         assertEquals(150,rows.size)
         assertEquals(listOf(4,8,2,43), listOf(Signup::email,Signup::phone,Signup::availability,Signup::preferredPost)
@@ -187,9 +321,11 @@ class IntakeTest {
         val phrases = rows.map { it.availability }.filter { it.isNotBlank() }.distinct()
         assertEquals(44,phrases.size)
         assertEquals(37,phrases.count { Availability(d.shifts).parseAvailability(it).isNotEmpty() })
-        service.commit("e","owner", CommitRequest(d.previewId, 0))
+        val firstCommit = service.commit("e","owner", CommitRequest(d.previewId, 0))
+        assertEquals(ImportResult(1, 99, 99, 21, 14), firstCommit)
         val repeat = service.preview("e","owner",v,s)
-        assertEquals(0, service.commit("e","owner", CommitRequest(repeat.previewId, 1)).added)
+        val secondCommit = service.commit("e","owner", CommitRequest(repeat.previewId, 1))
+        assertEquals(ImportResult(1, 99, 0, 21, 14), secondCommit)
         assertEquals(1, store.writes)
     }
 }

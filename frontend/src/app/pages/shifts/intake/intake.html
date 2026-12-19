@@ -13,52 +13,75 @@
     </p>
   </header>
   @if (result(); as r) {
-    <section role="status">
+    <section class="status-panel status-ready" role="status">
       <h2>{{ r.imported }} voluntari disponibili · {{ r.shifts }} ture</h2>
       <p>{{ r.added }} noi · {{ r.skipped }} omiși · Versiunea {{ r.revision }}</p>
-      <button (click)="reset()">Alt import</button>
+      <button type="button" (click)="reset()">Alt import</button>
     </section>
   } @else if (preview(); as d) {
-    <div class="stats">
-      <div>
-        <b>{{ d.counts.rows }}</b
-        >Înscrieri
+    <section class="stats" aria-label="Rezumat import">
+      <div class="stat-card">
+        <b>{{ totalRowsCount() }}</b>
+        <span>{{ labels.stats.rows }}</span>
       </div>
-      <div>
-        <b>{{ d.counts.identities }}</b
-        >Identități
+      <div class="stat-card">
+        <b>{{ uniqueCount() }}</b>
+        <span>{{ labels.stats.unique }}</span>
       </div>
-      <div>
-        <b>{{ d.counts.merged }}</b
-        >Duplicate unite
+      <div class="stat-card">
+        <b>{{ mergedCount() }}</b>
+        <span>{{ labels.stats.merged }}</span>
       </div>
-      <div>
-        <b>{{ d.counts.review }}</b
-        >De verificat inițial
+      <div class="stat-card stat-ready">
+        <b>{{ ready() }}</b>
+        <span>{{ labels.stats.ready }}</span>
       </div>
+      <div class="stat-card" [class.stat-blocking]="needsCorrectionCount() > 0">
+        <b>{{ needsCorrectionCount() }}</b>
+        <span>{{ labels.stats.blocking }}</span>
+      </div>
+      <div class="stat-card" [class.stat-warning]="nonBlockingWarningsCount() > 0">
+        <b>{{ nonBlockingWarningsCount() }}</b>
+        <span>{{ labels.stats.warnings }}</span>
+      </div>
+      <div class="stat-card">
+        <b>{{ validShiftsCount() }}</b>
+        <span>{{ labels.stats.shifts }}</span>
+      </div>
+    </section>
+
+    <div class="legend" aria-label="Legendă stări">
+      <span class="badge badge-ready">{{ labels.status.ready }}: inclus în programare</span>
+      <span class="badge badge-blocking">{{ labels.status.blocking }}: exclus până la remediere</span>
+      <span class="badge badge-warning">{{ labels.status.warning }}: inclus, recomandat de verificat</span>
     </div>
+
     @if (d.issues.length) {
-      <section class="warn">
-        <h2>Probleme în fișiere ({{ d.issues.length }})</h2>
+      <details class="issues-panel">
+        <summary>Observații din fișierele CSV ({{ d.issues.length }})</summary>
         @for (i of d.issues; track $index) {
-          <p>
-            {{ i.file === 'shifts' ? 'Ture' : 'Voluntari' }}, rândul {{ i.row }} · {{ i.message }}
+          <p class="issue-row">
+            <strong>{{ i.file === 'shifts' ? 'Ture' : 'Voluntari' }}, rândul {{ i.row }}</strong> ·
+            {{ i.message }}
           </p>
         }
-      </section>
+      </details>
     }
+
     <details>
-      <summary>Ture valide ({{ d.shifts.length }})</summary>
+      <summary>{{ labels.stats.shifts }} ({{ validShiftsCount() }})</summary>
       @for (s of d.shifts; track s.shiftId) {
-        <p>
-          {{ s.shiftId }} · {{ s.day === 'SAT' ? 'Sâmbătă' : 'Duminică' }} {{ s.start }}–{{
-            s.end
-          }}
-          · {{ s.post }} · {{ s.min }}–{{ s.max }} persoane
+        <p class="shift-row">
+          <strong>{{ s.shiftId }}</strong> · {{ s.day === 'SAT' ? 'Sâmbătă' : 'Duminică' }}
+          {{ s.start }}–{{ s.end }} · {{ s.post }} · {{ s.min }}–{{ s.max }} persoane
         </p>
       }
     </details>
-    <p>Confirmarea înlocuiește lista de înscrieri și ture. Turele deja alocate sunt protejate.</p>
+
+    <p class="helper-note">
+      Confirmarea înlocuiește lista de înscrieri și ture. Turele deja alocate sunt protejate.
+    </p>
+
     <div class="tools">
       <input
         type="search"
@@ -67,72 +90,164 @@
         [value]="search()"
         (input)="search.set($any($event.target).value)"
       />
-      <select
-        aria-label="Filtrați înscrierile"
-        [value]="filter()"
-        (change)="filter.set($any($event.target).value)"
-      >
-        <option value="all">Toate înscrierile</option>
-        <option value="review">De verificat</option>
-        <option value="merged">Duplicate unite</option>
-        <option value="skipped">Omiși la import</option>
-      </select>
+      <div class="filter-bar" role="group" aria-label="Filtrați voluntarii">
+        @for (opt of filterOptions(); track opt.id) {
+          <button
+            type="button"
+            class="filter-pill"
+            [class.active]="filter() === opt.id"
+            [class.pill-ready]="opt.id === 'ready'"
+            [class.pill-blocking]="opt.id === 'blocking' && opt.count > 0"
+            [class.pill-warning]="opt.id === 'warnings' && opt.count > 0"
+            [class.pill-skipped]="opt.id === 'skipped' && opt.count > 0"
+            [attr.aria-pressed]="filter() === opt.id"
+            (click)="setFilter(opt.id)"
+          >
+            {{ opt.label }} <span class="pill-count">{{ opt.count }}</span>
+          </button>
+        }
+      </div>
     </div>
+
     @for (p of shown(); track p.personId) {
-      <details [class.attention]="!included(p)">
+      @let st = statusOf(p);
+      @let blocks = blockingIssues(p);
+      @let infos = infoWarnings(p);
+      <details
+        class="person-card"
+        [class.card-ready]="st === 'ready'"
+        [class.card-blocking]="st === 'blocking'"
+        [class.card-warning]="st === 'warning'"
+        [class.card-skipped]="st === 'skipped'"
+        [open]="isOpen(p.personId)"
+        (toggle)="onCardToggle(p.personId, $any($event.target).open)"
+      >
         <summary>
-          <strong>{{ p.displayName || 'Fără nume' }}</strong>
-          @if (p.matches.length) {
-            <small>Unit prin {{ p.matches.join(' + ') }}</small>
-          }
-          @if (p.warnings.length) {
-            <small>Verificați</small>
-          }
-          <span>{{ !included(p) ? 'Omis' : p.edited ? 'Modificat' : p.availability }}</span>
+          <div class="summary-top">
+            <strong class="person-name">{{ p.displayName || 'Fără nume' }}</strong>
+            <div class="badges">
+              @if (st === 'skipped') {
+                <span class="badge badge-skipped">{{ labels.status.skipped }}</span>
+              } @else if (st === 'blocking') {
+                <span class="badge badge-blocking">{{ labels.status.blocking }}</span>
+              } @else {
+                <span class="badge badge-ready">{{ labels.status.ready }}</span>
+                @if (st === 'warning') {
+                  <span class="badge badge-warning">{{ labels.status.warning }}</span>
+                }
+              }
+              @if (p.matches.length) {
+                <span class="badge badge-merge">Unit prin {{ p.matches.join(' + ') }}</span>
+              }
+              @if (p.edited) {
+                <span class="badge badge-edited">{{ labels.status.edited }}</span>
+              }
+            </div>
+          </div>
+          <span class="summary-avail">{{ p.availability || 'Disponibilitate nespecificată' }}</span>
         </summary>
         <fieldset [disabled]="busy()">
-          @for (warning of p.warnings; track warning) {
-            <p class="warn">{{ warning }}</p>
+          @if (isPinnedOutsideFilter(p)) {
+            <p class="callout callout-info" role="status">{{ labels.headings.pinnedNotice }}</p>
+          }
+          @if (p.skip) {
+            <p class="callout callout-skipped">{{ labels.headings.skipped }}</p>
+          }
+          @if (blocks.length && !p.skip) {
+            <div class="callout callout-blocking" role="alert">
+              <strong>{{ labels.headings.blocking }}</strong>
+              <ul>
+                @for (issue of blocks; track issue) {
+                  <li>{{ issue }}</li>
+                }
+              </ul>
+            </div>
+          }
+          @if (infos.length) {
+            <div class="callout callout-warning">
+              <strong>{{ labels.headings.warnings }}</strong>
+              <ul>
+                @for (warning of infos; track warning) {
+                  <li>{{ warning }}</li>
+                }
+              </ul>
+            </div>
           }
           @for (source of p.sources; track source.row) {
             <p class="source">
-              <strong>Rând {{ source.row }}</strong> · {{ source.timestamp }} · {{ source.name }} ·
-              {{ source.availability || 'Fără interval' }} · {{ source.email }} {{ source.phone }}
+              <strong>Rând {{ source.row }}</strong> · {{ source.timestamp || 'Fără dată' }} ·
+              {{ source.name || 'Fără nume' }} · {{ source.availability || 'Fără interval' }}
+              @if (source.email) {
+                · {{ source.email }}
+              }
+              @if (source.phone) {
+                · {{ source.phone }}
+              }
               @if (source.age) {
                 · {{ source.age }} ani
               }
-              {{ source.preferredPost }} {{ source.shirt }} {{ source.notes }}
+              @if (source.preferredPost) {
+                · {{ source.preferredPost }}
+              }
+              @if (source.shirt) {
+                · Mărime {{ source.shirt }}
+              }
+              @if (source.notes) {
+                · {{ source.notes }}
+              }
             </p>
           }
           <div class="fields">
-            <label
-              >Nume<input
+            <label>
+              Nume
+              <input
                 [value]="p.displayName"
+                [attr.aria-invalid]="!p.skip && (!p.displayName.trim() || isNameTooLong(p))"
                 (input)="edit(p, { displayName: $any($event.target).value })"
-            /></label>
-            <label
-              >Email<input
+              />
+              @if (!p.skip && !p.displayName.trim()) {
+                <small class="field-error">{{ labels.errors.missingName }}</small>
+              } @else if (!p.skip && isNameTooLong(p)) {
+                <small class="field-error">{{ labels.errors.nameTooLong }}</small>
+              }
+            </label>
+            <label>
+              Email
+              <input
                 type="email"
                 [value]="p.email"
+                [attr.aria-invalid]="!p.skip && hasInvalidEmail(p)"
                 (input)="edit(p, { email: $any($event.target).value })"
-            /></label>
-            <label
-              >Telefon<input
+              />
+              @if (!p.skip && hasInvalidEmail(p)) {
+                <small class="field-error">{{ labels.errors.invalidEmail }}</small>
+              }
+            </label>
+            <label>
+              Telefon
+              <input
                 type="tel"
                 [value]="p.phone"
+                [attr.aria-invalid]="!p.skip && hasInvalidPhone(p)"
                 (input)="edit(p, { phone: $any($event.target).value })"
-            /></label>
+              />
+              @if (!p.skip && hasInvalidPhone(p)) {
+                <small class="field-error">{{ labels.errors.invalidPhone }}</small>
+              }
+            </label>
           </div>
-          <p>
+          <p class="declared-avail">
             Disponibilitate declarată: <b>{{ p.availability || 'Nespecificată' }}</b>
           </p>
           @for (w of p.windows; track $index; let i = $index) {
-            <div class="slot">
+            <div class="slot" [class.slot-invalid]="!p.skip && !isValidWindow(w)">
               <select
                 aria-label="Zi"
                 [value]="w.day"
+                [attr.aria-invalid]="!p.skip && !w.day"
                 (change)="setSlot(p, i, { day: $any($event.target).value })"
               >
+                <option value="">{{ labels.dayPlaceholder }}</option>
                 <option value="SAT">Sâmbătă</option>
                 <option value="SUN">Duminică</option>
               </select>
@@ -140,55 +255,80 @@
                 type="time"
                 aria-label="Început"
                 [value]="w.start"
+                [attr.aria-invalid]="!p.skip && !isValidWindow(w)"
                 (change)="setSlot(p, i, { start: $any($event.target).value })"
               />
               <input
                 type="time"
                 aria-label="Sfârșit"
                 [value]="w.end"
+                [attr.aria-invalid]="!p.skip && !isValidWindow(w)"
                 (change)="setSlot(p, i, { end: $any($event.target).value })"
               />
-              <button class="secondary" (click)="setSlot(p, i, null)">Eliminați</button>
+              <button type="button" class="secondary" (click)="setSlot(p, i, null)">
+                Eliminați
+              </button>
             </div>
-            @if (!w.start || !w.end || w.start >= w.end) {
-              <p class="warn">Ora de sfârșit trebuie să fie după început.</p>
+            @if (!p.skip && !isValidWindow(w)) {
+              <p class="callout callout-blocking" role="alert">
+                {{ windowError(w) }}
+              </p>
             }
           }
-          <div class="tools">
-            <button class="secondary" (click)="addSlot(p)">+ Interval</button>
-            <label class="skip"
-              ><input
+          <div class="card-actions">
+            <button type="button" class="secondary" (click)="addSlot(p)">+ Interval</button>
+            @if (isPinned(p.personId)) {
+              <button type="button" class="secondary" (click)="finishEditing(p.personId)">
+                {{ labels.actions.finishEditing }}
+              </button>
+            }
+            <label class="skip">
+              <input
                 type="checkbox"
                 [checked]="p.skip"
                 (change)="edit(p, { skip: $any($event.target).checked })"
-              />Omiteți voluntarul</label
-            >
+              />
+              Omiteți voluntarul (excludere manuală)
+            </label>
           </div>
         </fieldset>
       </details>
     } @empty {
-      <p>Nu există înscrieri pentru acest filtru.</p>
+      <p class="empty-state">Nu există voluntari pentru filtrul selectat.</p>
     }
+
     <footer>
-      <div>
-        {{ ready() }} disponibili · {{ people().length - ready() }} omiși
+      <div aria-live="polite">
+        <p class="footer-summary">
+          <strong class="text-ready">{{ ready() }} disponibili</strong> ·
+          <strong [class.text-blocking]="needsCorrectionCount() > 0">
+            {{ needsCorrectionCount() }} necesită corectare
+          </strong>
+          · {{ manualSkippedCount() }} omiși manual
+        </p>
         @if (invalid()) {
-          <p role="alert">Corectați intervalele orare.</p>
+          <p class="callout callout-blocking" role="alert">{{ invalidMessage() }}</p>
+        } @else if (!ready()) {
+          <p class="callout callout-blocking" role="alert">{{ labels.errors.noReady }}</p>
         }
         @if (error()) {
-          <p role="alert">{{ error() }}</p>
+          <p class="callout callout-blocking" role="alert">{{ error() }}</p>
         }
       </div>
-      <button class="secondary" [disabled]="busy()" (click)="reset()">Anulați</button>
-      <button [disabled]="busy() || !ready() || invalid()" (click)="save()">
-        {{ busy() ? 'Se salvează…' : labels.confirm }}
-      </button>
+      <div class="footer-actions">
+        <button type="button" class="secondary" [disabled]="busy()" (click)="reset()">
+          Anulați
+        </button>
+        <button type="button" [disabled]="busy() || !ready() || invalid()" (click)="save()">
+          {{ busy() ? 'Se salvează…' : labels.confirm }}
+        </button>
+      </div>
     </footer>
   } @else {
     <section>
       <div class="files">
-        <label
-          >01 · Voluntari
+        <label>
+          01 · Voluntari
           <small>Nume complet, email sau telefon și disponibilitate</small>
           <input
             #vol
@@ -198,8 +338,8 @@
             (change)="pick('volunteers', vol)"
           />
         </label>
-        <label
-          >02 · Ture
+        <label>
+          02 · Ture
           <small>ID, zi, început, sfârșit, post, minim și maxim</small>
           <input
             #sh
@@ -212,9 +352,13 @@
       </div>
       <p>CSV UTF-8 · virgulă sau punct și virgulă · maximum 1 MB per fișier</p>
       @if (error()) {
-        <p role="alert">{{ error() }}</p>
+        <p class="callout callout-blocking" role="alert">{{ error() }}</p>
       }
-      <button [disabled]="busy() || !files().volunteers || !files().shifts" (click)="load()">
+      <button
+        type="button"
+        [disabled]="busy() || !files().volunteers || !files().shifts"
+        (click)="load()"
+      >
         {{ busy() ? 'Se verifică…' : 'Verificați fișierele' }}
       </button>
     </section>
