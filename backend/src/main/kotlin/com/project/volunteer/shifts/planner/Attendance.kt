@@ -4,7 +4,9 @@ import com.project.volunteer.shifts.contracts.Shift
 import com.project.volunteer.shifts.intake.IntakeError
 import com.project.volunteer.shifts.replacement.CoverageInput
 import com.project.volunteer.shifts.replacement.validateAbsenceCorrection
+import java.nio.charset.StandardCharsets
 import java.time.Clock
+import java.time.ZoneId
 
 data class MarkRequest(
     val shiftId: String? = null, val personId: String? = null, val status: String? = null,
@@ -34,7 +36,9 @@ private fun parseStatus(text: String): Status? {
 // Phone check-in, worked hours and the volunteer's own view.
 class AttendanceService(
     private val kit: PlanKit, private val access: PlanAccess, private val store: PlanStore,
-    private val titles: (String) -> String?, private val clock: Clock = Clock.systemUTC()
+    private val titles: (String) -> String?, private val clock: Clock = Clock.systemUTC(),
+    private val eventMeta: (String) -> CalendarEventMeta = { CalendarEventMeta(title = titles(it)) },
+    private val zone: ZoneId = ZoneId.of(DEFAULT_SHIFT_TIMEZONE)
 ) {
     fun roster(event: String, actor: String): List<RosterEntry> {
         val operator = access.operator(event, actor)
@@ -106,6 +110,34 @@ class AttendanceService(
         }.sortedWith(compareBy({ it.shift.day }, { it.shift.start }, { it.shift.shiftId }))
         val total = shifts.sumOf { it.minutes }
         MyEvent(event, titles(event), shifts, total, durationText(total))
+    }
+
+    // RFC 5545 .ics export containing only the caller's own assigned shifts (no contacts or check-in secrets).
+    fun calendar(actor: String, eventId: String? = null, shiftId: String? = null): Pair<String, ByteArray> {
+        val linked = store.linkedEvents(actor)
+        if (eventId != null && eventId !in linked) notFound("event")
+        val targets = if (eventId != null) listOf(eventId) else linked
+        val collected = targets.mapNotNull { target ->
+            runCatching { kit.load(target) }.getOrNull()?.let { plan ->
+                calendarItemsForEvent(plan, target, actor, eventMeta(target), zone, shiftId)
+            }
+        }
+        val items = collected.flatMap { it.first }
+        val hasAssignedMatch = collected.any { it.second }
+        if (items.isEmpty()) {
+            if (hasAssignedMatch) {
+                conflict("EVENT_DATE_MISSING", "This event does not have a start date set for calendar export.")
+            }
+            notFound("shift")
+        }
+        val firstMeta = items.first().meta
+        val fileName = calendarFileName(firstMeta.title, eventId, shiftId)
+        val calName = if (eventId != null) {
+            firstMeta.title?.trim()?.takeIf { it.isNotEmpty() } ?: "Volunteer Shifts"
+        } else {
+            "Volunteer Shifts"
+        }
+        return fileName to buildIcs(items, zone, clock, calName).toByteArray(StandardCharsets.UTF_8)
     }
 
     // The scan codes need a per-event secret. It is created the first time a volunteer asks.

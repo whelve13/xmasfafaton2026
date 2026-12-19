@@ -3,6 +3,9 @@ package com.project.volunteer.shifts.planner
 import com.project.volunteer.config.jwt.Principal
 import com.project.volunteer.shifts.intake.IntakeError
 import org.springframework.http.CacheControl
+import org.springframework.http.ContentDisposition
+import org.springframework.http.HttpHeaders
+import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
 import org.springframework.http.converter.HttpMessageNotReadableException
 import org.springframework.web.bind.annotation.DeleteMapping
@@ -196,8 +199,31 @@ class MyShiftsController(private val attendance: AttendanceService) {
     @GetMapping("/mine")
     fun mine(principal: JavaPrincipal?) = fresh(attendance.mine(actorOf(principal)))
 
+    @GetMapping("/mine.ics", produces = [ICS_MEDIA_TYPE])
+    fun mineCalendar(principal: JavaPrincipal?) =
+        icsResponse(attendance.calendar(actorOf(principal)))
+
+    @GetMapping("/mine/{eventId}.ics", produces = [ICS_MEDIA_TYPE])
+    fun eventCalendar(@PathVariable eventId: String, principal: JavaPrincipal?) =
+        icsResponse(attendance.calendar(actorOf(principal), eventId = eventId))
+
+    @GetMapping("/mine/{eventId}/{shiftId}.ics", produces = [ICS_MEDIA_TYPE])
+    fun shiftCalendar(
+        @PathVariable eventId: String, @PathVariable shiftId: String, principal: JavaPrincipal?
+    ) = icsResponse(attendance.calendar(actorOf(principal), eventId = eventId, shiftId = shiftId))
+
     @GetMapping("/coordinated")
     fun coordinated(principal: JavaPrincipal?) = fresh(attendance.coordinated(actorOf(principal)))
+
+    private fun icsResponse(file: Pair<String, ByteArray>): ResponseEntity<ByteArray> = ResponseEntity.ok()
+        .cacheControl(CacheControl.noStore())
+        .contentType(MediaType.parseMediaType(ICS_MEDIA_TYPE))
+        .header(
+            HttpHeaders.CONTENT_DISPOSITION,
+            ContentDisposition.attachment().filename(file.first).build().toString()
+        )
+        .header("X-Content-Type-Options", "nosniff")
+        .body(file.second)
 
     @ExceptionHandler(IntakeError::class)
     fun failure(error: IntakeError) = problem(error)
