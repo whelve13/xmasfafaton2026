@@ -1,5 +1,9 @@
 # xmasfafaton2026 · Volunteer · local development
 
+Volunteer helps organizers publish events and manage volunteer sign-ups. Volunteers can browse events and enroll, and staff can confirm enrollment by QR code. The team is adding shift planning, phone attendance and a public schedule for the hackathon.
+
+See the [five assignments](TEAM.md) and [integration and judging checklist](tasks/Playbook.md) for planned work and acceptance tests.
+
 Install Docker Desktop or Docker Engine with Compose v2 and BuildKit. Start Docker, open a terminal in this directory and run
 
 ```sh
