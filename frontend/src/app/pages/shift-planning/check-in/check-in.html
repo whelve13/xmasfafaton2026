@@ -1,16 +1,25 @@
 <section class="checkin-page" aria-label="Mobile Volunteer Check-In">
+  <app-shift-workflow-nav [eventId]="eventId()" active="check-in" />
   <header class="checkin-header">
     <div class="header-top">
       <div>
         <h1 class="page-title">Shift Check-In</h1>
         <p class="page-subtitle">Tap Present, Late, or Absent to record attendance and hours.</p>
       </div>
-      <div class="hours-pill" aria-live="polite">
-        <span class="hours-label">Shift hours</span>
-        <strong class="hours-value">{{ shiftTotalLabel() }}</strong>
-        @if (eventHours(); as eh) {
-          <span class="hours-event-total">Event total: {{ eh.totalLabel }}</span>
-        }
+      <div class="header-right-tools">
+        <div class="hours-pill" aria-live="polite">
+          <span class="hours-label">Shift hours</span>
+          <strong class="hours-value">{{ shiftTotalLabel() }}</strong>
+          @if (eventHours(); as eh) {
+            <span class="hours-event-total">Event total: {{ eh.totalLabel }}</span>
+          }
+        </div>
+        <button type="button" class="scan-btn" (click)="toggleScanner()" [attr.aria-expanded]="scannerOpen()">
+          {{ scannerOpen() ? 'Close scanner' : 'Scan QR' }}
+        </button>
+        <button type="button" class="export-csv-btn" (click)="downloadHoursCsv()">
+          Export Hours CSV
+        </button>
       </div>
     </div>
 
@@ -26,7 +35,7 @@
             (click)="selectShift(entry.shift.shiftId)"
           >
             <span class="shift-post">{{ entry.shift.post }}</span>
-            <span class="shift-meta">{{ entry.shift.day }} · {{ entry.shift.start }}–{{ entry.shift.end }}</span>
+            <span class="shift-meta">{{ entry.shift.day }}, {{ entry.shift.start }} to {{ entry.shift.end }}</span>
             <span class="shift-count">
               {{ entry.counts.present + entry.counts.late }}/{{ entry.assigned }} checked in
             </span>
@@ -59,6 +68,33 @@
       </div>
     </div>
   </header>
+
+  @if (scannerOpen()) {
+    <section class="scanner-panel" aria-label="QR check-in scanner">
+      <div id="checkin-qr-reader" class="scanner-view"></div>
+      @if (scannerStatus(); as st) {
+        <p class="panel-note">{{ st }}</p>
+      }
+      <form class="manual-code" (ngSubmit)="submitManualCode()">
+        <label for="manual-code-input" class="late-label">Or type the volunteer's check-in code</label>
+        <div class="late-controls">
+          <input
+            id="manual-code-input"
+            name="manualCode"
+            type="text"
+            class="time-input code-input"
+            autocomplete="off"
+            autocapitalize="off"
+            [ngModel]="manualCode()"
+            (ngModelChange)="manualCode.set($event)"
+          />
+          <button type="submit" class="late-save-btn" [disabled]="scanBusy() || !manualCode().trim()">
+            Check in
+          </button>
+        </div>
+      </form>
+    </section>
+  }
 
   @if (errorMessage(); as err) {
     <div class="banner banner-error" role="alert">
@@ -172,6 +208,41 @@
             </div>
           }
 
+          @if (row.status === 'PRESENT' || row.status === 'LATE') {
+            <div class="departure-extra">
+              @if (departurePickerPersonId() === row.personId) {
+                <label class="late-label" [for]="'dep-' + row.personId">Left at (HH:mm)</label>
+                <div class="late-controls">
+                  <input
+                    [id]="'dep-' + row.personId"
+                    type="time"
+                    class="time-input"
+                    [ngModel]="departureInput()"
+                    (ngModelChange)="departureInput.set($event)"
+                  />
+                  <button
+                    type="button"
+                    class="late-save-btn"
+                    [disabled]="isSaving(row.personId)"
+                    (click)="saveDeparture(row, departureInput())"
+                  >
+                    Save
+                  </button>
+                  @if (row.departure) {
+                    <button type="button" class="late-cancel-btn" [disabled]="isSaving(row.personId)" (click)="saveDeparture(row, null)">
+                      Clear
+                    </button>
+                  }
+                  <button type="button" class="late-cancel-btn" (click)="cancelDeparturePicker()">Cancel</button>
+                </div>
+              } @else {
+                <button type="button" class="replacement-trigger" (click)="openDeparturePicker(row)">
+                  {{ row.departure ? 'Left at ' + row.departure + ' (edit)' : 'Set departure time' }}
+                </button>
+              }
+            </div>
+          }
+
           @if (row.status === 'ABSENT') {
             <div class="absence-extra">
               <button type="button" class="replacement-trigger" (click)="openReplacements()">
@@ -182,6 +253,10 @@
         </article>
       }
     </div>
+  }
+
+  @if (eventId()) {
+    <app-swap-panel [eventId]="eventId()" mode="operator" [canConfigure]="true" />
   }
 
   @if (replacementsShiftId()) {

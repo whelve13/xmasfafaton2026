@@ -199,5 +199,8 @@ class AttendanceService(
                 meta.location
             )
         }
+        val all = own.any { it.shiftIds.isEmpty() }
+        if (own.isEmpty()) null else CoordinatedEvent(event, titles(event), all,
+            if (all) emptyList() else own.flatMap { it.shiftIds }.distinct().sorted())
     }
 }

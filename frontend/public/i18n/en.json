@@ -1,6 +1,9 @@
 {
   "NAV": {
     "PROJECTS": "Projects",
+    "CALENDAR": "Calendar",
+    "MY_SHIFTS": "My shifts",
+    "COORDINATOR": "Coordinator check-in",
     "ABOUT": "About us",
     "ORGANIZATIONS": "Organizations",
     "LOGIN": "Log in",
@@ -55,6 +58,41 @@
     "ERRORS": {
       "LOAD_FAILED": "Could not load your event calendar. Please try again."
     }
+  },
+  "SHIFT_UI": {
+    "VOLUNTEERS": "Volunteers",
+    "IMPORT_CSV": "Import CSV",
+    "SHIFTS": "Shifts",
+    "CHECK_IN": "Check-In",
+    "TAB_IMPORT": "1. Import CSV",
+    "TAB_SHIFTS": "2. Assign Shifts",
+    "TAB_CHECK_IN": "3. Check-In & Hours",
+    "UPDATE_BTN": "Update",
+    "SAVING": "Saving...",
+    "UPDATED_SUCCESS": "Roster updated and saved to database.",
+    "ADD_VOLUNTEER": "Add volunteer",
+    "REMOVE": "Remove",
+    "ROSTER_TITLE": "Imported Volunteers",
+    "ROSTER_SUBTITLE": "Edit details, add new volunteers, or remove people who can no longer attend, then click Update.",
+    "COL_NAME": "Full name",
+    "COL_EMAIL": "Email",
+    "COL_PHONE": "Phone",
+    "COL_POST": "Preferred post",
+    "COL_SHIRT": "Shirt",
+    "COL_NOTES": "Notes",
+    "COL_ACTIONS": "Actions",
+    "EMPTY_ROSTER": "No volunteers imported yet. Upload CSV files above or add a volunteer manually."
+  },
+  "TRASH_UI": {
+    "TRASH_BTN": "Trash",
+    "ACTIVE_BTN": "Active Projects",
+    "MOVE_TO_TRASH": "Move to Trash",
+    "RECOVER_BTN": "Recover",
+    "DELETE_FOREVER_BTN": "Delete Permanently",
+    "DAYS_LEFT": "{days} days until auto-delete",
+    "EMPTY_TITLE": "Trash is empty",
+    "EMPTY_DESC": "Projects saved as drafts or moved to trash appear here and are permanently deleted after 30 days.",
+    "CONFIRM_DELETE": "Permanently delete this project? This cannot be undone."
   },
   "MODERATOR_DASHBOARD": {
     "BADGE": "Moderator Panel",
@@ -395,6 +433,7 @@
     "HEADER_TITLE": "Registration",
     "HERO_TAG": "Join the community",
     "HERO_TITLE": "Create account",
+    "RESUME_OTP": "Already received a code? Verify your email",
     "HERO_SUBTITLE": "Sign up as a volunteer or an organization and discover volunteering events.",
     "ACCOUNT_TYPE_SECTION": "Account type",
     "REGISTER_AS": "I am registering as",

@@ -1,11 +1,13 @@
 import { Component, computed, inject, OnInit, signal, DestroyRef } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { firstValueFrom } from 'rxjs';
 
 import { TranslatePipe } from '../../common/pipes/translate-pipe';
+import { ROUTE_HELPERS } from '../../config/routes.config';
 import { QrScannerComponent } from '../event-management/qr-scanner/qr-scanner.component';
 
 import {
@@ -28,6 +30,7 @@ export type EventItem = GetFilteredEventsQuery['getFilteredEvents']['events'][nu
   imports: [
     CommonModule,
     DatePipe,
+    RouterLink,
     MatIconModule,
     MatProgressSpinnerModule,
     TranslatePipe,
@@ -40,6 +43,7 @@ export class ModeratorDashboardComponent implements OnInit {
   private readonly getFilteredEventsGQL = inject(GetFilteredEventsGQL);
   private readonly approveEventGQL = inject(ApproveEventGQL);
   private readonly rejectEventGQL = inject(RejectEventGQL);
+  readonly routeHelpers = ROUTE_HELPERS;
   private readonly destroyRef = inject(DestroyRef);
 
   readonly EventStatus = EventStatus;

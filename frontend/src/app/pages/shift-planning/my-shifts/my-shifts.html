@@ -1,0 +1,148 @@
+<main class="my-shifts-page">
+  <header class="shifts-hero">
+    <div>
+      <span class="eyebrow">Volunteer Schedule</span>
+      <h1>My Shifts and Hours</h1>
+      <p class="subtitle">Track every upcoming shift, view your recorded hours, and share your check-in code when you arrive.</p>
+    </div>
+
+    <div class="hero-actions">
+      <a routerLink="/calendar" class="btn-outline">Open Public Calendar</a>
+      <a routerLink="/proiecte" class="btn-primary">My Projects</a>
+    </div>
+  </header>
+
+  @if (!loading() && !errorMessage() && events().length > 0) {
+    <section class="summary-strip" aria-label="Volunteer totals">
+      <div class="summary-card accent-blue">
+        <span class="summary-label">Total Hours Recorded</span>
+        <strong class="summary-value">{{ totalHoursLabel() }}</strong>
+      </div>
+      <div class="summary-card">
+        <span class="summary-label">Assigned Shifts</span>
+        <strong class="summary-value">{{ totalShifts() }}</strong>
+      </div>
+      <div class="summary-card">
+        <span class="summary-label">Active Events</span>
+        <strong class="summary-value">{{ totalEvents() }}</strong>
+      </div>
+    </section>
+  }
+
+  @if (errorMessage(); as err) {
+    <div class="state-banner error" role="alert">
+      <span>{{ err }}</span>
+      <button type="button" class="retry-btn" (click)="loadMyShifts()">Retry</button>
+    </div>
+  }
+
+  @if (swapMessage(); as note) {
+    <div class="state-banner" role="status">{{ note }}</div>
+  }
+
+  @if (loading()) {
+    <div class="empty-card" aria-busy="true">
+      <p>Loading your shifts...</p>
+    </div>
+  } @else if (events().length === 0) {
+    <section class="empty-card">
+      <mat-icon class="empty-icon">event_available</mat-icon>
+      <h2>No assigned shifts yet</h2>
+      <p>Once an event organizer links your account and assigns you to a shift, it will appear here with your personal check-in code and recorded hours.</p>
+      <div class="empty-actions">
+        <a routerLink="/" class="btn-primary">Explore Events</a>
+        <a routerLink="/calendar" class="btn-outline">View Public Calendar</a>
+      </div>
+    </section>
+  } @else {
+    <div class="event-list">
+      @for (ev of events(); track ev.eventId) {
+        <article class="event-card">
+          <div class="event-head">
+            <div>
+              <h2>{{ ev.title || 'Event ' + ev.eventId }}</h2>
+              <span class="event-sub">{{ ev.shifts.length }} {{ ev.shifts.length === 1 ? 'shift' : 'shifts' }} assigned</span>
+            </div>
+            <div class="event-hours">
+              <span class="hours-lbl">Event Total</span>
+              <strong>{{ ev.total }}</strong>
+            </div>
+          </div>
+
+          <div class="shift-rows">
+            @for (item of ev.shifts; track item.shift.shiftId) {
+              <div class="shift-row">
+                <div class="shift-when">
+                  <strong>{{ formatDay(item.shift.day) }}</strong>
+                  <span>{{ item.shift.start }} to {{ item.shift.end }}</span>
+                </div>
+
+                <div class="shift-info">
+                  <div class="shift-post">{{ item.shift.post }}</div>
+                  <div class="shift-meta">
+                    <span class="status-pill" [attr.data-status]="item.status">
+                      {{ statusLabel(item.status) }}
+                    </span>
+                    <span class="minutes-text">{{ formatDuration(item.minutes) }}</span>
+                  </div>
+                </div>
+
+                @if (canOffer(item)) {
+                  <div class="swap-actions">
+                    @if (myOffer(ev.eventId, item.shift.shiftId); as offer) {
+                      <span class="swap-note">Seat offered{{ offer.status === 'CLAIMED' ? ', waiting for approval' : '' }}</span>
+                      <button type="button" class="copy-btn" [disabled]="swapBusy() !== null"
+                        (click)="withdrawOffer(ev.eventId, offer.id)">Withdraw</button>
+                    } @else {
+                      <button type="button" class="copy-btn" [disabled]="swapBusy() !== null"
+                        (click)="offerSeat(ev.eventId, item.shift.shiftId)">Can't make it? Offer my seat</button>
+                    }
+                  </div>
+                }
+
+                @if (item.checkInCode) {
+                  <div class="checkin-code-box">
+                    <span class="code-label">Check-in code</span>
+                    <app-qr-code
+                      class="code-qr"
+                      [value]="item.checkInCode"
+                      [size]="148"
+                      label="Check-in QR code for this shift"
+                    />
+                    <div class="code-row">
+                      <code class="code-value">{{ item.checkInCode }}</code>
+                      <button
+                        type="button"
+                        class="copy-btn"
+                        (click)="copyCode(item.checkInCode)"
+                      >
+                        {{ copiedCode() === item.checkInCode ? 'Copied' : 'Copy' }}
+                      </button>
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+
+          @if (takeable(ev.eventId).length > 0) {
+            <section class="swap-board" aria-label="Open shifts you can take">
+              <h3>Open shifts you can take</h3>
+              @for (swap of takeable(ev.eventId); track swap.id) {
+                <div class="swap-row">
+                  <span>
+                    <strong>{{ formatDay(swap.shift.day) }}</strong>
+                    {{ swap.shift.start }} to {{ swap.shift.end }}, {{ swap.shift.post }}
+                    <em>(offered by {{ swap.offeredBy }})</em>
+                  </span>
+                  <button type="button" class="btn-primary" [disabled]="swapBusy() !== null"
+                    (click)="takeSeat(ev.eventId, swap)">Take this shift</button>
+                </div>
+              }
+            </section>
+          }
+        </article>
+      }
+    </div>
+  }
+</main>

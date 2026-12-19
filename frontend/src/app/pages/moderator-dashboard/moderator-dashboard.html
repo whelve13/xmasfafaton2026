@@ -112,6 +112,11 @@
                   <span>{{ 'MODERATOR_DASHBOARD.ACTIONS.DETAILS' | translate }}</span>
                 </button>
 
+                <a class="btn-preview" [routerLink]="routeHelpers.eventVolunteers(item.id)" style="text-decoration: none;">
+                  <mat-icon>groups</mat-icon>
+                  <span>Volunteers</span>
+                </a>
+
                 <button
                   type="button"
                   class="btn-approve"

@@ -6,16 +6,16 @@ What the jury scores: usefulness 12, ease of use 12 (they will time a check-in),
 
 ## Status of the screens (read this first)
 
-The backend is feature-complete and the whole story runs through the API today (`python3 local/demo.py`). The screens are the open risk. As of this writing:
+The backend is feature-complete and every step also runs through the API (`python3 local/demo.py`). State of `main` as of 2026-12-19 (checked on a clean Compose boot, phone width 375 px):
 
 | Screen the script needs | State | Where |
 |---|---|---|
-| Import preview (`IntakePage`, Romanian UI) | Built, but `INTAKE_ROUTES` is not mounted in the app routes on `main` | `frontend/src/app/pages/shifts/intake/`; Ion's request to Liviu is in `COORDINATION.md` |
-| Shift plan / assignments / shortages | **Stub** (`<h1>` only) | `pages/shift-planning/shifts`, route `events/:id/shifts` on `origin/feat/frontend-shifts` |
-| Phone check-in (present / late / absent, QR scan) | **Stub** | `pages/shift-planning/check-in`, route `events/:id/check-in` |
-| Public schedule | **Stub** | `pages/public-schedule`, route `schedule` |
-| Role-based views, coordinator role in the UI | Routes and role guard exist on `origin/feat/frontend-shifts` (commit 7102094, includes a local mock-auth hack for UI testing), no real content | same branch |
-| Volunteer "my shifts" + QR code, swaps | Not started | needs `GET /api/v1/shifts/mine`, `/swaps` |
+| Import preview (`IntakePage`, Romanian UI) | Built, mounted at `events/:id/import` (NGO only) | `frontend/src/app/pages/shifts/intake/` |
+| Shift plan / assignments / shortages | Built (auto-assign, shortages, manual edits, publish), NGO only | `pages/shift-planning/shifts`, route `events/:id/shifts` |
+| Phone check-in (present / late / absent, hours, CSV) | Built, big buttons, search, status filters | `pages/shift-planning/check-in`, route `events/:id/check-in` |
+| Public schedule | Built, signed-out access | `pages/public-schedule`, routes `schedule/:publicId` and `program/:publicId` (the API returns the `/program/` path) |
+| Volunteer "my shifts", calendar export, swaps | Built | `pages/shift-planning/my-shifts` |
+| Coordinator access, shift create/edit/delete, QR scan screen | Check `COORDINATION.md` for the latest. If a screen is missing, use the API step | `local/demo.py` steps 4 to 6 |
 
 Every step below is tagged:
 
@@ -98,7 +98,7 @@ Shifts (`fixtures/intake/demo.csv`): Registration 09:00–10:00 min 1 max 1, Hal
 
 ### 0:30–1:30 Import (10 technical points; maps to "Import" in the plan)
 
-- **[UI]** Organizer opens the event → Import, picks `signup.csv` and `demo.csv`, clicks **Verificați fișierele**. Nothing is saved yet: say "this is a preview, I can still change my mind." *Depends on `INTAKE_ROUTES` being mounted and `IntakePage` reachable. Fallback: `python3 local/demo.py --only story --pause` shows step 2, or `curl` the `POST /api/v1/events/{id}/shifts/preview` endpoint.*
+- **[UI]** Organizer opens the event → Import, picks `signup.csv` and `demo.csv`, clicks **Verificați fișierele**. Nothing is saved yet: say "this is a preview, I can still change my mind." *Fallback if the screen misbehaves: `python3 local/demo.py --only story --pause` shows step 2, or `curl` the `POST /api/v1/events/{id}/shifts/preview` endpoint.*
 - Filter **Duplicate unite**: "Alex signed up three times, once with a different email case and once without an email. We matched on email **and** phone, transitively, so rows 1, 2 and 3 are one person. Sam and Rae both have blank phones, and we deliberately do **not** merge on blank values."
 - Open **De verificat**: "Kim wrote *when free*, and Pat left no contact. We do not guess. They are flagged for the organizer." Add one interval for Kim live, then remove it so the rehearsal roster stays as documented (optional, only if you have 10 seconds).
 - Confirm: "Seven rows became three people we can schedule and two flagged." Click confirm (commit).
@@ -108,24 +108,24 @@ Shifts (`fixtures/intake/demo.csv`): Registration 09:00–10:00 min 1 max 1, Hal
 
 ### 1:30–2:15 Plan and the uncovered shift (10 technical points: assignment)
 
-- **[UI]** Organizer opens Shifts, clicks **Generate plan**. *Stub today. Fallback: demo.py step 3, or `POST /api/v1/events/{id}/shifts/plan/generate`.*
+- **[UI]** Organizer opens Shifts, clicks **Generate plan**. *Fallback if the screen misbehaves: demo.py step 3, or `POST /api/v1/events/{id}/shifts/plan/generate`.*
 - Result to point at: **Sam → Registration, Alex and Rae → Hall, nothing missing.** Explain why: "Sam is only available 9 to 10, so he must take Registration. The planner fills minimums first, scarcest shift first, and moves people out of a blocking shift if someone else can cover it."
 - Add a third overlapping shift (min 1, max 1) live ("shift edit works even after people are assigned"). It shows **one uncovered shift with the reason**: "no eligible person is free for the whole time without clashing". Show the shortage count and the eligible-replacement list. Then delete the shift to restore full coverage.
 - Mention hard rules: availability must cover the whole shift, no overlapping shifts per person, capacity enforced on manual edits too.
 
 ### 2:15–3:30 Phone check-in (8 points + the "within seconds" jury test)
 
-- Organizer: grant the moderator coordinator rights on this event and link `volunteer@example.test` to Sam (**[UI]** access screen; **[API]** `PUT /coordinators`, `PUT /people/{id}/account`). Do this *before* the demo if there is no screen, and just say "I already granted my teammate coordinator access for this event only."
+- Organizer: grant the moderator coordinator rights on this event and link `volunteer@example.test` to Sam (**[UI]** access screen if you have one; **[API]** `PUT /coordinators`, `PUT /people/{id}/account`). Do this *before* the demo if there is no screen, and just say "I already granted my teammate coordinator access for this event only."
 - **[UI]** Coordinator picks up the phone → opens the event's check-in. Big buttons, one list of names.
 - **Sam**: scan the QR code on the volunteer's phone → marked **present**, 60 minutes. Say: "The QR code is signed for this volunteer and this shift only. Scanning twice changes nothing."
 - **Alex**: tap **Late**, enter 09:15 → 165 minutes (arrival to end of shift).
 - **Rae**: tap **Absent** → 0 minutes.
 - Say the total: "60 + 165 + 0 = 3 h 45 min." Keep it fast. This is the part where the jury watches the clock: aim for under 10 seconds per person.
-- Fallback if scanning breaks: tap **Present** manually. Fallback if the screen is a stub: `demo.py` step 6.
+- Fallback if scanning breaks: tap **Present** manually. Fallback if the screen misbehaves: `demo.py` step 6.
 
 ### 3:30–4:15 Public schedule and hours (6 points: publication)
 
-- Organizer clicks **Publish**. *Depends on the publication screen. Fallback: `POST /publication`, then open the printed link.*
+- Organizer clicks **Publish**. *Fallback if the screen misbehaves: `POST /publication`, then open the printed link.*
 - Open the link in the **signed-out private window**: shifts with first names, `assigned/min/max` per shift, coverage, and **total hours 3 h 45 min**. Duplicate first names appear as `Alex K.`; a name that looks like a contact is replaced by `Volunteer`.
 - Go back, **correct Rae to present** (press it twice to show a retry changes nothing), republish: public total becomes **6 h 45 min**. "Corrections replace the earlier contribution. The published roster is frozen until the organizer republishes, so the public never sees half-edited data."
 - Export: download the **hours CSV** (name, shift, status, minutes; no contact details; spreadsheet formula characters are neutralized).
@@ -185,12 +185,3 @@ Keycloak handles login (authorization code with PKCE), Spring validates the toke
 - Importer messages are in Romanian, planner messages in English: say it if asked, do not hide it.
 - The local stack uses HTTP and known demo credentials: it is not a public deployment.
 - Hosted free-tier instances sleep: warm them 10 minutes before.
-
-## Commands for Denis (nothing has been committed)
-
-This thread only created `DEMO.md`. To keep it:
-
-```sh
-git add DEMO.md
-git commit -m "Add demo script, checklist and jury Q&A"
-```

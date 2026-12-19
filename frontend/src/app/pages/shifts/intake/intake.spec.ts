@@ -1,7 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { IntakePage } from './intake';
 
@@ -15,6 +15,7 @@ describe('IntakePage', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
+        provideRouter([]),
         {
           provide: ActivatedRoute,
           useValue: {
@@ -104,6 +105,20 @@ describe('IntakePage', () => {
       .flush({ message: 'Expirat' }, { status: 409, statusText: 'Conflict' });
     expect(page.error()).toBe('Expirat');
     expect(page.preview()).toBeTruthy();
+  });
+
+  it('downloads the import issues as a blob from the preview endpoint', () => {
+    const fixture = preview();
+    const create = vi.fn(() => 'blob:x');
+    const revoke = vi.fn();
+    Object.assign(URL, { createObjectURL: create, revokeObjectURL: revoke });
+    fixture.componentInstance.downloadIssues();
+    const req = http.expectOne(path + '/preview/abc/issues.csv');
+    expect(req.request.method).toBe('GET');
+    expect(req.request.responseType).toBe('blob');
+    req.flush(new Blob(['file,row,message']));
+    expect(create).toHaveBeenCalled();
+    expect(revoke).toHaveBeenCalled();
   });
 
   function loadRichPreview(previouslySkipped: string[] = []) {

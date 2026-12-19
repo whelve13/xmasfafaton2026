@@ -20,6 +20,7 @@
         @if (authService.isAuthenticated()) {
           <a routerLink="/calendar" class="nav-link">{{ 'NAV.CALENDAR' | translate }}</a>
         }
+        <a routerLink="/calendar" class="nav-link">{{ 'NAV.CALENDAR' | translate }}</a>
         <a routerLink="/despre" class="nav-link">{{ 'NAV.ABOUT' | translate }}</a>
       </nav>
 
@@ -102,6 +103,14 @@
                 <mat-icon>list_alt</mat-icon>
                 <span>{{ 'NAV.MY_PROJECTS' | translate }}</span>
               </button>
+              <button mat-menu-item routerLink="/my-shifts">
+                <mat-icon>schedule</mat-icon>
+                <span>{{ 'NAV.MY_SHIFTS' | translate }}</span>
+              </button>
+              <button mat-menu-item routerLink="/coordinator">
+                <mat-icon>how_to_reg</mat-icon>
+                <span>{{ 'NAV.COORDINATOR' | translate }}</span>
+              </button>
             }
             <mat-divider></mat-divider>
             <button mat-menu-item (click)="logout()" class="logout-menu-item">
@@ -120,6 +129,10 @@
   <a mat-menu-item [routerLink]="projectsRoute()">
     <mat-icon>explore</mat-icon>
     <span>{{ 'NAV.PROJECTS' | translate }}</span>
+  </a>
+  <a mat-menu-item routerLink="/calendar">
+    <mat-icon>calendar_month</mat-icon>
+    <span>{{ 'NAV.CALENDAR' | translate }}</span>
   </a>
   <a mat-menu-item routerLink="/despre">
     <mat-icon>info</mat-icon>
@@ -155,6 +168,14 @@
       <a mat-menu-item routerLink="/proiecte">
         <mat-icon>list_alt</mat-icon>
         <span>{{ 'NAV.MY_PROJECTS' | translate }}</span>
+      </a>
+      <a mat-menu-item routerLink="/my-shifts">
+        <mat-icon>schedule</mat-icon>
+        <span>{{ 'NAV.MY_SHIFTS' | translate }}</span>
+      </a>
+      <a mat-menu-item routerLink="/coordinator">
+        <mat-icon>how_to_reg</mat-icon>
+        <span>{{ 'NAV.COORDINATOR' | translate }}</span>
       </a>
     }
     <a mat-menu-item routerLink="/profil">

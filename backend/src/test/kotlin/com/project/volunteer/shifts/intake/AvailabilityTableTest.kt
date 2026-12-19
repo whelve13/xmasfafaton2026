@@ -58,8 +58,8 @@ class AvailabilityTableTest {
         "duminică între 12 și 20" to listOf("SUN 12:00-20:00"),
         "după 16:00 ambele zile" to listOf("SAT 16:00-20:00", "SUN 16:00-23:00"),
         "după ora 14" to none,
-        "nu pot duminică" to none,
-        "nu pot sâmbătă" to none,
+        "nu pot duminică" to listOf(satAll),
+        "nu pot sâmbătă" to listOf(sunAll),
         "oricând" to listOf(satAll, sunAll),
         "sambata dimineata" to listOf("SAT 08:00-12:00"),
         "sat morning" to listOf("SAT 08:00-12:00"),
@@ -85,7 +85,7 @@ class AvailabilityTableTest {
     @Test fun allFortyFourChallengeExpressions() {
         assertEquals(44, challenge.map { it.first }.distinct().size)
         check(challenge)
-        assertEquals(37, challenge.count { it.second.isNotEmpty() })
+        assertEquals(39, challenge.count { it.second.isNotEmpty() })
     }
 
     @Test fun localChallengeFileIsFullyCoveredByTheTable() {
@@ -162,12 +162,26 @@ class AvailabilityTableTest {
         "sâmbătă dimineața și vineri" to none
     ))
 
+    @Test fun aloneCannotDoOneDayMeansTheOtherDayAllDay() {
+        check(listOf(
+            "nu pot sâmbătă" to listOf(sunAll), "Nu pot duminică." to listOf(satAll), "not Saturday" to listOf(sunAll),
+            "can't sunday" to listOf(satAll), "не могу в субботу" to listOf(sunAll)
+        ))
+        assertTrue(parser.inferredFromNegation("nu pot sâmbătă"))
+        assertTrue(!parser.inferredFromNegation("sâmbătă dimineața"))
+    }
+
+    @Test fun hoursThatFitNoWholeShiftAreDetected() {
+        assertTrue(parser.fitsNoWholeShift(parser.parseAvailability("Sambata de la 9 pana la 13")))
+        assertTrue(!parser.fitsNoWholeShift(parser.parseAvailability("sâmbătă 8-12")))
+        assertTrue(!parser.fitsNoWholeShift(emptyList()))
+    }
+
     @Test fun negativeAndAmbiguousExpressionsFailClosed() = check(listOf(
-        "nu pot sâmbătă" to none, "nu pot duminică" to none, "not Saturday" to none,
         "can't do sunday" to none, "except sunday" to none, "fără duminică" to none,
         "nu pot sâmbătă, duminică toată ziua" to none, "duminică toată ziua, nu pot sâmbătă" to none,
         "nu pot sâmbătă dar pot duminică" to none, "nu pot sâmbătă 8-12" to none,
-        "не могу в субботу" to none, "sat or sun" to none, "sat/sun" to none, "sat sau sun" to none,
+        "sat or sun" to none, "sat/sun" to none, "sat sau sun" to none,
         "maybe saturday" to none, "poate sâmbătă" to none, "sâmbătă dacă pot" to none,
         "sat morning or evening" to none, "încă nu știu, sâmbătă poate" to none,
         "sat 8-12 maybe" to none, "depinde" to none, "oricând, dar nu duminică" to none

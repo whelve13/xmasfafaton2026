@@ -42,15 +42,57 @@
     </div>
   </div>
 
-  <div class="ngo-card-footer">
-    <button type="button" class="footer-btn edit-btn" (click)="onEdit($event)" [title]="'MY_PROJECTS_NGO.CARD.EDIT_TITLE' | translate">
-      <mat-icon>edit</mat-icon>
-      <span>{{ 'MY_PROJECTS_NGO.CARD.EDIT_BTN' | translate }}</span>
-    </button>
+  @if (isTrashed()) {
+    <div class="trash-banner">
+      <mat-icon>schedule</mat-icon>
+      <span>{{ 'TRASH_UI.DAYS_LEFT' | translate: { days: daysUntilAutoDelete() } }}</span>
+    </div>
 
-    <button type="button" class="footer-btn preview-btn" (click)="onPreview()" [title]="'MY_PROJECTS_NGO.CARD.PREVIEW_TITLE' | translate">
-      <mat-icon>visibility</mat-icon>
-      <span>{{ 'MY_PROJECTS_NGO.CARD.PREVIEW_BTN' | translate }}</span>
-    </button>
-  </div>
+    <div class="ngo-card-footer">
+      <button type="button" class="footer-btn edit-btn" (click)="onRecover($event)">
+        <mat-icon>restore_from_trash</mat-icon>
+        <span>{{ 'TRASH_UI.RECOVER_BTN' | translate }}</span>
+      </button>
+
+      <button type="button" class="footer-btn danger-btn" (click)="onDeleteForever($event)">
+        <mat-icon>delete_forever</mat-icon>
+        <span>{{ 'TRASH_UI.DELETE_FOREVER_BTN' | translate }}</span>
+      </button>
+    </div>
+  } @else {
+    <div class="ngo-card-ops" aria-label="Shift operations">
+      <a class="ops-btn" [routerLink]="['/events', event().id, 'volunteers']" (click)="$event.stopPropagation()">
+        <mat-icon>groups</mat-icon>
+        <span>{{ 'SHIFT_UI.VOLUNTEERS' | translate }}</span>
+      </a>
+      <a class="ops-btn" [routerLink]="['/events', event().id, 'shifts', 'import']" (click)="$event.stopPropagation()">
+        <mat-icon>upload_file</mat-icon>
+        <span>{{ 'SHIFT_UI.IMPORT_CSV' | translate }}</span>
+      </a>
+      <a class="ops-btn" [routerLink]="['/events', event().id, 'shifts']" (click)="$event.stopPropagation()">
+        <mat-icon>calendar_view_week</mat-icon>
+        <span>{{ 'SHIFT_UI.SHIFTS' | translate }}</span>
+      </a>
+      <a class="ops-btn" [routerLink]="['/events', event().id, 'check-in']" (click)="$event.stopPropagation()">
+        <mat-icon>how_to_reg</mat-icon>
+        <span>{{ 'SHIFT_UI.CHECK_IN' | translate }}</span>
+      </a>
+    </div>
+
+    <div class="ngo-card-footer">
+      <button type="button" class="footer-btn edit-btn" (click)="onEdit($event)" [title]="'MY_PROJECTS_NGO.CARD.EDIT_TITLE' | translate">
+        <mat-icon>edit</mat-icon>
+        <span>{{ 'MY_PROJECTS_NGO.CARD.EDIT_BTN' | translate }}</span>
+      </button>
+
+      <button type="button" class="footer-btn preview-btn" (click)="onPreview()" [title]="'MY_PROJECTS_NGO.CARD.PREVIEW_TITLE' | translate">
+        <mat-icon>visibility</mat-icon>
+        <span>{{ 'MY_PROJECTS_NGO.CARD.PREVIEW_BTN' | translate }}</span>
+      </button>
+
+      <button type="button" class="icon-trash-btn" (click)="onTrash($event)" [title]="'TRASH_UI.MOVE_TO_TRASH' | translate" [attr.aria-label]="'TRASH_UI.MOVE_TO_TRASH' | translate">
+        <mat-icon>delete_outline</mat-icon>
+      </button>
+    </div>
+  }
 </article>

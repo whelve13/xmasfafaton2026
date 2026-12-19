@@ -1,3 +1,5 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import { CombinedGraphQLErrors, ServerError } from '@apollo/client/errors';
 import { Component, inject, signal } from '@angular/core';
 import {
   AbstractControl,
@@ -152,10 +154,37 @@ export class SignupComponent {
     return `${count} ${validSuffix}`;
   }
 
-  /**
-   * Handle form submission
-   */
+  private openConfirmation(email: string, uncertain = false): void {
+    void this.router.navigate(['/' + this.routes.OTP], {
+      state: { registrationEmail: email, uncertain },
+    });
+  }
+
+  private handleSignupError(error: unknown, email: string): void {
+    const code = CombinedGraphQLErrors.is(error) ? error.errors[0]?.extensions?.['code'] : null;
+    if (code === '409-005') {
+      this.openConfirmation(email);
+      return;
+    }
+
+    // A dropped response can arrive after the server has already sent the code.
+    if ((ServerError.is(error) && error.statusCode >= 500) ||
+        (error instanceof HttpErrorResponse && (error.status === 0 || error.status >= 500))) {
+      this.openConfirmation(email, true);
+      return;
+    }
+
+    const message = error instanceof Error ? error.message : '';
+    this.errorMessage.set(
+      code === '409-001' || message.includes('already exists')
+        ? this.translationService.translate('SIGNUP.ERRORS.EMAIL_EXISTS')
+        : message || 'A apărut o eroare la înregistrare. Vă rugăm să încercați din nou.'
+    );
+    document.querySelector<HTMLElement>('.resume-otp')?.focus();
+  }
+
   onSubmit(): void {
+    if (this.isLoading()) return;
     if (this.signupForm.invalid) {
       this.signupForm.markAllAsTouched();
       return;
@@ -178,31 +207,19 @@ export class SignupComponent {
       eventCategoryPreferences: !isNgo ? this.selectedInterests() : [],
     };
 
-        this.createUserGQL.mutate({ variables: { input } }).subscribe({
+    this.createUserGQL.mutate({ variables: { input } }).subscribe({
       next: (result) => {
         this.isLoading.set(false);
         if (result.data?.createUser) {
           this.isSubmitted.set(true);
-          this.router.navigate(['/' + this.routes.OTP], {
-            queryParams: { email: input.email },
-          });
-        } else if (result.error) {
-          this.errorMessage.set(result.error.message);
+          this.openConfirmation(input.email);
+        } else {
+          this.handleSignupError(result.error, input.email);
         }
       },
-      error: (err) => {
+      error: (err: unknown) => {
         this.isLoading.set(false);
-        const msg = err?.graphQLErrors?.[0]?.message || err?.message || '';
-        if (msg.includes('already exists') || msg.includes('E409_001')) {
-          this.errorMessage.set(
-            this.translationService.translate('SIGNUP.ERRORS.EMAIL_EXISTS') ||
-              'Un cont cu această adresă de email există deja.'
-          );
-        } else {
-          this.errorMessage.set(
-            msg || 'A apărut o eroare la înregistrare. Vă rugăm să încercați din nou.'
-          );
-        }
+        this.handleSignupError(err, input.email);
       },
     });
   }

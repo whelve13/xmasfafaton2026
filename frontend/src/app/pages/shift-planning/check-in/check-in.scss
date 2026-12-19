@@ -36,6 +36,29 @@
   color: var(--text-muted, #6b7280);
 }
 
+.header-right-tools {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.45rem;
+}
+
+.export-csv-btn {
+  min-height: 34px;
+  padding: 0.3rem 0.75rem;
+  border-radius: 8px;
+  border: 1px solid var(--color-blue, #0067cc);
+  background: var(--color-white, #ffffff);
+  color: var(--color-blue, #0067cc);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--color-blue-tint, #dcecfa);
+  }
+}
+
 .hours-pill {
   display: flex;
   flex-direction: column;
@@ -433,4 +456,41 @@
   color: #ffffff;
   font-weight: 600;
   cursor: pointer;
+}
+
+.scan-btn {
+  min-height: 44px;
+  padding: 0.3rem 0.95rem;
+  border-radius: 8px;
+  border: 1px solid var(--color-blue, #0067cc);
+  background: var(--color-blue, #0067cc);
+  color: #ffffff;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.scanner-panel {
+  margin: 0 0 1rem;
+  padding: 0.9rem;
+  border: 1px solid var(--color-subtle-edge, #e0e0e1);
+  border-radius: 12px;
+  background: var(--color-warm-canvas, #f5f7fa);
+}
+
+.scanner-view {
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto 0.6rem;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.manual-code .code-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.departure-extra {
+  margin-top: 0.6rem;
 }

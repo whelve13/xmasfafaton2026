@@ -1,6 +1,9 @@
 {
   "NAV": {
     "PROJECTS": "Proiecte",
+    "CALENDAR": "Calendar",
+    "MY_SHIFTS": "Turele mele",
+    "COORDINATOR": "Check-in coordonator",
     "ABOUT": "Despre noi",
     "ORGANIZATIONS": "Organizații",
     "LOGIN": "Loghează-te",
@@ -55,6 +58,41 @@
     "ERRORS": {
       "LOAD_FAILED": "Nu s-a putut încărca calendarul tău. Te rugăm să încerci din nou."
     }
+  },
+  "SHIFT_UI": {
+    "VOLUNTEERS": "Voluntari",
+    "IMPORT_CSV": "Import CSV",
+    "SHIFTS": "Ture",
+    "CHECK_IN": "Prezență",
+    "TAB_IMPORT": "1. Import CSV",
+    "TAB_SHIFTS": "2. Alocare ture",
+    "TAB_CHECK_IN": "3. Prezență și ore",
+    "UPDATE_BTN": "Actualizează",
+    "SAVING": "Se salvează...",
+    "UPDATED_SUCCESS": "Lista a fost actualizată și salvată în baza de date.",
+    "ADD_VOLUNTEER": "Adaugă voluntar",
+    "REMOVE": "Elimină",
+    "ROSTER_TITLE": "Voluntari importați",
+    "ROSTER_SUBTITLE": "Editați datele, adăugați voluntari noi sau eliminați persoanele care nu mai participă, apoi apăsați Actualizează.",
+    "COL_NAME": "Nume complet",
+    "COL_EMAIL": "Email",
+    "COL_PHONE": "Telefon",
+    "COL_POST": "Post preferat",
+    "COL_SHIRT": "Tricou",
+    "COL_NOTES": "Observații",
+    "COL_ACTIONS": "Acțiuni",
+    "EMPTY_ROSTER": "Nu există voluntari importați încă. Încărcați fișierele CSV mai sus sau adăugați manual."
+  },
+  "TRASH_UI": {
+    "TRASH_BTN": "Coș de gunoi",
+    "ACTIVE_BTN": "Proiecte active",
+    "MOVE_TO_TRASH": "Mută în coș",
+    "RECOVER_BTN": "Recuperează",
+    "DELETE_FOREVER_BTN": "Șterge definitiv",
+    "DAYS_LEFT": "{days} zile până la ștergerea automată",
+    "EMPTY_TITLE": "Coșul de gunoi este gol",
+    "EMPTY_DESC": "Proiectele salvate ca ciornă sau mutate în coș apar aici și sunt șterse definitiv după 30 de zile.",
+    "CONFIRM_DELETE": "Ștergeți definitiv acest proiect? Această acțiune nu poate fi anulată."
   },
   "MODERATOR_DASHBOARD": {
     "BADGE": "Panou Moderator",
@@ -405,6 +443,7 @@
     "HEADER_TITLE": "Înregistrare",
     "HERO_TAG": "Alătură-te comunității",
     "HERO_TITLE": "Creează cont",
+    "RESUME_OTP": "Ai primit deja un cod? Confirmă adresa de email",
     "HERO_SUBTITLE": "Înregistrează-te ca voluntar sau organizație și descoperă evenimente de voluntariat.",
     "ACCOUNT_TYPE_SECTION": "Tipul contului",
     "REGISTER_AS": "Mă înregistrez ca",

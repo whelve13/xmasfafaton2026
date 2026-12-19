@@ -1,7 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap, ParamMap } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, ParamMap, provideRouter } from '@angular/router';
 import { BehaviorSubject } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { PersonRecord, PlanView } from './shift-plan.service';
@@ -10,6 +10,16 @@ import { ShiftsComponent } from './shifts';
 describe('ShiftsComponent', () => {
   const eventId = 'evt-demo';
   const baseUrl = `/api/v1/events/${eventId}/shifts`;
+
+  const emptyPublication = {
+    published: false,
+    active: false,
+    publicId: null,
+    path: null,
+    version: 0,
+    publishedAt: null,
+    unpublishedChanges: false,
+  };
 
   let http: HttpTestingController;
   let paramMap$: BehaviorSubject<ParamMap>;
@@ -107,6 +117,7 @@ describe('ShiftsComponent', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
+        provideRouter([]),
         {
           provide: ActivatedRoute,
           useValue: {
@@ -119,7 +130,11 @@ describe('ShiftsComponent', () => {
     http = TestBed.inject(HttpTestingController);
   });
 
-  afterEach(() => http.verify());
+  afterEach(() => {
+    // The publish panel reloads its status whenever the plan version changes.
+    http.match(`${baseUrl}/publication`).forEach((req) => req.flush(emptyPublication));
+    http.verify();
+  });
 
   function createAndLoad(plan: PlanView = makePlan(), people: PersonRecord[] = samplePeople) {
     const fixture = TestBed.createComponent(ShiftsComponent);
@@ -132,6 +147,12 @@ describe('ShiftsComponent', () => {
     const peopleReq = http.expectOne(`${baseUrl}/people`);
     expect(peopleReq.request.method).toBe('GET');
     peopleReq.flush(people);
+    // The publish panel mounts once the plan is on screen and loads its own status.
+    fixture.detectChanges();
+
+    const pubReq = http.expectOne(`${baseUrl}/publication`);
+    expect(pubReq.request.method).toBe('GET');
+    pubReq.flush(emptyPublication);
 
     fixture.detectChanges();
     return fixture;

@@ -27,6 +27,8 @@ internal fun phoneKey(value: String): String? {
     val number = value.replace(Regex("""[\s\u00a0().-]"""), "").replace(Regex("^00(?=[1-9])"), "+")
     return when {
         number.matches(Regex("""0[1-9]\d{7}""")) -> "+373" + number.drop(1)
+        // Moldovan numbers written without the leading 0 or the country code, such as 69502557.
+        number.matches(Regex("""[1-9]\d{7}""")) -> "+373$number"
         number.matches(Regex("""\+?373[1-9]\d{7}""")) -> "+" + number.removePrefix("+")
         number.startsWith("+373") -> null
         number.matches(Regex("""\+[1-9]\d{7,14}""")) -> number
@@ -34,12 +36,6 @@ internal fun phoneKey(value: String): String? {
     }
 }
 internal fun Signup.keys() = listOfNotNull(emailKey(email), phoneKey(phone))
-
-private val timestamps = listOf("uuuu-MM-dd HH:mm[:ss]", "dd.MM.uuuu HH:mm[:ss]", "dd/MM/uuuu HH:mm[:ss]")
-    .map { DateTimeFormatter.ofPattern(it).withResolverStyle(java.time.format.ResolverStyle.STRICT) }
-internal fun timestamp(raw: String) = timestamps.firstNotNullOfOrNull {
-    runCatching { LocalDateTime.parse(raw.replace('T', ' '), it) }.getOrNull()
-}
 
 // Union contact links before selecting values so a later row can bridge two groups.
 private fun mergePeople(rows: List<Signup>): Collection<List<Signup>> {
@@ -76,8 +72,8 @@ private fun historyWarnings(
 }
 
 private fun review(group: List<Signup>, parser: Availability,
-    posts: Set<String>, eventId: String, known: Map<String, String>): PersonReview {
-    val times = group.associateWith { timestamp(it.timestamp) }
+    posts: Set<String>, eventId: String, known: Map<String, String>, monthFirst: Boolean): PersonReview {
+    val times = group.associateWith { timestamp(it.timestamp, monthFirst) }
     val rows = group.sortedWith(compareByDescending<Signup> { times[it] }.thenByDescending { it.row })
     fun newest(field: (Signup) -> String) = rows.firstNotNullOfOrNull { field(it).takeIf(String::isNotBlank) }.orEmpty()
     val keys = rows.flatMap { it.keys() }
@@ -86,12 +82,15 @@ private fun review(group: List<Signup>, parser: Availability,
     val matches = repeated.map { if (it.startsWith("+")) "telefon" else "email" }.distinct()
     val raw = newest(Signup::availability)
     val windows = parser.parseAvailability(raw)
-    val name = newest(Signup::name)
+    val name = displayName(rows.map { it.name })
     val post = newest(Signup::preferredPost)
     val warnings = buildList {
         addAll(blockingWarnings(name, keys.isNotEmpty(), windows.isNotEmpty()))
         addAll(historyWarnings(rows, parser, times))
         if (post.isNotEmpty() && fold(post) !in posts) add("Post necunoscut. Preferința va fi ignorată.")
+        if (parser.inferredFromNegation(raw)) add(WARN_INFERRED_DAY)
+        if (parser.fitsNoWholeShift(windows)) add(WARN_NO_WHOLE_SHIFT)
+        if (newest { validAge(it.age).orEmpty() }.toIntOrNull()?.let { it < MINOR_AGE } == true) add(WARN_MINOR)
     }
     return PersonReview(
         id, name,
@@ -127,9 +126,10 @@ internal fun prepare(
     val rows = parseSignups(volunteers, issues)
     if (rows.isEmpty()) invalid("Nu există înscrieri valide. Verificați rândurile și ghilimelele.")
     val parser = Availability(slots)
+    val monthFirst = monthFirstSheet(rows)
     val posts = slots.map { fold(it.post) }.toSet()
     val people = reconcileAnonymous(
-        mergePeople(rows).map { review(it, parser, posts, eventId, known) }, anonymous, stored, eventId)
+        mergePeople(rows).map { review(it, parser, posts, eventId, known, monthFirst) }, anonymous, stored, eventId)
     if (people.distinctBy { it.personId }.size != people.size)
         invalid("O identitate existentă apare în grupuri separate. Verificați contactele.")
     val parseIssues = issues.toList()

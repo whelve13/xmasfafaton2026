@@ -7,8 +7,8 @@ import com.project.volunteer.notification.service.EmailService
 import com.project.volunteer.shifts.contracts.Person
 import com.project.volunteer.shifts.contracts.Shift
 import com.project.volunteer.shifts.intake.IntakeSnapshot
-import com.project.volunteer.shifts.planner.Assignment
 import com.project.volunteer.shifts.planner.PlanListener
+import java.util.concurrent.CompletableFuture
 import org.slf4j.LoggerFactory
 import org.springframework.web.util.HtmlUtils
 
@@ -20,14 +20,8 @@ private fun escape(text: String) = HtmlUtils.htmlEscape(text, "UTF-8")
 
 private val BY_TIME = compareBy<Shift>({ it.day }, { it.start }, { it.shiftId })
 
-// Emails volunteers about their own shifts. This is the hook for every change to who works where:
-// PlanKit calls it after each saved plan change (generate, assign, unassign, move), and a swap that
-// goes through PlanKit arrives as a change for both people. Code that edits assignments some other way
-// can call assignmentsChanged itself.
-//
-// Privacy: the address comes from the organizer-only import and is only ever used to write to that same
-// person. A message holds that person's own shifts, never other volunteers, and nothing logs an address.
-// People without an address are skipped. Sending can never fail the planning change that caused it.
+// The saved plan supplies effective shift details, including organizer-created and edited shifts.
+// Each recipient sees only their own schedule. Delivery failures cannot undo a saved plan.
 class ShiftNotifications(
     private val emails: EmailService,
     private val title: (String) -> String?,
@@ -37,57 +31,59 @@ class ShiftNotifications(
     private val log = LoggerFactory.getLogger(ShiftNotifications::class.java)
 
     override fun assignmentsChanged(
-        event: String, before: List<Assignment>, after: List<Assignment>, snapshot: IntakeSnapshot
+        event: String, before: Map<String, List<Shift>>, after: Map<String, List<Shift>>, snapshot: IntakeSnapshot
     ) {
         if (!enabled) return
-        val shifts = snapshot.shifts.associateBy { it.shiftId }
         val people = snapshot.people().associateBy { it.personId }
-        val kept = before.toSet() intersect after.toSet()
-        val lost = before.filterNot { it in kept }.groupBy { it.personId }
-        val gained = after.filterNot { it in kept }.groupBy { it.personId }
         val eventTitle = escape(title(event) ?: event)
-        var skipped = 0
-        for (personId in (lost.keys + gained.keys).sorted()) {
-            val person = people[personId]
-            val to = person?.address()
-            if (to == null) {
-                skipped++
-                continue
-            }
-            val old = lost[personId].orEmpty().mapNotNull { shifts[it.shiftId] }.sortedWith(BY_TIME)
-            val new = gained[personId].orEmpty().mapNotNull { shifts[it.shiftId] }.sortedWith(BY_TIME)
-            val current = after.filter { it.personId == personId }.mapNotNull { shifts[it.shiftId] }
-                .sortedWith(BY_TIME)
-            when {
-                old.isEmpty() && new.isEmpty() -> Unit
-                old.isEmpty() -> send(to, ShiftNoticeKind.ASSIGNED, eventTitle, new, emptyList())
-                new.isEmpty() -> send(to, ShiftNoticeKind.REMOVED, eventTitle, old, emptyList())
-                else -> send(to, ShiftNoticeKind.CHANGED, eventTitle, current, old)
-            }
+        for (personId in (before.keys + after.keys).sorted()) {
+            val to = people[personId]?.address() ?: continue
+            val previous = before[personId].orEmpty()
+            val current = after[personId].orEmpty()
+            notifyChange(to, eventTitle, previous, current)
         }
-        if (skipped > 0) log.info("Shift notifications for event {}: {} people have no email address", event, skipped)
     }
 
-    // The reminder is a plain message about shifts the person still holds.
-    fun remind(event: String, person: Person, shifts: List<Shift>): Boolean {
+    private fun notifyChange(to: String, title: String, previous: List<Shift>, current: List<Shift>) {
+        val lost = changedShifts(previous, current)
+        val gained = changedShifts(current, previous)
+        when {
+            lost.isEmpty() && gained.isEmpty() -> Unit
+            lost.isEmpty() -> send(to, ShiftNoticeKind.ASSIGNED, title, gained, emptyList())
+            gained.isEmpty() -> send(to, ShiftNoticeKind.REMOVED, title, lost, emptyList())
+            else -> send(to, ShiftNoticeKind.CHANGED, title, current, lost)
+        }
+    }
+
+    // Ignore capacity and assignment-source changes: neither changes the volunteer's own schedule.
+    private fun changedShifts(shifts: List<Shift>, other: List<Shift>): List<Shift> {
+        val otherLines = other.associate { it.shiftId to it.line() }
+        return shifts.filter { otherLines[it.shiftId] != it.line() }
+    }
+
+    fun remind(event: String, person: Person, shifts: List<Shift>): CompletableFuture<Boolean> {
         val to = person.address()
-        if (!enabled || to == null || shifts.isEmpty()) return false
+        if (!enabled || to == null || shifts.isEmpty()) return CompletableFuture.completedFuture(false)
         val eventTitle = escape(title(event) ?: event)
-        send(to, ShiftNoticeKind.REMINDER, eventTitle, shifts.sortedWith(BY_TIME), emptyList())
-        return true
+        return send(to, ShiftNoticeKind.REMINDER, eventTitle, shifts, emptyList())
     }
 
     private fun Person.address() = email?.trim()?.takeIf { it.isNotEmpty() }
 
     private fun send(
         to: String, kind: ShiftNoticeKind, eventTitle: String, shifts: List<Shift>, previous: List<Shift>
-    ) {
-        try {
+    ): CompletableFuture<Boolean> {
+        val delivery = try {
             emails.sendShiftNotification(
-                to, kind, eventTitle, shifts.map { it.line() }, previous.map { it.line() }, language
+                to, kind, eventTitle, shifts.sortedWith(BY_TIME).map { it.line() },
+                previous.sortedWith(BY_TIME).map { it.line() }, language
             )
         } catch (@Suppress("TooGenericExceptionCaught") e: RuntimeException) {
-            log.warn("Shift {} email was not sent: {}", kind.key, e.javaClass.simpleName)
+            CompletableFuture.failedFuture(e)
+        }
+        return delivery.handle { _, error ->
+            if (error != null) log.warn("Shift {} email was not sent: {}", kind.key, error.javaClass.simpleName)
+            error == null
         }
     }
 }

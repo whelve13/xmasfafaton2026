@@ -20,10 +20,13 @@
       [searchQuery]="searchQuery()"
       [selectedStatus]="selectedStatus()"
       [selectedCategory]="selectedCategory()"
+      [showTrash]="showTrash()"
+      [trashCount]="trashCount()"
       (searchChange)="onSearchChange($event)"
       (statusChange)="onStatusChange($event)"
       (categoryChange)="onCategoryChange($event)"
       (clearFilters)="clearFilters()"
+      (toggleTrash)="toggleTrashView()"
     />
 
     <!-- Projects Grid -->
@@ -34,6 +37,9 @@
             [event]="item"
             (edit)="editEvent($event)"
             (preview)="openPreview($event)"
+            (trash)="moveToTrash($event)"
+            (recover)="recoverEvent($event)"
+            (deleteForever)="deleteEventPermanently($event)"
           />
         }
       </section>

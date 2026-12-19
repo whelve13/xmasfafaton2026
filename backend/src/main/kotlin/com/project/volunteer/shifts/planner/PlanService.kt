@@ -57,6 +57,18 @@ class PlanService(private val kit: PlanKit, private val access: PlanAccess) {
         return planView(kit.load(event), true)
     }
 
+    // Both staffing strategies computed from one loaded plan, so they share the version and revision.
+    // Read-only: nothing is saved and nobody is notified.
+    fun compare(event: String, actor: String, request: GenerateRequest): StrategyComparison {
+        access.organizer(event, actor)
+        val plan = kit.load(event)
+        val strategies = listOf("MINIMUM" to false, "OPTIONAL_FILLED" to true).map { (name, optional) ->
+            val view = planView(plan.with(propose(plan, request.copy(fillOptional = optional))), false)
+            strategyOf(name, optional, view)
+        }
+        return StrategyComparison(event, plan.state.version, plan.snapshot.revision, strategies)
+    }
+
     // Manual edits and anything with recorded attendance stay put. Everything else is replanned.
     private fun propose(plan: Plan, request: GenerateRequest): List<Assignment> {
         val fixed = plan.assignments.filter { (request.keep && it.source == Source.MANUAL) || plan.recorded(it) }

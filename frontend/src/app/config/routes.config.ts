@@ -23,6 +23,8 @@ export const APP_ROUTES = {
   PUBLIC_SCHEDULE: 'schedule',
   EVENT_IMPORT: 'events/:id/import',
   EVENT_SHIFTS: 'events/:id/shifts',
+  EVENT_SHIFT_IMPORT: 'events/:id/shifts/import',
+  EVENT_VOLUNTEERS: 'events/:id/volunteers',
   EVENT_CHECK_IN: 'events/:id/check-in',
   NOT_FOUND: '**'
 } as const;
@@ -56,7 +58,8 @@ export const ROUTE_HELPERS = {
   scanQr: () => `/${APP_ROUTES.SCAN_QR}`,
   calendar: () => `/${APP_ROUTES.CALENDAR}`,
   publicSchedule: () => `/${APP_ROUTES.PUBLIC_SCHEDULE}`,
-  eventImport: (id: string | number) => `/${APP_ROUTES.EVENT_IMPORT.replace(':id', String(id))}`,
+  eventImport: (id: string | number) => `/${APP_ROUTES.EVENT_SHIFT_IMPORT.replace(':id', String(id))}`,
   eventShifts: (id: string | number) => `/${APP_ROUTES.EVENT_SHIFTS.replace(':id', String(id))}`,
+  eventVolunteers: (id: string | number) => `/${APP_ROUTES.EVENT_VOLUNTEERS.replace(':id', String(id))}`,
   eventCheckIn: (id: string | number) => `/${APP_ROUTES.EVENT_CHECK_IN.replace(':id', String(id))}`,
 } as const;
