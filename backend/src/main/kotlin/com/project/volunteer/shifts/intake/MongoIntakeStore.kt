@@ -21,11 +21,13 @@ data class StoredPerson(
     val personId: String, val displayName: String, val preferredPost: String?,
     val windows: List<Window>, val email: String?, val phone: String?, val age: Int?,
     val notes: String?, val sourceRows: List<Int>, val review: List<ReviewFlag>,
-    val intake: PersonReview?, val skipped: Boolean = false
+    val intake: PersonReview?, val skipped: Boolean = false,
+    // Null on records written before these flags existed.
+    val manualWindows: Boolean? = null, val manualSkip: Boolean? = null
 ) {
-    constructor(p: Person, original: PersonReview, skip: Boolean) : this(
+    constructor(p: Person, original: PersonReview, skip: Boolean, manualWindows: Boolean, manualSkip: Boolean) : this(
         p.personId, p.displayName, p.preferredPost, p.windows, p.email, p.phone, p.age,
-        p.notes, p.sourceRows, p.review, original, skip
+        p.notes, p.sourceRows, p.review, original, skip, manualWindows, manualSkip
     )
 }
 
@@ -53,8 +55,16 @@ class MongoIntakeStore(
 
     override fun read(event: String): IntakeSnapshot {
         val doc = mongo.findById(event, IntakeDocument::class.java) ?: return IntakeSnapshot()
-        return IntakeSnapshot(doc.revision, doc.shifts, doc.people.map { it.intake ?: conflict() },
-            doc.people.filter { it.skipped }.map { it.personId })
+        val records = doc.people.map { it.intake ?: conflict() }
+        val parser = Availability(doc.shifts)
+        // Older records: a skip of a complete record was manual; edited windows differ from the parsed ones.
+        fun complete(r: PersonReview) = r.displayName.isNotBlank() && r.windows.isNotEmpty() &&
+            (r.email.isNotBlank() || r.phone.isNotBlank())
+        val flags = doc.people.zip(records)
+        return IntakeSnapshot(doc.revision, doc.shifts, records, doc.people.filter { it.skipped }.map { it.personId },
+            flags.filter { (s, r) -> s.manualWindows ?: (r.windows != parser.parseAvailability(r.availability)) }
+                .map { it.second.personId }.toSet(),
+            flags.filter { (s, r) -> s.manualSkip ?: (s.skipped && complete(r)) }.map { it.second.personId }.toSet())
     }
 
     override fun save(event: String, expected: Long, next: IntakeSnapshot) {
@@ -66,7 +76,8 @@ class MongoIntakeStore(
         val update = Update().set("revision", next.revision).set("shifts", next.shifts)
             .set("people", next.records.map {
                 val skip = it.personId in next.skipped
-                StoredPerson(it.toPerson(skip), it, skip)
+                StoredPerson(it.toPerson(skip), it, skip, it.personId in next.manualWindows,
+                    it.personId in next.manualSkips)
             })
         try {
             val result = if (expected == 0L) mongo.upsert(Query(guard), update, IntakeDocument::class.java)

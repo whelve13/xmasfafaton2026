@@ -24,7 +24,9 @@ data class IntakePreview(
 
 data class IntakeSnapshot(
     val revision: Long = 0, val shifts: List<IntakeShift> = emptyList(),
-    val records: List<PersonReview> = emptyList(), val skipped: List<String> = emptyList()
+    val records: List<PersonReview> = emptyList(), val skipped: List<String> = emptyList(),
+    // Organizer decisions that must outlive a schedule change. Everything else is recomputed on reimport.
+    val manualWindows: Set<String> = emptySet(), val manualSkips: Set<String> = emptySet()
 ) {
     fun people() = records.map { it.toPerson(it.personId in skipped) }
     fun roster() = people().filter { it.windows.isNotEmpty() }
@@ -78,23 +80,52 @@ private fun PersonReview.correct(change: Correction?): PersonReview {
         windows = merged, warnings = updatedWarnings)
 }
 
+// Capacity changes do not alter how availability or preferred posts are read; hours and posts do.
+private fun sameAvailabilityBasis(a: List<IntakeShift>, b: List<IntakeShift>): Boolean {
+    fun basis(list: List<IntakeShift>) = list.groupBy { it.day }
+        .mapValues { (_, items) -> items.minOf { it.start } to items.maxOf { it.end } } to
+        list.map { fold(it.post) }.toSet()
+    return basis(a) == basis(b)
+}
+
+// Shift hours or posts changed but the answers did not. Keep the organizer's name, contact and skip edits,
+// follow the new hours for availability that was parsed, and leave availability the organizer set by hand alone.
+private fun rebase(saved: PersonReview, fresh: PersonReview, manualWindows: Boolean): PersonReview {
+    val windows = if (manualWindows) saved.windows else fresh.windows
+    val hasContact = saved.email.isNotBlank() || saved.phone.isNotBlank()
+    return saved.copy(sources = fresh.sources, windows = windows, preferredPost = fresh.preferredPost,
+        warnings = blockingWarnings(saved.displayName, hasContact, windows.isNotEmpty()) +
+            fresh.warnings.filterNot { it in BLOCKING_WARNINGS })
+}
+
 class ImportService(private val store: IntakeStore, private val clock: Clock = Clock.systemUTC()) {
-    private data class Pending(val event: String, val actor: String, val preview: IntakePreview)
+    private data class Pending(
+        val event: String, val actor: String, val preview: IntakePreview, val manualWindows: Set<String>
+    )
     private val pending = linkedMapOf<String, Pending>()
 
     fun preview(event: String, actor: String, volunteers: ByteArray, shifts: ByteArray): IntakePreview {
         store.requireOrganizer(event, actor)
         val state = store.read(event)
-        val draft = prepare(volunteers, shifts, state.contacts(), event)
+        val anonymous = state.records.filter { r -> r.sources.singleOrNull()?.keys()?.isEmpty() == true }
+            .groupBy({ it.sources.single().content() }, { it.personId })
+        val draft = prepare(volunteers, shifts, state.contacts(), event, anonymous,
+            state.records.map { it.personId }.toSet())
         val old = state.records.associateBy { it.personId }
-        // Preserve organizer corrections when the same source data is uploaded again.
+        // Preserve organizer corrections while the submitted answers are unchanged. Physical row numbers
+        // are not part of the answers, so a re-ordered file keeps its corrections and gets the new rows.
+        val sameEvent = sameAvailabilityBasis(state.shifts, draft.shifts)
+        val reused = mutableSetOf<String>()
         val people = draft.people.map { p ->
             val saved = old[p.personId]
-            if (saved != null && saved.sources == p.sources && state.shifts == draft.shifts) saved else p
+            if (saved != null && sameSources(saved.sources, p.sources)) {
+                reused += p.personId
+                if (sameEvent) saved.copy(sources = p.sources)
+                else rebase(saved, p, saved.personId in state.manualWindows)
+            } else p
         }
-        val retainedSkips = people.filter { it.personId in state.skipped && old[it.personId] == it &&
-            it.windows.isNotEmpty() && (it.email.isNotBlank() || it.phone.isNotBlank()) && it.displayName.isNotBlank()
-        }.map { it.personId }
+        // Only explicit organizer skips carry over; automatic exclusions are re-evaluated every time.
+        val retainedSkips = people.map { it.personId }.filter { it in reused && it in state.manualSkips }
         val counts = Counts(
             rows = draft.counts.rows,
             identities = people.count { it.email.isNotBlank() || it.phone.isNotBlank() },
@@ -109,17 +140,18 @@ class ImportService(private val store: IntakeStore, private val clock: Clock = C
         synchronized(pending) {
             pending.values.removeIf { it.preview.expiresAt <= now }
             if (pending.size >= CACHE_LIMIT) pending.remove(pending.keys.first())
-            pending[preview.previewId] = Pending(event, actor, preview)
+            pending[preview.previewId] = Pending(event, actor, preview, state.manualWindows intersect reused)
         }
         return preview
     }
 
     fun commit(event: String, actor: String, request: CommitRequest): ImportResult {
         store.requireOrganizer(event, actor)
-        val preview = activePreview(event, actor, request)
+        val active = activePreview(event, actor, request.previewId)
+        val preview = active.preview
         val state = store.read(event)
         if (preview.revision != request.expectedRevision || state.revision != preview.revision) conflict(state.revision)
-        val next = applyEdits(preview, request.corrections)
+        val next = applyEdits(active, request.corrections)
         val before = state.roster().map { it.personId }.toSet()
         val added = next.roster().count { it.personId !in before }
         val changed = state != next
@@ -135,27 +167,35 @@ class ImportService(private val store: IntakeStore, private val clock: Clock = C
             added, next.skipped.size, preview.shifts.size)
     }
 
-    private fun activePreview(event: String, actor: String, request: CommitRequest): IntakePreview {
-        val cached = synchronized(pending) { pending[request.previewId] }
+    private fun activePreview(event: String, actor: String, previewId: String): Pending {
+        val cached = synchronized(pending) { pending[previewId] }
         val valid = cached?.takeIf { it.event == event && it.actor == actor }
         if (valid == null || valid.preview.expiresAt <= clock.millis()) {
             throw IntakeError("EXPIRED", "Previzualizarea a expirat. Încărcați din nou fișierele.", CONFLICT)
         }
-        return valid.preview
+        return valid
     }
 
-    private fun applyEdits(preview: IntakePreview, corrections: List<Correction>): IntakeSnapshot {
+    private fun applyEdits(active: Pending, corrections: List<Correction>): IntakeSnapshot {
+        val preview = active.preview
         val edits = corrections.associateBy { it.personId }
         val ids = preview.people.map { it.personId }.toSet()
         if (edits.size != corrections.size || !ids.containsAll(edits.keys))
             invalid("Corecții necunoscute sau repetate.")
         val records = preview.people.map { it.correct(edits[it.personId]) }
+        val before = preview.people.associateBy { it.personId }
+        // The frontend echoes windows it did not touch, so only a changed interval counts as a manual one.
+        fun reshaped(r: PersonReview) = edits[r.personId]?.windows != null && r.windows != before[r.personId]?.windows
+        val manualWindows = records.filter { it.personId in active.manualWindows || reshaped(it) }
+            .map { it.personId }.toSet()
+        val manualSkips = records.map { it.personId }
+            .filter { edits[it]?.skip ?: (it in preview.previouslySkipped) }.toSet()
         val skipped = records.filter {
-            (edits[it.personId]?.skip ?: (it.personId in preview.previouslySkipped)) || it.displayName.isBlank() ||
+            it.personId in manualSkips || it.displayName.isBlank() ||
                 (it.email.isBlank() && it.phone.isBlank()) || it.windows.isEmpty()
         }.map { it.personId }
         if (skipped.size == records.size) invalid("Nu există voluntari disponibili. Corectați cel puțin un rând.")
-        val next = IntakeSnapshot(preview.revision, preview.shifts, records, skipped)
+        val next = IntakeSnapshot(preview.revision, preview.shifts, records, skipped, manualWindows, manualSkips)
         next.contacts()
         return next
     }
