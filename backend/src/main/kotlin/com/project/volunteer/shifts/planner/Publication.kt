@@ -1,6 +1,7 @@
 package com.project.volunteer.shifts.planner
 
 import com.project.volunteer.shifts.contracts.SafePerson
+import com.project.volunteer.shifts.contracts.Shift
 import com.project.volunteer.shifts.intake.IntakeError
 import java.security.SecureRandom
 import java.time.Clock
@@ -9,9 +10,13 @@ import java.util.Base64
 private const val TOKEN_BYTES = 18
 private val tokenPattern = Regex("""[A-Za-z0-9_-]{16,64}""")
 
+// One difference between the published copy and the current draft. Organizer view only.
+data class PublicationChange(val shiftId: String, val kind: String, val detail: String)
+
 data class PublicationView(
     val published: Boolean, val active: Boolean, val publicId: String?, val path: String?,
-    val version: Int, val publishedAt: Long?, val unpublishedChanges: Boolean
+    val version: Int, val publishedAt: Long?, val unpublishedChanges: Boolean,
+    val changes: List<PublicationChange> = emptyList()
 )
 
 // Only what the public may see: first names, seats, coverage and worked minutes.
@@ -45,10 +50,51 @@ class PublicationService(
         return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes)
     }
 
+    // Compares the frozen copy with the draft: shift day, times, post and limits, and who is listed.
+    // Only scheduled people are published. A replacement for an absence is not a published change.
+    internal fun changesOf(p: Publication, plan: Plan): List<PublicationChange> {
+        val before = p.shifts.associateBy { it.shiftId }
+        val out = mutableListOf<PublicationChange>()
+        for (id in (before.keys + plan.shifts.keys).toSortedSet()) {
+            val old = before[id]
+            val now = plan.shifts[id]
+            when {
+                old == null -> out += PublicationChange(id, "SHIFT_ADDED", describeShift(now))
+                now == null -> out += PublicationChange(id, "SHIFT_REMOVED", describeShift(old))
+                else -> out += shiftChanges(old, now)
+            }
+        }
+        val labels = p.people.associate { it.personId to it.label } + plan.labels
+        val was = p.roster.map { it.shiftId to it.personId }.toSet()
+        val now = plan.assignments.map { it.shiftId to it.personId }.toSet()
+        (now - was).sortedBy { it.first + it.second }.forEach { (shift, person) ->
+            out += PublicationChange(shift, "VOLUNTEER_ADDED", labels[person] ?: "Volunteer")
+        }
+        (was - now).sortedBy { it.first + it.second }.forEach { (shift, person) ->
+            out += PublicationChange(shift, "VOLUNTEER_REMOVED", labels[person] ?: "Volunteer")
+        }
+        return out
+    }
+
+    private fun describeShift(shift: Shift?) = shift?.let { "${it.post} ${it.day} ${it.start}-${it.end}" }.orEmpty()
+
+    private fun shiftChanges(old: Shift, now: Shift): List<PublicationChange> = listOfNotNull(
+        if (old.day != now.day || old.start != now.start || old.end != now.end) PublicationChange(
+            now.shiftId, "TIME", "${old.day} ${old.start}-${old.end} -> ${now.day} ${now.start}-${now.end}"
+        ) else null,
+        if (old.post != now.post) PublicationChange(now.shiftId, "POST", "${old.post} -> ${now.post}") else null,
+        if (old.min != now.min || old.max != now.max) PublicationChange(
+            now.shiftId, "LIMITS", "${old.min}-${old.max} -> ${now.min}-${now.max}"
+        ) else null
+    )
+
     private fun describe(plan: Plan): PublicationView {
         val p = plan.state.publication ?: return PublicationView(false, false, null, null, 0, null, false)
-        val dirty = p.roster.toSet() != plan.allAssignments().map { it.copy(source = Source.AUTO) }.toSet()
-        return PublicationView(true, p.active, p.publicId, "/program/${p.publicId}", p.version, p.publishedAt, dirty)
+        val changes = changesOf(p, plan)
+        return PublicationView(
+            true, p.active, p.publicId, "/program/${p.publicId}", p.version, p.publishedAt, changes.isNotEmpty(),
+            changes
+        )
     }
 
     fun state(event: String, actor: String): PublicationView {
@@ -61,7 +107,7 @@ class PublicationService(
         access.organizer(event, actor)
         kit.update(event) { plan ->
             val old = plan.state.publication
-            val seats = plan.allAssignments().map { it.copy(source = Source.AUTO) }
+            val seats = plan.assignments.map { it.copy(source = Source.AUTO) }
             val people = seats.map { it.personId }.distinct()
                 .map { SafePerson(it, plan.labels.getValue(it)) }
             val next = Publication(old?.publicId ?: token(), true, (old?.version ?: 0) + 1, clock.millis(),

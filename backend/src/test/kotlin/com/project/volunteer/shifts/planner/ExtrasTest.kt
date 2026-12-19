@@ -72,7 +72,7 @@ class ExtrasTest {
     private val rae get() = h.personId("Rae")
 
     private fun staffed() {
-        h.access.grant("E1", "owner", CoordinatorRequest("coord@example.invalid"))
+        h.access.grant("E1", "owner", CoordinatorRequest("coord@example.invalid", allShifts = true))
         h.access.link("E1", "owner", h.personId("Sam"), LinkRequest("vol@example.invalid"))
         h.plans.generate("E1", "owner", GenerateRequest(fillOptional = false))
     }
@@ -87,14 +87,36 @@ class ExtrasTest {
         assertEquals(3, roster.rows.size)
         assertEquals("ABSENT", roster.rows.first { it.personId == rae }.status)
         assertEquals("PENDING", roster.rows.first { it.personId == "p_zz_dee" }.status)
-        assertEquals("ALREADY_ASSIGNED", code { h.extras.cover("E1", "coord", "S2", "p_zz_dee") }.code)
+        // A retried cover is the same cover, not a second one.
+        assertEquals(3, h.extras.cover("E1", "coord", "S2", "p_zz_dee").rows.size)
         assertEquals(0, h.attendance.hours("E1", "owner").people.first { it.name == "Dee" }.minutes)
+    }
+
+    @Test fun coverUsesTheReplacementPathSoHeadcountAndCorrectionsStayWithinTheMaximum() {
+        staffed()
+        h.attendance.mark("E1", "coord", MarkRequest("S2", rae, "ABSENT"))
+        h.extras.cover("E1", "coord", "S2", "p_zz_dee")
+        val id = h.publication.publish("E1", "owner").publicId!!
+        val hall = h.publication.schedule(id).shifts.first { it.shiftId == "S2" }
+        assertEquals(2, hall.assigned)
+        assertTrue(hall.assigned <= hall.max)
+        assertFalse(h.publication.state("E1", "owner").unpublishedChanges)
+        // Rae cannot come back while Dee holds the seat: that would be three people for two seats.
+        assertEquals("CAPACITY_EXCEEDED_WITH_REPLACEMENT",
+            code { h.attendance.mark("E1", "coord", MarkRequest("S2", rae, "PRESENT")) }.code)
+        h.attendance.mark("E1", "coord", MarkRequest("S2", h.personId("Alex"), "PRESENT"))
+        h.attendance.mark("E1", "coord", MarkRequest("S2", "p_zz_dee", "PRESENT"))
+        val rows = h.extras.cover("E1", "coord", "S2", "p_zz_dee").rows
+        assertEquals(2, rows.count { it.status == "PRESENT" })
+        // Dee's hours count publicly even though only the planned names are listed.
+        assertEquals(360, h.publication.schedule(id).totals.workedMinutes)
+        assertFalse(h.publication.schedule(id).shifts.flatMap { it.volunteers }.any { it.startsWith("Dee") })
     }
 
     @Test fun coverNeedsAnAbsenceAndAScopeMatch() {
         staffed()
-        assertEquals("FULL", code { h.extras.cover("E1", "coord", "S2", "p_zz_dee") }.code)
-        assertEquals("FULL", code { h.extras.cover("E1", "owner", "S1", "p_zz_dee") }.code)
+        assertEquals("NOT_ABSENT", code { h.extras.cover("E1", "coord", "S2", "p_zz_dee") }.code)
+        assertEquals("NOT_ABSENT", code { h.extras.cover("E1", "owner", "S1", "p_zz_dee") }.code)
         h.access.grant("E1", "owner", CoordinatorRequest("coord@example.invalid", listOf("S1")))
         assertEquals(403, code { h.extras.cover("E1", "coord", "S2", "p_zz_dee") }.status)
     }

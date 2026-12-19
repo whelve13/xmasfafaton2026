@@ -168,6 +168,59 @@ class GeneratorTest {
         assertEquals(listOf(Assignment("S1", "B", Source.MANUAL)), out)
     }
 
+    private fun assertSound(out: List<Assignment>, shifts: List<Shift>, people: List<Person>) {
+        val byShift = shifts.associateBy { it.shiftId }
+        val byPerson = people.associateBy { it.personId }
+        assertEquals(out.size, out.distinctBy { it.shiftId to it.personId }.size, "duplicate seat")
+        out.groupBy { it.shiftId }.forEach { (id, list) ->
+            assertTrue(list.size <= byShift.getValue(id).max, "$id overfull")
+        }
+        for ((personId, list) in out.groupBy { it.personId }) {
+            val held = list.map { byShift.getValue(it.shiftId) }
+            held.forEach { assertTrue(byPerson.getValue(personId).availableFor(it), "$personId unavailable") }
+            for (a in held) for (b in held) if (a !== b) assertFalse(a.collides(b), "$personId double booked")
+        }
+    }
+
+    @Test fun twoPeopleForThreeSimultaneousShiftsLeaveExactlyOneSeatOpen() {
+        val shifts = listOf("S1", "S2", "S3").map { shift(it, "09:00", "10:00", 1, 1) }
+        val people = listOf(person("A", "09:00" to "10:00"), person("B", "09:00" to "10:00"))
+        val out = Generator(shifts, people, emptyList()).run(true)
+        assertSound(out, shifts, people)
+        assertEquals(2, out.size)
+        assertEquals(setOf("A", "B"), out.map { it.personId }.toSet())
+        assertEquals(1, shifts.count { s -> out.none { it.shiftId == s.shiftId } })
+    }
+
+    @Test fun fourteenPeopleNeverFillFifteenSimultaneousSeats() {
+        val shifts = listOf(shift("T03", "12:00", "16:00", 5, 8), shift("T04", "12:00", "16:00", 6, 10),
+            shift("T05", "12:00", "16:00", 4, 6))
+        val people = (1..14).map { person("p%02d".format(it), "12:00" to "16:00") }
+        val out = Generator(shifts, people, emptyList()).run(false)
+        assertSound(out, shifts, people)
+        assertEquals(14, out.size)
+        val short = shifts.sumOf { s -> (s.min - out.count { it.shiftId == s.shiftId }).coerceAtLeast(0) }
+        assertEquals(1, short)
+    }
+
+    @Test fun randomManyRunsStaySound() {
+        for (seed in 1..60) {
+            val random = Random(seed)
+            val shifts = (1..6).map { i ->
+                val start = 8 + random.nextInt(0, 3)
+                val end = start + 1 + random.nextInt(0, 3)
+                shift("S$i", "%02d:00".format(start), "%02d:00".format(end), 1, 1 + random.nextInt(0, 2))
+            }
+            val people = (1..random.nextInt(2, 7)).map { i ->
+                person("P$i", "08:00" to "%02d:00".format(10 + random.nextInt(0, 3)))
+            }
+            val pinned = listOf(Assignment("S1", "P1", Source.MANUAL)).filter { a ->
+                val s = shifts.first { it.shiftId == a.shiftId }; people.first().availableFor(s)
+            }
+            assertSound(Generator(shifts, people, pinned).run(seed % 2 == 0), shifts, people)
+        }
+    }
+
     @Test fun neverBreaksTheRulesOnMessyRandomData() {
         val random = Random(7)
         val shifts = (1..14).map { i ->
