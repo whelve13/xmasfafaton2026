@@ -127,6 +127,44 @@
   }
 }
 
+.ngo-card-links {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.5rem;
+  background: var(--color-warm-canvas, #f3f9fc);
+  border-top: 1px solid var(--color-subtle-edge, #dce8f0);
+
+  .card-link-btn {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    height: 36px;
+    padding: 0 0.75rem;
+    border: 1px solid var(--color-subtle-edge, #dce8f0);
+    border-radius: 4px;
+    background: var(--color-canvas, #ffffff);
+    color: var(--color-ink, #0f172a);
+    font-size: 0.8rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: border-color var(--transition-fast, 0.2s ease), color var(--transition-fast, 0.2s ease);
+
+    mat-icon {
+      font-size: 16px;
+      width: 16px;
+      height: 16px;
+    }
+
+    &:hover {
+      border-color: var(--color-blue, #0099d6);
+      color: var(--color-blue, #0099d6);
+    }
+  }
+}
+
 .ngo-card-footer {
   padding: 1rem 1.5rem;
   background: var(--color-white);

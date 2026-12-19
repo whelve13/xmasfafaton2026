@@ -42,6 +42,17 @@
     </div>
   </div>
 
+  <div class="ngo-card-links">
+    <a [routerLink]="volunteersUrl()" class="card-link-btn" (click)="$event.stopPropagation()">
+      <mat-icon>groups</mat-icon>
+      <span>Volunteers</span>
+    </a>
+    <a [routerLink]="importUrl()" class="card-link-btn" (click)="$event.stopPropagation()">
+      <mat-icon>upload_file</mat-icon>
+      <span>Import CSV</span>
+    </a>
+  </div>
+
   <div class="ngo-card-footer">
     <button type="button" class="footer-btn edit-btn" (click)="onEdit($event)" [title]="'MY_PROJECTS_NGO.CARD.EDIT_TITLE' | translate">
       <mat-icon>edit</mat-icon>

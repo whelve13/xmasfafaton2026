@@ -4,6 +4,7 @@ import { USER_ROLES } from './config/roles.config';
 import { authGuard } from './core/guards/auth.guard';
 import { roleGuard } from './core/guards/role.guard';
 import { guestGuard } from './core/guards/guest.guard';
+import { INTAKE_ROUTES } from './pages/shifts/intake/routes';
 
 export const routes: Routes = [
   // 1. Root route: authenticated dashboard
@@ -137,15 +138,30 @@ export const routes: Routes = [
 // Organizer (NGO) only
   {
     path: APP_ROUTES.EVENT_IMPORT,
-    canActivate: [authGuard, roleGuard],
-    data: { roles: [USER_ROLES.NGO] },
-    loadComponent: () => import('./pages/shift-planning/import/import').then(m => m.ImportComponent),
+    redirectTo: APP_ROUTES.EVENT_SHIFT_IMPORT,
+    pathMatch: 'full',
   },
   {
     path: APP_ROUTES.EVENT_SHIFTS,
     canActivate: [authGuard, roleGuard],
     data: { roles: [USER_ROLES.NGO] },
-    loadComponent: () => import('./pages/shift-planning/shifts/shifts').then(m => m.ShiftsComponent),
+    children: [
+      {
+        path: '',
+        loadComponent: () => import('./pages/shift-planning/shifts/shifts').then(m => m.ShiftsComponent),
+      },
+      ...INTAKE_ROUTES,
+    ],
+  },
+// Organizer (NGO) + Moderator
+  {
+    path: APP_ROUTES.EVENT_VOLUNTEERS,
+    canActivate: [authGuard, roleGuard],
+    data: { roles: [USER_ROLES.NGO, USER_ROLES.MODERATOR] },
+    loadComponent: () =>
+      import('./pages/event-volunteers/enrolled-volunteers.component').then(
+        m => m.EnrolledVolunteersComponent
+      ),
   },
 // Organizer (NGO) + Coordinator
   {

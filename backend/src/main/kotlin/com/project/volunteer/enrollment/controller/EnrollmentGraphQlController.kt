@@ -48,7 +48,7 @@ class EnrollmentGraphQlController(
 
     @QueryMapping
     fun getCurrentUserEnrollments(principal: Principal): List<EnrollmentGQL> {
-        return enrollmentService.getCurrentUserEnrollments(principal.name)
+        return enrollmentService.getCurrentUserEnrollments(principal.userId)
             .map { it.toEnrollmentGql() }
     }
 
@@ -57,6 +57,6 @@ class EnrollmentGraphQlController(
         @Argument id: String,
         principal: Principal
     ): EnrollmentGQL? {
-        return enrollmentService.getEventEnrollmentById(id, principal.name)?.toEnrollmentGql()
+        return enrollmentService.getEventEnrollmentById(id, principal.userId)?.toEnrollmentGql()
     }
 }
