@@ -1,10 +1,13 @@
 import { Component, computed, inject, OnInit, signal, DestroyRef, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { TranslatePipe } from '../../common/pipes/translate-pipe';
+import { USER_ROLES } from '../../config/roles.config';
 import { AuthService } from '../../service/auth.service';
 import { TranslationService } from '../../service/translation.service';
 import { EnrollmentService } from '../../service/enrollment.service';
@@ -56,6 +59,7 @@ export class HomeAuthComponent implements OnInit {
   readonly translationService = inject(TranslationService);
   private readonly initialLoadingService = inject(InitialLoadingService);
   private readonly router = inject(Router);
+  private readonly http = inject(HttpClient);
   private readonly enrollmentService = inject(EnrollmentService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly getFilteredEventsGQL = inject(GetFilteredEventsGQL);
@@ -152,6 +156,9 @@ export class HomeAuthComponent implements OnInit {
   readonly isEnrolling = this.enrollmentService.isEnrolling;
   readonly isUnenrolling = this.enrollmentService.isUnenrolling;
   readonly isVolunteer = computed(() => this.enrollmentService.isVolunteer());
+  readonly isModerator = computed(() => this.authService.hasRole(USER_ROLES.MODERATOR));
+  readonly confirmForceRemove = signal<AuthProject | null>(null);
+  readonly isForceRemoving = signal<boolean>(false);
 
   readonly currentUser = this.authService.currentUser;
   readonly userNickname = computed(() => {
@@ -340,7 +347,55 @@ export class HomeAuthComponent implements OnInit {
 
   closeModal(): void {
     this.enrollmentErrorKey.set(null);
+    this.confirmForceRemove.set(null);
     this.selectedProjectModal.set(null);
+  }
+
+  requestForceRemove(project: AuthProject): void {
+    this.enrollmentErrorKey.set(null);
+    this.confirmForceRemove.set(project);
+  }
+
+  cancelForceRemove(): void {
+    if (this.isForceRemoving()) return;
+    this.confirmForceRemove.set(null);
+  }
+
+  async confirmForceRemoveProject(): Promise<void> {
+    const project = this.confirmForceRemove();
+    if (!project || this.isForceRemoving()) return;
+
+    this.isForceRemoving.set(true);
+    this.enrollmentErrorKey.set(null);
+
+    try {
+      await firstValueFrom(
+        this.http.post(`${environment.apiUrl}/v1/events/${project.id}/unpublish`, {})
+      );
+
+      // Clear from moderator session cache so it reappears immediately in the moderation queue
+      try {
+        const saved = sessionStorage.getItem('moderator_actioned_events');
+        if (saved) {
+          const ids = new Set<string>(JSON.parse(saved));
+          ids.delete(project.id);
+          sessionStorage.setItem('moderator_actioned_events', JSON.stringify(Array.from(ids)));
+        }
+      } catch {
+        // Ignore storage errors
+      }
+
+      this.confirmForceRemove.set(null);
+      this.selectedProjectModal.set(null);
+      this.rawEvents.update((list) => list.filter((e) => e.id !== project.id));
+      this.totalEventsCount.update((tot) => Math.max(0, tot - 1));
+      this.refetchEvents();
+    } catch {
+      this.confirmForceRemove.set(null);
+      this.enrollmentErrorKey.set('HOME_AUTH.MODAL.FORCE_REMOVE_ERROR');
+    } finally {
+      this.isForceRemoving.set(false);
+    }
   }
 
   async applyToEvent(projectId: string): Promise<void> {

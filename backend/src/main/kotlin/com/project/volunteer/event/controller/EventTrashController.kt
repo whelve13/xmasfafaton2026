@@ -77,6 +77,28 @@ class EventTrashController(
         return ResponseEntity.ok(mapOf("id" to eventId, "status" to restoredStatus.name))
     }
 
+    @PostMapping("/{eventId}/unpublish")
+    fun sendToModeration(@PathVariable eventId: String, principal: JavaPrincipal?): ResponseEntity<Map<String, Any>> {
+        val actor = actorId(principal)
+        val user = users.findById(actor).orElse(null)
+        val isAdminOrMod = user?.role == UserRole.ADMIN || user?.role == UserRole.MODERATOR
+        if (!isAdminOrMod) {
+            throw ResponseStatusException(HttpStatus.FORBIDDEN, "Only moderators can return an event to moderation.")
+        }
+        val event = events.findById(eventId).orElseThrow {
+            ResponseStatusException(HttpStatus.NOT_FOUND, "Event not found.")
+        }
+        val now = Instant.now()
+        events.save(
+            event.copy(
+                status = EventStatus.PENDING_APPROVAL,
+                lastModifiedAt = now,
+                lastModifiedBy = actor
+            )
+        )
+        return ResponseEntity.ok(mapOf("id" to eventId, "status" to EventStatus.PENDING_APPROVAL.name))
+    }
+
     @DeleteMapping("/{eventId}")
     fun deletePermanently(@PathVariable eventId: String, principal: JavaPrincipal?): ResponseEntity<Map<String, Any>> {
         val actor = actorId(principal)

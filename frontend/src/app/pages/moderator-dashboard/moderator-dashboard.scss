@@ -123,11 +123,45 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 12px 16px;
+  padding: 12px 14px 12px 16px;
   background: #fef2f2;
   color: #dc2626;
-  border-radius: 8px;
+  border: 1px solid #fecaca;
+  border-radius: 12px;
   margin-bottom: 24px;
+  font-size: 0.9rem;
+  font-weight: 500;
+
+  .alert-text {
+    flex: 1;
+  }
+
+  .alert-close {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: none;
+    background: transparent;
+    color: inherit;
+    opacity: 0.72;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: background-color 0.15s ease, opacity 0.15s ease;
+
+    mat-icon {
+      font-size: 17px;
+      width: 17px;
+      height: 17px;
+    }
+
+    &:hover {
+      opacity: 1;
+      background: rgba(0, 0, 0, 0.06);
+    }
+  }
 
   &.success {
     background: #ecfdf5;
@@ -349,6 +383,19 @@
         background: #059669;
         border-color: #059669;
         box-shadow: 0 2px 8px rgba(16, 185, 129, 0.25);
+      }
+    }
+
+    .btn-delete-forever {
+      width: 100%;
+      background: transparent;
+      color: #b91c1c;
+      border-color: rgba(185, 28, 28, 0.25);
+
+      &:hover:not(:disabled) {
+        background: #dc2626;
+        border-color: #dc2626;
+        color: #ffffff;
       }
     }
   }
@@ -585,12 +632,21 @@
 
   .modal-footer {
     display: flex;
-    justify-content: flex-end;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
     gap: 12px;
     padding: 16px 26px;
     border-top: 1px solid #e5e7eb;
     background: #f8fafc;
     flex-shrink: 0;
+
+    .modal-footer-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-left: auto;
+    }
 
     button {
       display: inline-flex;
@@ -603,7 +659,26 @@
       font-weight: 600;
       cursor: pointer;
       border: 1px solid transparent;
-      transition: background-color 0.15s ease, border-color 0.15s ease;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+
+      mat-icon {
+        font-size: 18px;
+        width: 18px;
+        height: 18px;
+        flex-shrink: 0;
+      }
+    }
+
+    .modal-delete-btn {
+      background: transparent;
+      color: #b91c1c;
+      border-color: #fecaca;
+
+      &:hover:not(:disabled) {
+        background: #dc2626;
+        border-color: #dc2626;
+        color: #ffffff;
+      }
     }
 
     .btn-reject {
@@ -623,6 +698,117 @@
 
       &:hover:not(:disabled) {
         background: #059669;
+      }
+    }
+  }
+}
+
+.confirm-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: rgba(11, 22, 65, 0.58);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.confirm-panel {
+  background: #ffffff;
+  border-radius: 18px;
+  max-width: 440px;
+  width: 100%;
+  padding: 28px 26px 24px;
+  text-align: center;
+  box-shadow: 0 24px 60px rgba(11, 22, 65, 0.28);
+
+  .confirm-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    margin: 0 auto 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    &.approve {
+      background: #ecfdf5;
+      color: #059669;
+      border: 1px solid #a7f3d0;
+    }
+
+    &.danger {
+      background: #fef2f2;
+      color: #dc2626;
+      border: 1px solid #fecaca;
+    }
+
+    mat-icon {
+      font-size: 26px;
+      width: 26px;
+      height: 26px;
+    }
+  }
+
+  .confirm-title {
+    margin: 0 0 6px;
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: var(--color-ink, #0b1641);
+  }
+
+  .confirm-event-name {
+    margin: 0 0 10px;
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--color-blue, #0067cc);
+  }
+
+  .confirm-desc {
+    margin: 0 0 22px;
+    font-size: 0.9rem;
+    line-height: 1.55;
+    color: #4b5563;
+  }
+
+  .confirm-actions {
+    display: flex;
+    gap: 10px;
+
+    button {
+      flex: 1;
+      height: 42px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .confirm-cancel {
+      background: #ffffff;
+      color: var(--color-ink, #0b1641);
+      border: 1px solid #d1d5db;
+
+      &:hover {
+        background: #f3f4f6;
+      }
+    }
+
+    .confirm-submit {
+      border: none;
+      color: #ffffff;
+
+      &.approve {
+        background: #10b981;
+        &:hover { background: #059669; }
+      }
+
+      &.danger {
+        background: #dc2626;
+        &:hover { background: #b91c1c; }
       }
     }
   }
