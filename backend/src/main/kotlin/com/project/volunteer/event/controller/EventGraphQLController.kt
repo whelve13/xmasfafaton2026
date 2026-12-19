@@ -11,6 +11,7 @@ import com.project.volunteer.event.toEventFilterApi
 import com.project.volunteer.event.toEventGql
 import com.project.volunteer.event.toPageEventDataGql
 import com.project.volunteer.event.toUpdateEventApi
+import com.project.volunteer.event.withoutContacts
 import com.project.volunteer.graphql.model.CreateEventInputGQL
 import com.project.volunteer.graphql.model.EventFileGQL
 import com.project.volunteer.graphql.model.EventFilterInputGQL
@@ -37,7 +38,8 @@ class EventGraphQLController(
 
     @QueryMapping
     fun getLastThreeActiveEvents(locale: Locale): List<EventGQL> {
-        return eventService.getLastThreeActiveEvents(locale.toLanguageApi()).map { it.toEventGql() }
+        // Public query: organizer contact details are only shown to signed-in users.
+        return eventService.getLastThreeActiveEvents(locale.toLanguageApi()).map { it.withoutContacts().toEventGql() }
     }
 
     @QueryMapping
