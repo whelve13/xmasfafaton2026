@@ -29,10 +29,6 @@ spring:
       mail.smtp.timeout: 5000
       mail.smtp.writetimeout: 5000
 
-storage:
-  local:
-    path: ${STORAGE_LOCAL_PATH:/tmp/volunteer-uploads}
-
 users:
   credentials:
     - username: keycloak

@@ -1,6 +1,7 @@
 package com.project.volunteer.config
 
 import com.project.volunteer.config.jwt.CustomJwtConverter
+import jakarta.servlet.DispatcherType
 import java.security.MessageDigest
 import java.security.SecureRandom
 import java.util.Base64
@@ -43,6 +44,7 @@ class SecurityConfig {
             .cors { }
             .authorizeHttpRequests { auth ->
                 auth
+                    .dispatcherTypeMatchers(DispatcherType.ASYNC, DispatcherType.ERROR).permitAll()
                     .requestMatchers(
                         "/v3/api-docs/**",
                         "/swagger-ui/**",
