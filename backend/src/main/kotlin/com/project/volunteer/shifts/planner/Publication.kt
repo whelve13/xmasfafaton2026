@@ -47,7 +47,7 @@ class PublicationService(
 
     private fun describe(plan: Plan): PublicationView {
         val p = plan.state.publication ?: return PublicationView(false, false, null, null, 0, null, false)
-        val dirty = p.roster.toSet() != plan.assignments.map { it.copy(source = Source.AUTO) }.toSet()
+        val dirty = p.roster.toSet() != plan.allAssignments().map { it.copy(source = Source.AUTO) }.toSet()
         return PublicationView(true, p.active, p.publicId, "/program/${p.publicId}", p.version, p.publishedAt, dirty)
     }
 
@@ -61,7 +61,7 @@ class PublicationService(
         access.organizer(event, actor)
         kit.update(event) { plan ->
             val old = plan.state.publication
-            val seats = plan.assignments.map { it.copy(source = Source.AUTO) }
+            val seats = plan.allAssignments().map { it.copy(source = Source.AUTO) }
             val people = seats.map { it.personId }.distinct()
                 .map { SafePerson(it, plan.labels.getValue(it)) }
             val next = Publication(old?.publicId ?: token(), true, (old?.version ?: 0) + 1, clock.millis(),
@@ -86,11 +86,20 @@ class PublicationService(
         val state = store.read(event)
         val p = state.publication?.takeIf { it.active && it.publicId == publicId } ?: gone()
         val labels = p.people.associate { it.personId to it.label }
-        val minutes = p.roster.sumOf { a ->
-            val shift = p.shifts.firstOrNull { it.shiftId == a.shiftId }
-            if (shift == null) 0 else workedMinutes(shift, state.attendance.firstOrNull {
-                it.shiftId == a.shiftId && it.personId == a.personId
-            })
+        val publishedShiftIds = p.shifts.map { it.shiftId }.toSet()
+        val rosterKeys = p.roster.map { it.shiftId to it.personId }.toSet()
+        val extraRepls = state.replacements.filter {
+            it.active && it.shiftId in publishedShiftIds && (it.shiftId to it.replacementPersonId) !in rosterKeys
+        }.distinctBy { it.shiftId to it.replacementPersonId }
+        val allWorked = p.roster.map { it.shiftId to it.personId } +
+            extraRepls.map { it.shiftId to it.replacementPersonId }
+        val minutes = allWorked.sumOf { (shiftId, personId) ->
+            val shift = p.shifts.firstOrNull { it.shiftId == shiftId }
+            val replMark = extraRepls.firstOrNull {
+                it.shiftId == shiftId && it.replacementPersonId == personId
+            }?.attendance
+            val mark = replMark ?: state.attendance.firstOrNull { it.shiftId == shiftId && it.personId == personId }
+            if (shift == null) 0 else workedMinutes(shift, mark)
         }
         val shifts = p.shifts.sortedWith(compareBy({ it.day }, { it.start }, { it.shiftId })).map { s ->
             val names = p.roster.filter { it.shiftId == s.shiftId }.mapNotNull { labels[it.personId] }.sorted()

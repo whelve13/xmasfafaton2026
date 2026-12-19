@@ -72,12 +72,13 @@ data class HoursView(
 internal fun statusOf(plan: Plan, a: Assignment) = plan.mark(a.shiftId, a.personId)?.status?.name ?: "PENDING"
 
 internal fun hoursView(plan: Plan): HoursView {
-    val rows = plan.assignments.groupBy { it.personId }.map { (id, list) ->
+    val all = plan.allAssignments()
+    val rows = all.groupBy { it.personId }.map { (id, list) ->
         val shifts = list.sortedBy { it.shiftId }.map { ShiftMinutes(it.shiftId, statusOf(plan, it), plan.minutes(it)) }
         val minutes = shifts.sumOf { it.minutes }
         PersonHours(id, plan.people.getValue(id).displayName, minutes, durationText(minutes), shifts)
     }.sortedWith(compareBy({ it.name.lowercase() }, { it.personId }))
-    val states = plan.assignments.groupingBy { statusOf(plan, it) }.eachCount()
+    val states = all.groupingBy { statusOf(plan, it) }.eachCount()
     val total = rows.sumOf { it.minutes }
     return HoursView(total, durationText(total), states["PENDING"] ?: 0, states["PRESENT"] ?: 0,
         states["LATE"] ?: 0, states["ABSENT"] ?: 0, rows)

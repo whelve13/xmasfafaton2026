@@ -5,6 +5,7 @@ import com.project.volunteer.shifts.contracts.Shift
 import com.project.volunteer.shifts.intake.IntakeError
 import com.project.volunteer.shifts.intake.IntakeSnapshot
 import com.project.volunteer.shifts.intake.IntakeStore
+import com.project.volunteer.shifts.replacement.ReplacementRecord
 
 internal const val HTTP_NOT_FOUND = 404
 internal const val HTTP_BAD_REQUEST = 400
@@ -24,12 +25,27 @@ internal class Plan(val event: String, val snapshot: IntakeSnapshot, val state: 
     val people: Map<String, Person> = snapshot.roster().associateBy { it.personId }
     val assignments: List<Assignment> = state.assignments
         .filter { it.shiftId in shifts && it.personId in people }.distinctBy { it.shiftId to it.personId }
+    val replacements: List<ReplacementRecord> = state.replacements
+        .filter {
+            it.active && it.shiftId in shifts && it.replacementPersonId in people &&
+                assignments.none { a -> a.shiftId == it.shiftId && a.personId == it.replacementPersonId }
+        }.distinctBy { it.shiftId to it.replacementPersonId }
     val labels: Map<String, String> by lazy { safeLabels(people.values) }
 
     fun seats(shiftId: String) = assignments.filter { it.shiftId == shiftId }
 
-    fun held(personId: String, from: List<Assignment> = assignments) =
-        from.filter { it.personId == personId }.mapNotNull { shifts[it.shiftId] }
+    fun allAssignments(): List<Assignment> = (
+        assignments + replacements.map { Assignment(it.shiftId, it.replacementPersonId, Source.MANUAL) }
+    ).distinctBy { it.shiftId to it.personId }
+
+    fun held(personId: String, from: List<Assignment> = assignments): List<Shift> {
+        val orig = from.filter { it.personId == personId }.map { it.shiftId }
+        val repl = replacements.filter {
+            it.replacementPersonId == personId &&
+                (it.attendance ?: mark(it.shiftId, it.replacementPersonId))?.status != Status.ABSENT
+        }.map { it.shiftId }
+        return (orig + repl).distinct().mapNotNull { shifts[it] }
+    }
 
     fun mark(shiftId: String, personId: String) =
         state.attendance.firstOrNull { it.shiftId == shiftId && it.personId == personId }
@@ -44,7 +60,13 @@ internal class Plan(val event: String, val snapshot: IntakeSnapshot, val state: 
     fun refusalFor(list: List<Assignment>, shiftId: String, personId: String, absent: Int = 0): Refusal? {
         val shift = shifts[shiftId] ?: notFound("shift")
         val person = people[personId] ?: notFound("person")
-        val others = list.filter { it.shiftId == shiftId }.size - absent
+        val activeRepl = replacements.count {
+            it.shiftId == shiftId &&
+                it.replacementPersonId != personId &&
+                list.none { a -> a.shiftId == shiftId && a.personId == it.replacementPersonId } &&
+                (it.attendance ?: mark(shiftId, it.replacementPersonId))?.status != Status.ABSENT
+        }
+        val others = list.filter { it.shiftId == shiftId }.size + activeRepl - absent
         return refusal(person, shift, held(personId, list), others)
     }
 }
