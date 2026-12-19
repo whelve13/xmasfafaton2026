@@ -147,7 +147,7 @@ export const routes: Routes = [
     path: APP_ROUTES.EVENT_IMPORT,
     canActivate: [authGuard, roleGuard],
     data: { roles: [USER_ROLES.NGO] },
-    loadComponent: () => import('./pages/shift-planning/import/import').then(m => m.ImportComponent),
+    loadComponent: () => import('./pages/shifts/intake/intake').then(m => m.IntakePage),
   },
   {
     path: APP_ROUTES.EVENT_SHIFTS,

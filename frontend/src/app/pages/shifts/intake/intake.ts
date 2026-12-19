@@ -1,6 +1,7 @@
 import { Component, computed, DestroyRef, inject, output, signal } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute } from '@angular/router';
+import { environment } from '../../../../environments/environment';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { INTAKE_RO } from './labels.ro';
 
@@ -196,7 +197,7 @@ export class IntakePage {
       this.error.set(this.labels.invalidEvent);
       return null;
     }
-    return '/api/v1/events/' + encodeURIComponent(id) + '/shifts';
+    return `${environment.apiUrl}/v1/events/${encodeURIComponent(id)}/shifts`;
   }
 
   isValidEmail(value: string): boolean {

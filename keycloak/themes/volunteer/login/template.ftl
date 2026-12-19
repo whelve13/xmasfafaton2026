@@ -31,10 +31,10 @@
     </head>
 
     <body>
-    <#assign clusterHomeUrl><#if (client.baseUrl)?has_content>${client.baseUrl}<#else>https://cluster.iustinr3.workers.dev/guest</#if></#assign>
+    <#assign clusterHomeUrl = ((client.baseUrl)?has_content)?then(client.baseUrl, "https://cluster.iustinr3.workers.dev/guest")>
     <div class="vol-form-wrapper">
         <header class="vol-header">
-            <a class="vol-header-brand" href="${clusterHomeUrl?trim}">
+            <a class="vol-header-brand" href="${clusterHomeUrl}">
                 <img class="vol-logo"
                      src="${url.resourcesPath}/assets/vol_logo_header.ico?v=2"
                      alt="Cluster"/>
