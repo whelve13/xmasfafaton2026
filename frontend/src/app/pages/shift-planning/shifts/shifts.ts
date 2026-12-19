@@ -5,6 +5,14 @@ import { ActivatedRoute } from '@angular/router';
 import { finalize } from 'rxjs';
 import { ShiftWorkflowNavComponent } from '../shift-workflow-nav.component';
 import {
+  computePreferenceMatchRate,
+  computeShirtSummary,
+  extractSmartTags,
+  matchPreference,
+  SmartTag,
+  SmartTagId,
+} from './organizer-insights';
+import {
   ApiErrorBody,
   Candidate,
   PersonRecord,
@@ -59,6 +67,8 @@ export class ShiftsComponent {
   readonly fillOptional = signal(true);
   readonly filter = signal<ShiftFilter>('all');
   readonly search = signal('');
+  readonly shirtScope = signal<'all' | 'assigned'>('all');
+  readonly activeTagFilter = signal<SmartTagId | 'minor' | null>(null);
 
   readonly moveDraft = signal<MoveDraft | null>(null);
   readonly selectedPeople = signal<Readonly<Partial<Record<string, string>>>>({});
@@ -75,16 +85,76 @@ export class ShiftsComponent {
   readonly requiredSeatsCount = computed(() => this.plan()?.summary.requiredSeats ?? 0);
   readonly unassignedCount = computed(() => this.plan()?.unassigned.length ?? 0);
 
+  readonly peopleById = computed(() => {
+    const map = new Map<string, PersonRecord>();
+    for (const p of this.people()) {
+      map.set(p.personId, p);
+    }
+    return map;
+  });
+
+  readonly preferenceMatch = computed(() =>
+    computePreferenceMatchRate(this.plan()?.shifts ?? [], this.peopleById())
+  );
+
+  readonly shirtSummary = computed(() => {
+    const all = this.people();
+    if (this.shirtScope() === 'all') {
+      return computeShirtSummary(all);
+    }
+    const assignedIds = new Set(
+      (this.plan()?.shifts ?? []).flatMap((sv) => sv.volunteers.map((v) => v.personId))
+    );
+    return computeShirtSummary(all.filter((p) => assignedIds.has(p.personId)));
+  });
+
+  readonly shirtTotalCount = computed(() =>
+    this.shirtSummary().reduce((sum, b) => sum + b.count, 0)
+  );
+
+  tagsForPerson(personId: string): SmartTag[] {
+    return extractSmartTags(this.peopleById().get(personId));
+  }
+
+  preferenceFor(personId: string, shiftPost: string): 'MATCHED' | 'NEUTRAL' | 'MISMATCHED' {
+    return matchPreference(this.peopleById().get(personId)?.preferredPost, shiftPost);
+  }
+
+  preferredPostOf(personId: string): string | null {
+    return this.peopleById().get(personId)?.preferredPost ?? null;
+  }
+
+  toggleTagFilter(tag: SmartTagId | 'minor'): void {
+    this.activeTagFilter.set(this.activeTagFilter() === tag ? null : tag);
+  }
+
   readonly filteredShifts = computed(() => {
     const current = this.plan();
     if (!current) return [];
 
     const query = this.search().trim().toLowerCase();
     const activeFilter = this.filter();
+    const tagFilter = this.activeTagFilter();
 
     return current.shifts.filter((sv) => {
       if (activeFilter === 'shortage' && sv.covered) return false;
       if (activeFilter === 'covered' && !sv.covered) return false;
+
+      if (tagFilter) {
+        const peopleIds = [
+          ...sv.volunteers.map((v) => v.personId),
+          ...sv.candidates.map((c) => c.personId),
+        ];
+        const hasTag = peopleIds.some((pid) => {
+          const tags = this.tagsForPerson(pid);
+          if (tagFilter === 'minor') {
+            return tags.some((t) => t.id === 'minor-consent' || t.id === 'minor-no-consent');
+          }
+          return tags.some((t) => t.id === tagFilter);
+        });
+        if (!hasTag) return false;
+      }
+
       if (!query) return true;
 
       return (

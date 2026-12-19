@@ -141,7 +141,55 @@
         <span class="stat-label">Seats filled</span>
         <strong class="stat-value">{{ assignedSeatsCount() }} / {{ requiredSeatsCount() }}</strong>
       </article>
+
+      @if (preferenceMatch(); as pref) {
+        <article class="stat-card stat-covered">
+          <span class="stat-label">Preference match</span>
+          <strong class="stat-value">
+            {{ pref.percent !== null ? pref.percent + '%' : 'N/A' }}
+          </strong>
+          <span class="stat-foot">{{ pref.matched }} / {{ pref.stated }} with preference</span>
+        </article>
+      }
     </section>
+
+    @if (people().length > 0) {
+      <section class="insights-strip" aria-label="Organizer logistics and smart tag filters">
+        <div class="logistics-card">
+          <div class="logistics-head">
+            <span class="logistics-title">T-Shirt & Logistics Summary ({{ shirtTotalCount() }} unique)</span>
+            <div class="scope-toggle" role="group" aria-label="T-shirt count scope">
+              <button type="button" [class.active]="shirtScope() === 'all'" (click)="shirtScope.set('all')">
+                All imported
+              </button>
+              <button type="button" [class.active]="shirtScope() === 'assigned'" (click)="shirtScope.set('assigned')">
+                Assigned only
+              </button>
+            </div>
+          </div>
+          <div class="shirt-pills">
+            @for (bucket of shirtSummary(); track bucket.label) {
+              <span class="shirt-pill">
+                <span class="shirt-size">{{ bucket.label }}</span>
+                <strong class="shirt-count">{{ bucket.count }}</strong>
+              </span>
+            }
+          </div>
+        </div>
+
+        <div class="tag-filter-bar" role="group" aria-label="Filter by volunteer smart tag">
+          <span class="tag-filter-label">Smart tags:</span>
+          <button type="button" class="tag-chip tag-teal" [class.active]="activeTagFilter() === 'has-car'" (click)="toggleTagFilter('has-car')">Has car</button>
+          <button type="button" class="tag-chip tag-green" [class.active]="activeTagFilter() === 'returning'" (click)="toggleTagFilter('returning')">Returning</button>
+          <button type="button" class="tag-chip tag-amber" [class.active]="activeTagFilter() === 'minor'" (click)="toggleTagFilter('minor')">Minor</button>
+          <button type="button" class="tag-chip tag-purple" [class.active]="activeTagFilter() === 'health'" (click)="toggleTagFilter('health')">Health / Allergy</button>
+          <button type="button" class="tag-chip tag-slate" [class.active]="activeTagFilter() === 'bring-friend'" (click)="toggleTagFilter('bring-friend')">Bring-a-friend</button>
+          @if (activeTagFilter()) {
+            <button type="button" class="tag-clear" (click)="activeTagFilter.set(null)">Clear tag</button>
+          }
+        </div>
+      </section>
+    }
 
     <section class="toolbar" aria-label="Planner options and filters">
       <div class="filter-group" role="group" aria-label="Filter shifts">

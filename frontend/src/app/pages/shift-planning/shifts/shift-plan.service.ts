@@ -78,6 +78,7 @@ export interface PersonRecord {
   phone?: string | null;
   age?: number | null;
   notes?: string | null;
+  shirtSize?: string | null;
   sourceRows?: number[];
   review?: ReviewFlag[];
 }
