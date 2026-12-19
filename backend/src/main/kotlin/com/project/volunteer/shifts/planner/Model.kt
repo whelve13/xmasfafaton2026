@@ -48,8 +48,9 @@ interface Accounts {
 interface PlanStore {
     fun read(event: String): PlanState
 
-    // Conditional on the stored version. Throws STALE_REVISION when someone else saved first.
-    fun save(event: String, expected: Long, next: PlanState)
+    // Conditional on the stored plan version AND on the intake revision the plan was computed from.
+    // Throws STALE_REVISION when either moved, so a plan built on older people or shifts is never saved.
+    fun save(event: String, expected: Long, intakeRevision: Long, next: PlanState)
     fun linkedEvents(userId: String): List<String>
     fun coordinatedEvents(userId: String): List<String>
     fun publishedEvent(publicId: String): String?

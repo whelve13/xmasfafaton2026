@@ -25,10 +25,10 @@ class PlannerConfiguration {
     // Same storage choice as the intake feature, so both always read and write the same place.
     @Bean
     @ConditionalOnMissingBean(PlanStore::class)
-    fun planStore(mongo: MongoTemplate, env: Environment): PlanStore {
+    fun planStore(mongo: MongoTemplate, env: Environment, intake: IntakeStore): PlanStore {
         val local = env.matchesProfiles("local", "test") && !env.matchesProfiles("prod")
         val memory = env.getProperty("shifts.store", if (local) "memory" else "mongo") == "memory"
-        return if (local && memory) MemoryPlanStore() else MongoPlanStore(mongo)
+        return if (local && memory) MemoryPlanStore { intake.read(it).revision } else MongoPlanStore(mongo)
     }
 
     @Bean
