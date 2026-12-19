@@ -1,5 +1,6 @@
 package com.project.volunteer.kc.authenticator
 
+import com.project.volunteer.kc.repository.BackendRepository
 import com.project.volunteer.kc.repository.CommonModels.Companion.FormAttributes
 import org.keycloak.authentication.AuthenticationFlowContext
 import org.keycloak.authentication.AuthenticationFlowError
@@ -11,10 +12,31 @@ import org.keycloak.models.UserModel
 import org.keycloak.models.utils.KeycloakModelUtils
 
 private const val LOGIN_FORM_TPL = "volunteer_login.ftl"
+private const val LOGIN_TOKEN_PARAM = "login_token"
 
-class LoginFormAuthenticator : AbstractUsernameFormAuthenticator(), Authenticator {
+class LoginFormAuthenticator(
+  private val repository: BackendRepository
+) : AbstractUsernameFormAuthenticator(), Authenticator {
 
   override fun authenticate(context: AuthenticationFlowContext) {
+    val loginToken = context.httpRequest.uri.queryParameters.getFirst(LOGIN_TOKEN_PARAM)
+    if (!loginToken.isNullOrBlank()) {
+      val backendUser = repository.consumeLoginToken(loginToken)
+      if (backendUser != null && backendUser.isLoginAllowed()) {
+        val userModel = KeycloakModelUtils.findUserByNameOrEmail(
+          context.session,
+          context.realm,
+          backendUser.email
+        )
+        if (userModel != null && userModel.isEnabled) {
+          context.clearUser()
+          context.authenticationSession.setAuthNote(FormAttributes.USERNAME.value, backendUser.email)
+          context.user = userModel
+          context.success()
+          return
+        }
+      }
+    }
     context.challenge(context.form().createForm(LOGIN_FORM_TPL))
   }
 

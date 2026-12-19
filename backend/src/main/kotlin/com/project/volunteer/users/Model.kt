@@ -128,6 +128,18 @@ data class LoginResponseApi(
     val user: UserApi? = null
 )
 
+@Schema(name = "RegistrationConfirmation")
+data class RegistrationConfirmationApi(
+    val user: UserApi,
+    val loginToken: String
+)
+
+@Schema(name = "ConsumeLoginToken")
+data class ConsumeLoginTokenApi(
+    @field:NotBlank
+    val token: String
+)
+
 data class UserLoginTwoFactorEvent(
     val user: UserApi
 )

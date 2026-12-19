@@ -219,6 +219,12 @@ export type PagedEventData = {
   total: Scalars['Int']['output'];
 };
 
+export type RegistrationConfirmation = {
+  __typename?: 'RegistrationConfirmation';
+  loginToken: Scalars['String']['output'];
+  user: User;
+};
+
 export type UnenrollInput = {
   eventId: Scalars['String']['input'];
 };

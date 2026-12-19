@@ -4,7 +4,7 @@ WORKDIR /build
 COPY gradlew gradlew.bat settings.gradle.kts build.gradle.kts ./
 COPY gradle/ gradle/
 COPY src/ src/
-RUN --mount=type=cache,id=volunteer-backend,target=/root/.gradle,sharing=locked chmod +x gradlew && ./gradlew shadowJar --no-daemon --max-workers=2 -Pkotlin.compiler.execution.strategy=in-process
+RUN --mount=type=cache,id=volunteer-backend,target=/root/.gradle,sharing=locked sed -i 's/\r$//' gradlew && chmod +x gradlew && ./gradlew shadowJar --no-daemon --max-workers=2 -Pkotlin.compiler.execution.strategy=in-process
 
 # Stage 2: Keycloak build with the provider and theme installed
 FROM quay.io/keycloak/keycloak:26.7.3 AS builder

@@ -10,6 +10,7 @@ import com.project.volunteer.users.CreateUserApi
 import com.project.volunteer.users.CreateUserRoleApi
 import com.project.volunteer.users.LoginResponseApi
 import com.project.volunteer.users.LoginUserApi
+import com.project.volunteer.users.RegistrationConfirmationApi
 import com.project.volunteer.users.TooManyOtpAttemptsException
 import com.project.volunteer.users.UpdatePasswordApi
 import com.project.volunteer.users.UpdateUserApi
@@ -28,10 +29,17 @@ import com.project.volunteer.users.toSuspendedUser
 import com.project.volunteer.users.toUpdatedUser
 import com.project.volunteer.users.toUser
 import com.project.volunteer.users.toUserApi
+import java.security.MessageDigest
 import java.security.SecureRandom
 import java.time.Duration
 import java.time.Instant
+import java.util.Base64
 import org.springframework.context.ApplicationEventPublisher
+import org.springframework.data.mongodb.core.FindAndModifyOptions
+import org.springframework.data.mongodb.core.MongoTemplate
+import org.springframework.data.mongodb.core.query.Criteria
+import org.springframework.data.mongodb.core.query.Query
+import org.springframework.data.mongodb.core.query.Update
 import org.springframework.http.HttpStatus
 import org.springframework.security.core.context.SecurityContextHolder
 import org.springframework.security.crypto.password.PasswordEncoder
@@ -41,6 +49,7 @@ import org.springframework.stereotype.Service
 @SuppressWarnings("TooManyFunctions")
 class UserServiceImpl(
     private val userRepository: UserRepository,
+    private val mongoTemplate: MongoTemplate,
     private val passwordEncoder: PasswordEncoder,
     private val otpGenerator: OtpGenerator,
     private val emailService: EmailService,
@@ -49,9 +58,12 @@ class UserServiceImpl(
 
     companion object {
         private val REGISTRATION_VALIDITY = Duration.ofDays(1)
+        private val LOGIN_TOKEN_VALIDITY = Duration.ofMinutes(5)
+        private const val LOGIN_TOKEN_BYTES = 32
         private const val MAX_OTP_ATTEMPTS = 5
         private const val TEMP_PASSWORD_LENGTH = 10
         private val CHAR_POOL: List<Char> = ('a'..'z') + ('A'..'Z') + ('0'..'9')
+        private val SECURE_RANDOM = SecureRandom()
     }
 
     override fun getAll(): List<UserApi> {
@@ -109,6 +121,55 @@ class UserServiceImpl(
         email: String,
         otp: String
     ): UserApi {
+        val user = verifyRegistrationOtp(email, otp)
+        return activateUser(user)
+    }
+
+    override fun confirmRegistrationOtp(
+        email: String,
+        otp: String
+    ): RegistrationConfirmationApi {
+        val user = verifyRegistrationOtp(email, otp)
+        val rawLoginToken = generateLoginToken()
+        val now = Instant.now()
+        val activatedUser = user.copy(
+            status = UserStatus.ACTIVE,
+            registrationOtpHash = null,
+            registrationExpiresAt = null,
+            registrationOtpAttempts = 0,
+            registrationLoginTokenHash = hashToken(rawLoginToken),
+            registrationLoginTokenExpiresAt = now.plus(LOGIN_TOKEN_VALIDITY),
+            updatedAt = now
+        )
+        return RegistrationConfirmationApi(
+            user = userRepository.save(activatedUser).toUserApi(),
+            loginToken = rawLoginToken
+        )
+    }
+
+    override fun consumeLoginToken(token: String): UserApi {
+        if (token.isBlank()) {
+            throw UserInvalidCredentialsException("Invalid or expired login token")
+        }
+        val query = Query.query(
+            Criteria.where("registrationLoginTokenHash").`is`(hashToken(token.trim()))
+                .and("registrationLoginTokenExpiresAt").gt(Instant.now())
+                .and("status").`is`(UserStatus.ACTIVE)
+        )
+        val update = Update()
+            .unset("registrationLoginTokenHash")
+            .unset("registrationLoginTokenExpiresAt")
+            .set("updatedAt", Instant.now())
+        val user = mongoTemplate.findAndModify(
+            query,
+            update,
+            FindAndModifyOptions.options().returnNew(true),
+            User::class.java
+        ) ?: throw UserInvalidCredentialsException("Invalid or expired login token")
+        return user.toUserApi()
+    }
+
+    private fun verifyRegistrationOtp(email: String, otp: String): User {
         val user = getInactiveUserByEmail(email)
 
         validateRegistrationExpiration(user)
@@ -120,7 +181,19 @@ class UserServiceImpl(
             handleInvalidOtp(user)
         }
 
-        return activateUser(user)
+        return user
+    }
+
+    private fun generateLoginToken(): String {
+        val bytes = ByteArray(LOGIN_TOKEN_BYTES)
+        SECURE_RANDOM.nextBytes(bytes)
+        return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes)
+    }
+
+    private fun hashToken(token: String): String {
+        val digest = MessageDigest.getInstance("SHA-256")
+            .digest(token.toByteArray(Charsets.UTF_8))
+        return digest.joinToString("") { "%02x".format(it) }
     }
 
     override fun resendRegistrationOtp(
