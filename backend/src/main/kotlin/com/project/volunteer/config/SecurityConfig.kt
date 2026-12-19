@@ -114,6 +114,7 @@ class SecurityConfig {
 
             val roles = when (val rawRoles = userMap["roles"]) {
                 is List<*> -> rawRoles.mapNotNull { it?.toString() }
+                is Map<*, *> -> rawRoles.values.mapNotNull { it?.toString() }
                 is String -> rawRoles.split(",").map { it.trim() }.filter { it.isNotEmpty() }
                 else -> emptyList()
             }
