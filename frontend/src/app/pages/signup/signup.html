@@ -25,8 +25,12 @@
     </div>
 
     <form [formGroup]="signupForm" (ngSubmit)="onSubmit()" class="signup-form" novalidate>
-            @if (errorMessage()) {
-        <div class="signup-alert error-alert">
+      <a class="resume-otp" [routerLink]="['/' + routes.OTP]"
+         [state]="{ registrationEmail: f.email.valid ? f.email.value : '' }">
+        {{ 'SIGNUP.RESUME_OTP' | translate }}
+      </a>
+      @if (errorMessage()) {
+        <div class="signup-alert error-alert" role="alert">
           <mat-icon>error_outline</mat-icon>
           <span>{{ errorMessage() }}</span>
         </div>

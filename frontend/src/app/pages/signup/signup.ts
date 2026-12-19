@@ -152,10 +152,12 @@ export class SignupComponent {
     return `${count} ${validSuffix}`;
   }
 
-  /**
-   * Handle form submission
-   */
+  private showRecovery(): void {
+    document.querySelector<HTMLElement>('.resume-otp')?.focus();
+  }
+
   onSubmit(): void {
+    if (this.isLoading()) return;
     if (this.signupForm.invalid) {
       this.signupForm.markAllAsTouched();
       return;
@@ -178,20 +180,22 @@ export class SignupComponent {
       eventCategoryPreferences: !isNgo ? this.selectedInterests() : [],
     };
 
-        this.createUserGQL.mutate({ variables: { input } }).subscribe({
+    this.createUserGQL.mutate({ variables: { input } }).subscribe({
       next: (result) => {
         this.isLoading.set(false);
         if (result.data?.createUser) {
           this.isSubmitted.set(true);
           this.router.navigate(['/' + this.routes.OTP], {
-            queryParams: { email: input.email },
+            state: { registrationEmail: input.email },
           });
         } else if (result.error) {
           this.errorMessage.set(result.error.message);
+          this.showRecovery();
         }
       },
       error: (err) => {
         this.isLoading.set(false);
+        this.showRecovery();
         const msg = err?.graphQLErrors?.[0]?.message || err?.message || '';
         if (msg.includes('already exists') || msg.includes('E409_001')) {
           this.errorMessage.set(

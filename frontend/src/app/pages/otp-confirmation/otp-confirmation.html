@@ -15,12 +15,11 @@
       </div>
 
       <h1>Confirmare Email</h1>
-      <p class="subtitle">Am trimis un cod de verificare la adresa:</p>
-      <p class="target-email">{{ email() || 'email-ul tău' }}</p>
+      <p class="subtitle">Folosește adresa de la înregistrare și ultimul cod primit prin email.</p>
 
       <!-- Alert Banners -->
       @if (errorMessage()) {
-        <div class="alert error-alert">
+        <div class="alert error-alert" role="alert">
           <mat-icon>error_outline</mat-icon>
           <span>{{ errorMessage() }}</span>
         </div>
@@ -36,6 +35,13 @@
       <!-- Form -->
       <form (ngSubmit)="onVerify()" class="otp-form">
         <div class="input-group">
+          <label for="registrationEmail">Adresa de email</label>
+          <input type="email" id="registrationEmail" name="email" autocomplete="email"
+            required email maxlength="255" #address="ngModel"
+            [disabled]="isLoading() || isResending() || confirmed()"
+            [ngModel]="email()" (ngModelChange)="changeEmail($event)" />
+        </div>
+        <div class="input-group">
           <label for="otpInput">Introdu codul primit</label>
           <input
             id="otpInput"
@@ -46,14 +52,14 @@
             placeholder="000000"
             maxlength="10"
             autocomplete="one-time-code"
-            autofocus
+            inputmode="numeric"
           />
         </div>
 
         <button
           type="submit"
           class="btn-primary"
-          [disabled]="isLoading() || !otpCode().trim()"
+          [disabled]="isLoading() || isResending() || confirmed() || address.invalid || !otpCode().trim()"
         >
           @if (isLoading()) {
             <span>Se verifică...</span>
@@ -70,7 +76,7 @@
           type="button"
           class="btn-resend"
           (click)="onResend()"
-          [disabled]="resendCooldown() > 0 || isResending() || !email()"
+          [disabled]="resendCooldown() > 0 || isResending() || isLoading() || confirmed() || address.invalid || !email()"
         >
           @if (isResending()) {
             <span>Se trimite...</span>

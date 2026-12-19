@@ -1,10 +1,12 @@
 package com.project.volunteer.users.service
 
+import com.project.volunteer.config.LanguageApi
 import com.project.volunteer.config.SecurityConfig
 import com.project.volunteer.notification.service.EmailService
 import com.project.volunteer.notification.service.OtpGenerator
 import com.project.volunteer.users.User
 import com.project.volunteer.users.UserInvalidCredentialsException
+import com.project.volunteer.users.UserNotFoundException
 import com.project.volunteer.users.UserRole
 import com.project.volunteer.users.UserStatus
 import com.project.volunteer.users.repository.UserRepository
@@ -90,6 +92,19 @@ class RegistrationAutoLoginTest {
         assertEquals(sha256(confirmation.loginToken), saved.registrationLoginTokenHash)
         assertNotNull(saved.registrationLoginTokenExpiresAt)
         assertTrue(saved.registrationLoginTokenExpiresAt.isAfter(Instant.now()))
+    }
+
+    @Test
+    fun resendDoesNotStartRegistrationForDisabledAccounts() {
+        val disabled = inactiveUser("ana@example.test", "123456").copy(
+            registrationOtpHash = null,
+            registrationExpiresAt = null
+        )
+        `when`(userRepository.findByEmailAndStatus(disabled.email, UserStatus.INACTIVE))
+            .thenReturn(Optional.of(disabled))
+        assertFailsWith<UserNotFoundException> {
+            service.resendRegistrationOtp(disabled.email, LanguageApi.RO)
+        }
     }
 
     @Test
