@@ -134,6 +134,14 @@ export const routes: Routes = [
     path: APP_ROUTES.PUBLIC_SCHEDULE,
     loadComponent: () => import('./pages/public-schedule/public-schedule').then(m => m.PublicScheduleComponent),
   },
+  {
+    path: `${APP_ROUTES.PUBLIC_SCHEDULE}/:publicId`,
+    loadComponent: () => import('./pages/public-schedule/public-schedule').then(m => m.PublicScheduleComponent),
+  },
+  {
+    path: 'program/:publicId',
+    loadComponent: () => import('./pages/public-schedule/public-schedule').then(m => m.PublicScheduleComponent),
+  },
 // Organizer (NGO) only
   {
     path: APP_ROUTES.EVENT_IMPORT,
