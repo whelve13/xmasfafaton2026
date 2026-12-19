@@ -53,7 +53,10 @@ internal class Change<T>(val state: PlanState, val result: T)
 
 // Loads and saves plans. Every change re-reads and revalidates, so two requests competing for the
 // last seat cannot both win. The loser sees the real reason, not a generic failure.
-class PlanKit(private val intake: IntakeStore, private val store: PlanStore) {
+class PlanKit(
+    private val intake: IntakeStore, private val store: PlanStore,
+    private val listener: PlanListener = PlanListener.NONE
+) {
     internal fun load(event: String): Plan {
         val snapshot = intake.read(event)
         if (snapshot.shifts.isEmpty() && store.read(event).customShifts.isEmpty()) throw IntakeError(
@@ -68,9 +71,22 @@ class PlanKit(private val intake: IntakeStore, private val store: PlanStore) {
             val change = block(plan)
             val unchanged = change.state == plan.state
             val saved = unchanged || trySave(event, plan.state.version, plan.snapshot.revision, change.state)
+            if (saved && !unchanged) announce(plan, change.state)
             if (saved) return change.result
         }
         stale()
+    }
+
+    // Told only after the save went through, and never able to undo it.
+    private fun announce(plan: Plan, next: PlanState) {
+        val after = Plan(plan.event, plan.snapshot, next).assignments
+        if (after == plan.assignments) return
+        try {
+            listener.assignmentsChanged(plan.event, plan.assignments, after, plan.snapshot)
+        } catch (@Suppress("TooGenericExceptionCaught") e: RuntimeException) {
+            org.slf4j.LoggerFactory.getLogger(PlanKit::class.java)
+                .warn("Plan listener failed for event {}: {}", plan.event, e.javaClass.simpleName)
+        }
     }
 
     // A conflict on either counter reloads the intake data and the plan, then recomputes the change.

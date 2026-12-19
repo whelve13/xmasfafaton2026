@@ -67,6 +67,10 @@ class MongoPlanStore(private val mongo: MongoTemplate) : PlanStore {
     override fun coordinatedEvents(userId: String) = events("coordinators.userId", userId)
 
     override fun publishedEvent(publicId: String) = events("publication.publicId", publicId).firstOrNull()
+
+    override fun plannedEvents() = mongo.find(
+        Query(Criteria.where("assignments.0").exists(true)), PlanDocument::class.java
+    ).map { it.eventId }
 }
 
 // currentRevision lets the local store refuse plans built on older intake data. The check and the write
@@ -93,4 +97,6 @@ class MemoryPlanStore(private val currentRevision: (String) -> Long? = { null })
 
     override fun publishedEvent(publicId: String) =
         events { it.publication?.publicId == publicId }.firstOrNull()
+
+    override fun plannedEvents() = events { it.assignments.isNotEmpty() }
 }

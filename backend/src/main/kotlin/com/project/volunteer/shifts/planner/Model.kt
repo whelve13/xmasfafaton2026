@@ -2,6 +2,7 @@ package com.project.volunteer.shifts.planner
 
 import com.project.volunteer.shifts.contracts.SafePerson
 import com.project.volunteer.shifts.contracts.Shift
+import com.project.volunteer.shifts.intake.IntakeSnapshot
 
 enum class Source { AUTO, MANUAL }
 
@@ -51,6 +52,15 @@ interface Accounts {
     fun byId(id: String): Account?
 }
 
+// Told after a plan change was saved. Swaps and moves arrive here too, as the same before/after lists.
+fun interface PlanListener {
+    fun assignmentsChanged(event: String, before: List<Assignment>, after: List<Assignment>, snapshot: IntakeSnapshot)
+
+    companion object {
+        val NONE = PlanListener { _, _, _, _ -> }
+    }
+}
+
 interface PlanStore {
     fun read(event: String): PlanState
 
@@ -60,4 +70,7 @@ interface PlanStore {
     fun linkedEvents(userId: String): List<String>
     fun coordinatedEvents(userId: String): List<String>
     fun publishedEvent(publicId: String): String?
+
+    // Events that have at least one assignment. Used by the reminder job.
+    fun plannedEvents(): List<String> = emptyList()
 }
