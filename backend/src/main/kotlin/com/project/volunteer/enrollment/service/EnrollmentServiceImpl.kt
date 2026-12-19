@@ -194,19 +194,19 @@ class EnrollmentServiceImpl(
             val matchedUser = userRepository.findByEmail(email).orElse(null)
             if (seen.contains(matchedUser?.id, email, candidate.phone)) {
                 alreadyEnrolled++
-                continue
-            }
-
-            val saved = saveCsvEnrollment(eventId, candidate, email, matchedUser)
-            newlyEnrolled++
-            seen.record(matchedUser?.id, email, candidate.phone)
-
-            val enrollmentId = saved.id ?: continue
-            if (sendQrEmailSafely(eventId, enrollmentId, email, language)) {
-                emailsSent++
             } else {
-                emailsFailed++
-                warnings += "Row ${candidate.firstRow}: enrolled, but confirmation email failed to send."
+                val saved = saveCsvEnrollment(eventId, candidate, email, matchedUser)
+                newlyEnrolled++
+                seen.record(matchedUser?.id, email, candidate.phone)
+
+                saved.id?.let { enrollmentId ->
+                    if (sendQrEmailSafely(eventId, enrollmentId, email, language)) {
+                        emailsSent++
+                    } else {
+                        emailsFailed++
+                        warnings += "Row ${candidate.firstRow}: enrolled, but confirmation email failed to send."
+                    }
+                }
             }
         }
 
