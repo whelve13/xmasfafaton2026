@@ -5,7 +5,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { TranslatePipe } from '../../../../../../common/pipes/translate-pipe';
 import { ROUTE_HELPERS } from '../../../../../../config/routes.config';
 import { GetEventsCreatedByCurrentUserQuery } from '../../../../../../core/graphql/services.private';
-import { EventFileType } from '../../../../../../core/graphql/types';
+import { EventFileType, EventStatus } from '../../../../../../core/graphql/types';
 import { environment } from '../../../../../../../environments/environment';
 
 type NgoEvent = GetEventsCreatedByCurrentUserQuery['getEventsCreatedByCurrentUser'][number];
@@ -26,7 +26,9 @@ export class NgoEventCardComponent {
   readonly recover = output<string>();
   readonly deleteForever = output<string>();
 
-  readonly isTrashed = computed(() => this.event().status === 'DRAFT');
+  readonly isTrashed = computed(() => this.event().status === EventStatus.Draft);
+  readonly isPending = computed(() => this.event().status === EventStatus.PendingApproval);
+  readonly isRejected = computed(() => this.event().status === EventStatus.Rejected);
 
   readonly daysUntilAutoDelete = computed(() => {
     const raw = (this.event() as { lastModifiedAt?: string | null; createdAt?: string | null }).lastModifiedAt

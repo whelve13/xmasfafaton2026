@@ -788,15 +788,21 @@
 .event-modal-dialog {
   position: relative;
   background-color: var(--color-white);
-  border-radius: 16px;
-  max-width: 600px;
+  border-radius: 18px;
+  max-width: 900px;
   width: 100%;
   max-height: 90vh;
-  display: flex;
-  flex-direction: column;
-  box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.25);
+  display: grid;
+  grid-template-columns: 350px 1fr;
+  box-shadow: 0 24px 60px -12px rgba(11, 22, 65, 0.28);
   overflow: hidden;
   animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+
+  @media (max-width: 780px) {
+    display: flex;
+    flex-direction: column;
+    max-width: 600px;
+  }
 
   @media (max-width: 600px) {
     max-height: 92vh;
@@ -852,14 +858,21 @@
   .modal-header-image {
     position: relative;
     width: 100%;
-    height: 220px;
+    height: 100%;
+    min-height: 440px;
     background-color: #f1f5f9;
     flex-shrink: 0;
+
+    @media (max-width: 780px) {
+      height: 220px;
+      min-height: 0;
+    }
 
     img {
       width: 100%;
       height: 100%;
       object-fit: cover;
+      display: block;
     }
 
     .category-badge {
@@ -879,11 +892,12 @@
   }
 
   .modal-content-body {
-    padding: 24px;
+    padding: 28px 32px;
+    max-height: 90vh;
     overflow-y: auto;
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 18px;
 
     .modal-org-label {
       font-size: 0.85rem;

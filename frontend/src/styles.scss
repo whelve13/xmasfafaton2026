@@ -133,6 +133,20 @@ html {
   box-sizing: border-box;
 }
 
+// Visually hide scrollbars across the app while preserving scrolling
+html,
+body,
+* {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
 // Enforce 16px minimum font size on form inputs to prevent iOS Safari auto-zoom
 input, select, textarea {
   font-size: 16px !important;
