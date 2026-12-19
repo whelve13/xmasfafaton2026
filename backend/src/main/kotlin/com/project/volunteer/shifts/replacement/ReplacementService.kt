@@ -124,20 +124,23 @@ class ReplacementService(
         body: ConfirmReplacementBody
     ): ReplacementConfirmationView {
         access.organizer(eventId, actor)
-        return confirm(eventId, shiftId, actor, body)
+        return confirm(eventId, shiftId, actor, body) { access.organizer(eventId, actor) }
     }
 
-    // Callers have already checked the actor's scope.
+    // Callers have already checked the actor's scope. authorize runs again on every attempt against the
+    // plan about to change, so access lost between the check and the save is still refused.
     internal fun confirm(
         eventId: String,
         shiftId: String,
         actor: String,
-        body: ConfirmReplacementBody
+        body: ConfirmReplacementBody,
+        authorize: (Plan) -> Unit = {}
     ): ReplacementConfirmationView {
         val targetShiftId = requireText(shiftId, "shiftId")
         val absentId = requireText(body.absentPersonId, "absentPersonId")
         val candidateId = requireText(body.replacementPersonId, "replacementPersonId")
         return kit.update(eventId) { plan ->
+            authorize(plan)
             val ctx = toContext(plan)
             verifyVersions(ctx, body.expectedVersion, body.expectedIntakeRevision)
             val coverage = ctx.coverage(targetShiftId)

@@ -1,8 +1,8 @@
-<section class="cp" aria-label="Access and volunteer accounts">
+<section class="cp" [attr.aria-label]="'COORDINATOR.ACCESS.TITLE' | translate">
   <button type="button" class="cp-head" (click)="toggle()" [attr.aria-expanded]="open()">
     <span>
-      <strong>Access</strong>
-      <small>Coordinators and volunteer accounts</small>
+      <strong>{{ 'COORDINATOR.ACCESS.TITLE' | translate }}</strong>
+      <small>{{ 'COORDINATOR.ACCESS.SUBTITLE' | translate }}</small>
     </span>
     <span class="cp-count">{{ access().coordinators.length }} + {{ access().links.length }} {{ open() ? '▴' : '▾' }}</span>
   </button>
@@ -16,59 +16,48 @@
         <p class="cp-error" role="alert">{{ error() }}</p>
       }
       @if (loading() && !access().coordinators.length && !access().links.length) {
-        <p class="cp-hint">Loading...</p>
+        <p class="cp-hint">{{ 'COORDINATOR.ACCESS.LOADING' | translate }}</p>
       }
 
-      <h4>Coordinators</h4>
-      <p class="cp-hint">
-        A coordinator signs in with their own account, sees first names only and records attendance.
-        The person must already have an account.
-      </p>
+      <h4>{{ 'COORDINATOR.ACCESS.COORDINATORS' | translate }}</h4>
+      <p class="cp-hint">{{ 'COORDINATOR.ACCESS.COORDINATORS_HINT' | translate }}</p>
       <ul class="cp-list">
-        @for (c of access().coordinators; track c.userId) {
-          <li class="cp-item">
+        @for (c of coordinators(); track c.userId) {
+          <li class="cp-item" [class.cp-paused]="c.active === false">
             <div class="cp-main">
               <strong>{{ c.name || c.userId }}</strong>
               <span>{{ scopeLabel(c.shiftIds, c.allShifts) }}</span>
+              @if (c.active === false) {
+                <span class="cp-state">{{ 'COORDINATOR.STATE.' + c.state | translate }}</span>
+              }
             </div>
-            <button type="button" class="cp-btn cp-ghost" [disabled]="busy()" (click)="revoke(c.userId)">Revoke</button>
+            <div class="cp-row">
+              @if (c.active !== false || c.state === 'REGRANT_REQUIRED') {
+                <button type="button" class="cp-btn cp-ghost" [disabled]="busy()" (click)="manage(c)">
+                  {{ (c.active === false ? 'COORDINATOR.ACTION.REGRANT' : 'COORDINATOR.ACTION.MANAGE') | translate }}
+                </button>
+              }
+              <button type="button" class="cp-btn cp-ghost" [disabled]="busy()" (click)="manage(c, true)">
+                {{ 'COORDINATOR.ACTION.REVOKE' | translate }}
+              </button>
+            </div>
           </li>
         } @empty {
-          <li class="cp-hint">No coordinators yet.</li>
+          <li class="cp-hint">{{ 'COORDINATOR.ACCESS.NO_COORDINATORS' | translate }}</li>
         }
       </ul>
 
       <form class="cp-form" (submit)="$event.preventDefault(); grant()">
-        <label class="cp-wide">Coordinator email
+        <label class="cp-wide">{{ 'COORDINATOR.ACCESS.COORD_EMAIL' | translate }}
           <input type="email" autocomplete="off" [value]="coordinatorEmail()" (input)="inputValue(coordinatorEmail, $event)" placeholder="name@example.com" />
         </label>
-        <div class="cp-wide cp-scope">
-          <label class="cp-check">
-            <input type="radio" name="scope" [checked]="allShifts()" (change)="setAllShifts(true)" /> All shifts
-          </label>
-          <label class="cp-check">
-            <input type="radio" name="scope" [checked]="!allShifts()" (change)="setAllShifts(false)" /> Only chosen shifts
-          </label>
-        </div>
-        @if (!allShifts()) {
-          <div class="cp-wide cp-shifts">
-            @for (s of shifts(); track s.shiftId) {
-              <label class="cp-check">
-                <input type="checkbox" [checked]="chosenShifts().has(s.shiftId)" (change)="toggleShift(s.shiftId, $event)" />
-                {{ s.post }} · {{ s.day }} {{ s.start }}
-              </label>
-            }
-          </div>
-        }
         <div class="cp-row cp-wide">
-          <button type="submit" class="cp-btn cp-primary" [disabled]="busy()">Give access</button>
+          <button type="submit" class="cp-btn cp-primary" [disabled]="busy()">{{ 'COORDINATOR.ACTION.MAKE' | translate }}</button>
         </div>
       </form>
 
-      <h4>Volunteer accounts</h4>
-      <p class="cp-hint">
-        Link an imported volunteer to the account they signed up with, so they see only their own shifts and hours.
-      </p>
+      <h4>{{ 'COORDINATOR.ACCESS.LINKS_TITLE' | translate }}</h4>
+      <p class="cp-hint">{{ 'COORDINATOR.ACCESS.LINKS_HINT' | translate }}</p>
       <ul class="cp-list">
         @for (l of access().links; track l.personId) {
           <li class="cp-item">
@@ -76,29 +65,42 @@
               <strong>{{ l.name }}</strong>
               <span>{{ l.account || l.userId }}</span>
             </div>
-            <button type="button" class="cp-btn cp-ghost" [disabled]="busy()" (click)="unlink(l.personId)">Unlink</button>
+            <button type="button" class="cp-btn cp-ghost" [disabled]="busy()" (click)="unlink(l.personId)">{{ 'COORDINATOR.ACCESS.UNLINK' | translate }}</button>
           </li>
         } @empty {
-          <li class="cp-hint">No volunteer is linked yet.</li>
+          <li class="cp-hint">{{ 'COORDINATOR.ACCESS.NO_LINKS' | translate }}</li>
         }
       </ul>
 
       <form class="cp-form" (submit)="$event.preventDefault(); link()">
-        <label>Volunteer
+        <label>{{ 'COORDINATOR.ACCESS.VOLUNTEER' | translate }}
           <select [value]="linkPersonId()" (change)="inputValue(linkPersonId, $event)">
-            <option value="">Choose...</option>
+            <option value="">{{ 'COORDINATOR.ACCESS.CHOOSE' | translate }}</option>
             @for (p of unlinkedPeople(); track p.personId) {
               <option [value]="p.personId" [selected]="p.personId === linkPersonId()">{{ p.displayName }}</option>
             }
           </select>
         </label>
-        <label>Account email
+        <label>{{ 'COORDINATOR.ACCESS.ACCOUNT_EMAIL' | translate }}
           <input type="email" autocomplete="off" [value]="linkEmail()" (input)="inputValue(linkEmail, $event)" placeholder="name@example.com" />
         </label>
         <div class="cp-row cp-wide">
-          <button type="submit" class="cp-btn cp-primary" [disabled]="busy()">Link account</button>
+          <button type="submit" class="cp-btn cp-primary" [disabled]="busy()">{{ 'COORDINATOR.ACCESS.LINK_BTN' | translate }}</button>
         </div>
       </form>
     </div>
+  }
+
+  @if (dialog(); as d) {
+    <app-coordinator-grant-dialog
+      [eventId]="eventId()"
+      [target]="d.target"
+      [shifts]="shifts()"
+      [existing]="d.existing"
+      [startWithRevoke]="d.revoke"
+      (saved)="onSaved($event)"
+      (revoked)="onRevoked()"
+      (closed)="closeDialog()"
+    />
   }
 </section>

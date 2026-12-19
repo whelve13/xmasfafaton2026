@@ -131,6 +131,11 @@ class AccessController(private val access: PlanAccess) {
 @RestController
 @RequestMapping("/api/v1/events/{eventId}/shifts")
 class AttendanceController(private val attendance: AttendanceService, private val publication: PublicationService) {
+    // The caller's own role and allowed actions in this event. 403 for anyone without a role here.
+    @GetMapping("/access/me")
+    fun capabilities(@PathVariable eventId: String, principal: JavaPrincipal?) =
+        fresh(attendance.capabilities(eventId, actorOf(principal)))
+
     @GetMapping("/roster")
     fun shifts(@PathVariable eventId: String, principal: JavaPrincipal?) =
         fresh(attendance.roster(eventId, actorOf(principal)))
@@ -171,8 +176,10 @@ class AttendanceController(private val attendance: AttendanceService, private va
 @RequestMapping("/api/v1/events/{eventId}/shifts")
 class ExtrasController(private val extras: ShiftExtras) {
     @GetMapping("/roster/{shiftId}/replacements")
-    fun replacements(@PathVariable eventId: String, @PathVariable shiftId: String, principal: JavaPrincipal?) =
-        fresh(extras.replacements(eventId, actorOf(principal), shiftId))
+    fun replacements(
+        @PathVariable eventId: String, @PathVariable shiftId: String,
+        @RequestParam(required = false) absentPersonId: String?, principal: JavaPrincipal?
+    ) = fresh(extras.replacements(eventId, actorOf(principal), shiftId, absentPersonId))
 
     @PostMapping("/roster/{shiftId}/cover")
     fun cover(

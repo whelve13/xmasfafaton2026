@@ -1,0 +1,135 @@
+<div class="cg-backdrop" (click)="close()" aria-hidden="true"></div>
+<section
+  class="cg-sheet"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="cg-title"
+  [attr.aria-busy]="busy()"
+>
+  <header class="cg-head">
+    <h2 id="cg-title">{{ title() }}</h2>
+    <button
+      type="button"
+      class="cg-icon"
+      [disabled]="busy()"
+      (click)="close()"
+      [attr.aria-label]="'COORDINATOR.ACTION.CLOSE' | translate"
+    >
+      ×
+    </button>
+  </header>
+
+  @if (confirmingRevoke()) {
+    <p class="cg-text">{{ 'COORDINATOR.DIALOG.REVOKE_BODY' | translate: { name: target().name } }}</p>
+    @if (errorKey()) {
+      <p class="cg-error" role="alert">{{ errorKey() | translate }} {{ errorText() }}</p>
+    }
+    <footer class="cg-actions">
+      <button type="button" class="cg-btn" #firstControl [disabled]="busy()" (click)="close()">
+        {{ 'COORDINATOR.ACTION.CANCEL' | translate }}
+      </button>
+      <button type="button" class="cg-btn cg-danger" [disabled]="busy()" (click)="revoke()">
+        {{ (busy() ? 'COORDINATOR.ACTION.SAVING' : 'COORDINATOR.ACTION.CONFIRM_REVOKE') | translate }}
+      </button>
+    </footer>
+  } @else {
+    <form class="cg-body" (submit)="$event.preventDefault(); submit()">
+      <fieldset class="cg-scope">
+        <legend>{{ 'COORDINATOR.DIALOG.SCOPE_LABEL' | translate }}</legend>
+        <label class="cg-option" [class.on]="allShifts()">
+          <input
+            #firstControl
+            type="radio"
+            name="cg-scope"
+            [checked]="allShifts()"
+            [disabled]="busy()"
+            (change)="setAll(true)"
+          />
+          <span>
+            <strong>{{ 'COORDINATOR.DIALOG.ALL' | translate }}</strong>
+            <small>{{ 'COORDINATOR.DIALOG.ALL_HINT' | translate }}</small>
+          </span>
+        </label>
+        <label class="cg-option" [class.on]="!allShifts()">
+          <input
+            type="radio"
+            name="cg-scope"
+            [checked]="!allShifts()"
+            [disabled]="busy() || shifts().length === 0"
+            (change)="setAll(false)"
+          />
+          <span>
+            <strong>{{ 'COORDINATOR.DIALOG.SELECTED' | translate }}</strong>
+            @if (!allShifts()) {
+              <small>{{ 'COORDINATOR.DIALOG.SELECTED_COUNT' | translate: { count: chosen().size } }}</small>
+            }
+          </span>
+        </label>
+      </fieldset>
+
+      @if (shifts().length === 0) {
+        <p class="cg-hint">{{ 'COORDINATOR.DIALOG.NO_SHIFTS' | translate }}</p>
+      } @else if (!allShifts()) {
+        <div class="cg-days">
+          @for (group of groups(); track group.day) {
+            <div class="cg-day" role="group" [attr.aria-label]="dayLabel(group.day)">
+              <h3>{{ dayLabel(group.day) }}</h3>
+              @for (s of group.shifts; track s.shiftId) {
+                <label class="cg-shift">
+                  <input
+                    type="checkbox"
+                    [checked]="chosen().has(s.shiftId)"
+                    [disabled]="busy()"
+                    (change)="toggle(s.shiftId, $event)"
+                  />
+                  <span class="cg-time">{{ s.start }}–{{ s.end }}</span>
+                  <span class="cg-post">{{ s.post }}</span>
+                </label>
+              }
+            </div>
+          }
+        </div>
+      }
+
+      <div class="cg-perms">
+        <h3>{{ 'COORDINATOR.DIALOG.CAN_TITLE' | translate }}</h3>
+        <ul>
+          <li>{{ 'COORDINATOR.DIALOG.CAN_ATTENDANCE' | translate }}</li>
+          <li>{{ 'COORDINATOR.DIALOG.CAN_SCAN' | translate }}</li>
+          <li>{{ 'COORDINATOR.DIALOG.CAN_REPLACE' | translate }}</li>
+          <li>{{ 'COORDINATOR.DIALOG.CAN_SWAPS' | translate }}</li>
+        </ul>
+        <p class="cg-hint">{{ 'COORDINATOR.DIALOG.CANNOT' | translate }}</p>
+      </div>
+
+      <p class="cg-privacy">{{ 'COORDINATOR.DIALOG.PRIVACY' | translate }}</p>
+      <p class="cg-hint">{{ 'COORDINATOR.DIALOG.KEEPS' | translate }}</p>
+
+      @if (errorKey()) {
+        <p class="cg-error" role="alert">{{ errorKey() | translate }} {{ errorText() }}</p>
+      }
+
+      <footer class="cg-actions">
+        @if (managing()) {
+          <button type="button" class="cg-btn cg-ghost-danger" [disabled]="busy()" (click)="askRevoke()">
+            {{ 'COORDINATOR.ACTION.REVOKE' | translate }}
+          </button>
+        }
+        <span class="cg-spacer"></span>
+        <button type="button" class="cg-btn" [disabled]="busy()" (click)="close()">
+          {{ 'COORDINATOR.ACTION.CANCEL' | translate }}
+        </button>
+        <button type="submit" class="cg-btn cg-primary" [disabled]="!canSubmit()">
+          {{
+            (busy()
+              ? 'COORDINATOR.ACTION.SAVING'
+              : managing()
+                ? 'COORDINATOR.ACTION.SAVE'
+                : 'COORDINATOR.ACTION.GRANT'
+            ) | translate
+          }}
+        </button>
+      </footer>
+    </form>
+  }
+</section>

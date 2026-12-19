@@ -31,9 +31,33 @@ internal class FakeIntake(var snapshot: IntakeSnapshot, private val owners: Map<
 }
 
 internal class FakeAccounts(private val byEmail: Map<String, Account>) : Accounts {
-    override fun byEmail(email: String) = byEmail[email]
-    override fun byId(id: String) = byEmail.values.firstOrNull { it.id == id }
+    // Accounts that exist but are disabled: they resolve to nothing, like inactive users do.
+    val disabled = mutableSetOf<String>()
+    override fun byEmail(email: String) = byEmail[email]?.takeIf { it.id !in disabled }
+    override fun byId(id: String) = byEmail.values.firstOrNull { it.id == id && it.id !in disabled }
 }
+
+// Synthetic portal enrollments: (event, account id) -> enrollment id.
+internal class FakeMemberships : Memberships {
+    private val enrolled = mutableMapOf<Pair<String, String>, String>()
+    private var counter = 0
+
+    override fun activeEnrollment(event: String, userId: String) = enrolled[event to userId]
+
+    fun enroll(event: String, userId: String): String {
+        counter += 1
+        return "en-$event-$userId-$counter".also { enrolled[event to userId] = it }
+    }
+
+    fun withdraw(event: String, userId: String) {
+        enrolled.remove(event to userId)
+    }
+
+    fun idOf(event: String, userId: String) = enrolled.getValue(event to userId)
+}
+
+internal fun enrolledIn(event: String, vararg users: String) =
+    FakeMemberships().apply { users.forEach { enroll(event, it) } }
 
 private fun withDee(snapshot: IntakeSnapshot): IntakeSnapshot {
     val sam = snapshot.records.first { it.displayName == "Sam" }
@@ -52,8 +76,10 @@ internal class Harness(shifts: String = "intake/demo.csv", spare: Boolean = fals
         "vol2@example.invalid" to Account("vol2", "Volunteer Vic"),
         "vol3@example.invalid" to Account("vol3", "Volunteer Vee")
     ))
+    // coord, vol, vol2 and vol3 are enrolled in E1 with their own accounts. Nobody is enrolled in E2.
+    val memberships = enrolledIn("E1", "coord", "vol", "vol2", "vol3")
     val kit = PlanKit(intake, store)
-    val access = PlanAccess(intake, store, accounts, kit)
+    val access = PlanAccess(intake, store, accounts, kit, memberships)
     val plans = PlanService(kit, access)
     val shifts = ShiftService(kit, access)
     val clock: Clock = Clock.fixed(Instant.parse("2026-12-19T09:30:00Z"), ZoneOffset.UTC)

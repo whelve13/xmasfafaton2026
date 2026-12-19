@@ -4,7 +4,18 @@ import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
-import { finalize, Subscription, timeout } from 'rxjs';
+import { finalize, firstValueFrom, Subscription, timeout } from 'rxjs';
+import {
+  CoordinatorGrantDialogComponent,
+  GrantTarget,
+  scopeKey,
+} from '../shift-planning/organizer-console/coordinator-grant-dialog';
+import {
+  CoordinatorEntry,
+  OrganizerConsoleService,
+  organizerError,
+  ScopeShift,
+} from '../shift-planning/organizer-console/organizer-console.service';
 import { ROUTE_HELPERS } from '../../config/routes.config';
 import { USER_ROLES } from '../../config/roles.config';
 import { AuthService } from '../../service/auth.service';
@@ -18,10 +29,26 @@ import {
 
 export type VolunteerStatusFilter = 'ALL' | EnrollmentAttendanceStatus;
 
+/** Whether the coordinator column can be shown: it needs the shift plan and organizer rights. */
+export type CoordinatorAccessState = 'idle' | 'loading' | 'ready' | 'no-plan' | 'forbidden' | 'error';
+
+interface GrantDialogState {
+  target: GrantTarget;
+  existing: CoordinatorEntry | null;
+  revoke: boolean;
+}
+
 @Component({
   selector: 'app-enrolled-volunteers',
   standalone: true,
-  imports: [CommonModule, DatePipe, RouterLink, MatIconModule, TranslatePipe],
+  imports: [
+    CommonModule,
+    DatePipe,
+    RouterLink,
+    MatIconModule,
+    TranslatePipe,
+    CoordinatorGrantDialogComponent,
+  ],
   templateUrl: './enrolled-volunteers.component.html',
   styleUrl: './enrolled-volunteers.component.scss',
 })
@@ -31,6 +58,7 @@ export class EnrolledVolunteersComponent {
   private readonly authService = inject(AuthService);
   private readonly translationService = inject(TranslationService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly access = inject(OrganizerConsoleService);
 
   readonly eventId = signal('');
   readonly volunteers = signal<EnrolledVolunteerView[]>([]);
@@ -42,6 +70,29 @@ export class EnrolledVolunteersComponent {
 
   private activeLoadSub: Subscription | null = null;
 
+  readonly isOrganizer = computed(
+    () =>
+      this.authService.hasRole(USER_ROLES.NGO) ||
+      this.authService.hasRole(USER_ROLES.MODERATOR) ||
+      this.authService.hasRole(USER_ROLES.ADMIN),
+  );
+  readonly currentUserId = signal<string | null>(null);
+
+  readonly coordinatorState = signal<CoordinatorAccessState>('idle');
+  readonly coordinators = signal<CoordinatorEntry[]>([]);
+  readonly scopeShifts = signal<ScopeShift[]>([]);
+  readonly grantDialog = signal<GrantDialogState | null>(null);
+  readonly coordinatorNotice = signal('');
+
+  /** Grants that give access now, by account id. */
+  readonly activeGrants = computed(
+    () => new Map(this.coordinators().filter((c) => c.active !== false).map((c) => [c.userId, c])),
+  );
+  /** Stored grants that give no access (withdrawn, disabled account or re-enrolled). */
+  readonly pausedGrants = computed(() => this.coordinators().filter((c) => c.active === false));
+  readonly showRoles = computed(() => this.coordinatorState() === 'ready');
+  readonly hasCsvOnly = computed(() => this.volunteers().some((v) => !v.userId));
+  readonly shiftPlanUrl = computed(() => ROUTE_HELPERS.eventShifts(this.eventId()));
   readonly hasEmailColumn = computed(() => this.volunteers().some((v) => Boolean(v.email)));
 
   readonly counts = computed(() => {
@@ -86,6 +137,7 @@ export class EnrolledVolunteersComponent {
       if (id !== this.eventId()) {
         this.eventId.set(id);
         this.loadVolunteers();
+        void this.loadCoordinators();
       }
     });
   }
@@ -116,6 +168,83 @@ export class EnrolledVolunteersComponent {
 
   dismissSuccess(): void {
     this.successMessage.set('');
+  }
+
+  /** Coordinator grants and the shift list. Organizers only; the server checks ownership again. */
+  async loadCoordinators(): Promise<void> {
+    const id = this.eventId();
+    if (!id || !this.isOrganizer()) return;
+    this.currentUserId.set(this.authService.getSubject());
+    this.coordinatorState.set('loading');
+    try {
+      const [view, shifts] = await Promise.all([
+        firstValueFrom(this.access.access(id)),
+        firstValueFrom(this.access.scopeShifts(id)),
+      ]);
+      this.coordinators.set(view.coordinators);
+      this.scopeShifts.set(shifts);
+      this.coordinatorState.set('ready');
+    } catch (err) {
+      const problem = organizerError(err, '');
+      this.coordinators.set([]);
+      this.coordinatorState.set(
+        problem.code === 'NO_PLAN' ? 'no-plan' : problem.status === 403 ? 'forbidden' : 'error',
+      );
+    }
+  }
+
+  grantOf(volunteer: EnrolledVolunteerView): CoordinatorEntry | null {
+    return volunteer.userId ? (this.activeGrants().get(volunteer.userId) ?? null) : null;
+  }
+
+  isSelf(volunteer: EnrolledVolunteerView): boolean {
+    return volunteer.userId !== null && volunteer.userId === this.currentUserId();
+  }
+
+  scopeText(grant: CoordinatorEntry): string {
+    const { key, params } = scopeKey(grant);
+    return this.translationService.translate(key, params);
+  }
+
+  openGrant(volunteer: EnrolledVolunteerView, revoke = false): void {
+    if (!volunteer.userId || this.isSelf(volunteer)) return;
+    this.coordinatorNotice.set('');
+    this.grantDialog.set({
+      target: { name: volunteer.fullName, userId: volunteer.userId },
+      existing: this.grantOf(volunteer),
+      revoke,
+    });
+  }
+
+  openPaused(grant: CoordinatorEntry, revoke: boolean): void {
+    this.coordinatorNotice.set('');
+    this.grantDialog.set({
+      target: { name: grant.name ?? grant.userId, userId: grant.userId },
+      existing: grant,
+      revoke,
+    });
+  }
+
+  closeGrantDialog(): void {
+    this.grantDialog.set(null);
+  }
+
+  async onGrantSaved(entry: CoordinatorEntry): Promise<void> {
+    const dialog = this.grantDialog();
+    const name = dialog?.target.name ?? entry.name ?? '';
+    const wasActive = dialog?.existing?.active !== false && dialog?.existing != null;
+    this.grantDialog.set(null);
+    this.coordinatorNotice.set(
+      this.translationService.translate(wasActive ? 'COORDINATOR.PAGE.UPDATED' : 'COORDINATOR.PAGE.GRANTED', { name }),
+    );
+    await this.loadCoordinators();
+  }
+
+  async onGrantRevoked(): Promise<void> {
+    const name = this.grantDialog()?.target.name ?? '';
+    this.grantDialog.set(null);
+    this.coordinatorNotice.set(this.translationService.translate('COORDINATOR.PAGE.REVOKED', { name }));
+    await this.loadCoordinators();
   }
 
   setFilter(filter: VolunteerStatusFilter): void {
