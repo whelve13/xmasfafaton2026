@@ -10,6 +10,9 @@ import com.project.volunteer.event.toEventFileResponseApi
 import com.project.volunteer.event.toEventFilterApi
 import com.project.volunteer.event.toEventGql
 import com.project.volunteer.event.toPageEventDataGql
+import com.project.volunteer.event.EventNotFoundException
+import com.project.volunteer.event.EventStatusApi
+import com.project.volunteer.event.EventViewer
 import com.project.volunteer.event.toUpdateEventApi
 import com.project.volunteer.event.withoutContacts
 import com.project.volunteer.graphql.model.CreateEventInputGQL
@@ -33,7 +36,8 @@ class EventGraphQLController(
 ) {
     @QueryMapping
     fun getAllEvents(locale: Locale): List<EventGQL> {
-        return eventService.getAll(locale.toLanguageApi()).map { it.toEventGql() }
+        val viewer = EventViewer.current()
+        return eventService.getAll(locale.toLanguageApi()).filter { viewer.canSee(it) }.map { it.toEventGql() }
     }
 
     @QueryMapping
@@ -44,17 +48,23 @@ class EventGraphQLController(
 
     @QueryMapping
     fun getEventById(@Argument id: String, locale: Locale): EventGQL {
-        return eventService.getById(id, locale.toLanguageApi()).toEventGql()
+        val event = eventService.getById(id, locale.toLanguageApi())
+        // Hidden events look exactly like missing ones.
+        if (!EventViewer.current().canSee(event)) throw EventNotFoundException("Event not found: $id")
+        return event.toEventGql()
     }
 
     @QueryMapping
-    fun getEventFiles(@Argument eventId: String): List<EventFileGQL> {
+    fun getEventFiles(@Argument eventId: String, locale: Locale): List<EventFileGQL> {
+        val event = eventService.getById(eventId, locale.toLanguageApi())
+        if (!EventViewer.current().canSee(event)) return emptyList()
         return eventFileService.getAllByEventId(eventId)
             .map { it.toEventFileResponseApi().toEventFileGql() }
     }
 
     @SchemaMapping(typeName = "Event", field = "files")
     fun files(event: EventGQL): List<EventFileGQL> {
+        if (!EventViewer.current().canSee(event.status.name, event.createdBy)) return emptyList()
         return eventFileService.getAllByEventId(event.id)
             .map { it.toEventFileResponseApi().toEventFileGql() }
     }
@@ -111,7 +121,20 @@ class EventGraphQLController(
         @Argument input: EventFilterInputGQL,
         locale: Locale
     ): PagedEventDataGQL {
-        return eventService.getFilteredEvents(input.toEventFilterApi(), locale.toLanguageApi()).toPageEventDataGql()
+        val viewer = EventViewer.current()
+        var filter = input.toEventFilterApi()
+        if (!viewer.privileged) {
+            // Everyone except moderators and admins only browses published events.
+            val allowed = filter.statuses.filter { it.name in EventViewer.PUBLIC_STATUSES }
+            val statuses = if (filter.statuses.isEmpty()) {
+                EventStatusApi.entries.filter { it.name in EventViewer.PUBLIC_STATUSES }
+            } else {
+                allowed
+            }
+            if (statuses.isEmpty()) return PagedEventDataGQL(filter.page, filter.size, 0, emptyList())
+            filter = filter.copy(statuses = statuses)
+        }
+        return eventService.getFilteredEvents(filter, locale.toLanguageApi()).toPageEventDataGql()
     }
 
     @MutationMapping
