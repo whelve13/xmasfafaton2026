@@ -31,14 +31,15 @@
     </head>
 
     <body>
+    <#assign clusterHomeUrl><#if (client.baseUrl)?has_content>${client.baseUrl}<#else>https://cluster.iustinr3.workers.dev/guest</#if></#assign>
     <div class="vol-form-wrapper">
         <header class="vol-header">
-            <div class="vol-header-brand">
+            <a class="vol-header-brand" href="${clusterHomeUrl?trim}">
                 <img class="vol-logo"
                      src="${url.resourcesPath}/assets/vol_logo_header.ico?v=2"
                      alt="Cluster"/>
                 <span class="vol-logo-text">Cluster</span>
-            </div>
+            </a>
 
             <#if realm.internationalizationEnabled && locale.supported?size gt 1>
                 <div tabindex="-1" id="langSelect" class="vol-dropdown">
@@ -66,20 +67,16 @@
             <div class="vol-form">
                 <#nested "form">
             </div>
-
-            <div class="vol-text-center vol-line-height-md vol-page-note">
-                ${msg("volPageInfo")}
-            </div>
         </main>
 
         <footer class="vol-footer">
             <div class="vol-footer-inner">
-                <div class="vol-footer-brand">
+                <a class="vol-footer-brand" href="${clusterHomeUrl?trim}">
                     <img class="vol-footer-logo"
                          src="${url.resourcesPath}/assets/vol_logo_header.ico?v=2"
                          alt="Cluster"/>
                     <span class="vol-footer-brand-name">Cluster</span>
-                </div>
+                </a>
                 <span class="vol-rights">${msg("volFooterCopyright")}</span>
             </div>
         </footer>

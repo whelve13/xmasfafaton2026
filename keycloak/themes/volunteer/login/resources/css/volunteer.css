@@ -82,6 +82,13 @@ body {
     display: flex;
     align-items: center;
     gap: 11px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: opacity var(--transition-fast);
+}
+
+.vol-header-brand:hover {
+    opacity: 0.8;
 }
 
 .vol-header .vol-logo {
@@ -151,6 +158,13 @@ body {
     display: inline-flex;
     align-items: center;
     gap: 10px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: opacity var(--transition-fast);
+}
+
+.vol-footer-brand:hover {
+    opacity: 0.85;
 }
 
 .vol-footer-logo {
