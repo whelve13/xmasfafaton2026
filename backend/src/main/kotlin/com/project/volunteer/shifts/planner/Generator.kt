@@ -27,6 +27,7 @@ internal class Generator(
     fun run(fillOptional: Boolean): List<Assignment> {
         fillMinimum()
         if (fillOptional) fillOptional()
+        PostPreferences(shifts, people, seats, able, pinned).apply()
         val plan = shifts.sortedBy { it.shiftId }.flatMap { s ->
             seats.getValue(s.shiftId).sorted().map { id ->
                 Assignment(s.shiftId, id, sources[s.shiftId to id] ?: Source.AUTO)
