@@ -213,3 +213,44 @@ class PublicScheduleController(private val publication: PublicationService) {
     @ExceptionHandler(IntakeError::class)
     fun failure(error: IntakeError) = problem(error)
 }
+
+// Quick swaps: offer a seat, take it, or let a coordinator approve.
+@RestController
+@RequestMapping("/api/v1/events/{eventId}/shifts/swaps")
+class SwapController(private val swaps: SwapService) {
+    @GetMapping
+    fun list(@PathVariable eventId: String, principal: JavaPrincipal?) =
+        fresh(swaps.list(eventId, actorOf(principal)))
+
+    @PostMapping
+    fun offer(@PathVariable eventId: String, @RequestBody request: SwapRequest, principal: JavaPrincipal?) =
+        fresh(swaps.offer(eventId, actorOf(principal), request))
+
+    @PutMapping("/settings")
+    fun settings(@PathVariable eventId: String, @RequestBody request: SwapSettings, principal: JavaPrincipal?) =
+        fresh(swaps.settings(eventId, actorOf(principal), request))
+
+    @PostMapping("/{swapId}/take")
+    fun take(@PathVariable eventId: String, @PathVariable swapId: String, principal: JavaPrincipal?) =
+        fresh(swaps.take(eventId, actorOf(principal), swapId))
+
+    @PostMapping("/{swapId}/approve")
+    fun approve(
+        @PathVariable eventId: String, @PathVariable swapId: String,
+        @RequestBody(required = false) request: SwapRequest?, principal: JavaPrincipal?
+    ) = fresh(swaps.approve(eventId, actorOf(principal), swapId, request ?: SwapRequest()))
+
+    @PostMapping("/{swapId}/reject")
+    fun reject(@PathVariable eventId: String, @PathVariable swapId: String, principal: JavaPrincipal?) =
+        fresh(swaps.reject(eventId, actorOf(principal), swapId))
+
+    @DeleteMapping("/{swapId}")
+    fun cancel(@PathVariable eventId: String, @PathVariable swapId: String, principal: JavaPrincipal?) =
+        fresh(swaps.cancel(eventId, actorOf(principal), swapId))
+
+    @ExceptionHandler(IntakeError::class)
+    fun failure(error: IntakeError) = problem(error)
+
+    @ExceptionHandler(HttpMessageNotReadableException::class)
+    fun malformed() = problem(IntakeError("INVALID_INPUT", "The request body could not be read.", HTTP_BAD_REQUEST))
+}

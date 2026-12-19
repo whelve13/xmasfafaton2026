@@ -39,7 +39,9 @@ data class PlanState(
     // Organizer edits layered over the imported shifts, so they work after assignments exist.
     val customShifts: List<Shift> = emptyList(),
     val removedShifts: List<String> = emptyList(),
-    val qrSecret: String? = null
+    val qrSecret: String? = null,
+    val swaps: List<Swap> = emptyList(),
+    val swapApproval: Boolean = false
 )
 
 data class Account(val id: String, val name: String)

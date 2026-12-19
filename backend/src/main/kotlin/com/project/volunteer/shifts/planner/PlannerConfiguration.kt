@@ -62,3 +62,14 @@ class PlannerConfiguration {
     fun publicationService(kit: PlanKit, access: PlanAccess, store: PlanStore, events: EventRepository) =
         PublicationService(kit, access, store, titles(events))
 }
+
+@Configuration(proxyBeanMethods = false)
+class SwapConfiguration {
+    // Other features may define their own SwapObserver to react to swaps, for example to notify people.
+    @Bean
+    @ConditionalOnMissingBean(SwapObserver::class)
+    fun swapObserver() = SwapObserver { _, _ -> }
+
+    @Bean
+    fun swapService(kit: PlanKit, access: PlanAccess, observer: SwapObserver) = SwapService(kit, access, observer)
+}
