@@ -100,6 +100,10 @@
                 <mat-icon>schedule</mat-icon>
                 <span>{{ 'NAV.MY_SHIFTS' | translate }}</span>
               </button>
+              <button mat-menu-item routerLink="/coordinator">
+                <mat-icon>how_to_reg</mat-icon>
+                <span>{{ 'NAV.COORDINATOR' | translate }}</span>
+              </button>
             }
             <mat-divider></mat-divider>
             <button mat-menu-item (click)="logout()" class="logout-menu-item">
@@ -161,6 +165,10 @@
       <a mat-menu-item routerLink="/my-shifts">
         <mat-icon>schedule</mat-icon>
         <span>{{ 'NAV.MY_SHIFTS' | translate }}</span>
+      </a>
+      <a mat-menu-item routerLink="/coordinator">
+        <mat-icon>how_to_reg</mat-icon>
+        <span>{{ 'NAV.COORDINATOR' | translate }}</span>
       </a>
     }
     <a mat-menu-item routerLink="/profil">

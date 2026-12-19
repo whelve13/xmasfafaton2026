@@ -84,7 +84,7 @@ class IntakeTest {
             a.parseAvailability("sâmbătă 8:00–12:00, duminică 16-20"))
         for (s in listOf("după 16:00 ambele zile", "Sat + Sun, all day", "sâmbătă și duminică după prânz"))
             assertEquals(2, a.parseAvailability(s).size, s)
-        for (s in listOf("", "vineri seara", "după ora 14", "depinde", "nu pot sâmbătă", "dimineața",
+        for (s in listOf("", "vineri seara", "după ora 14", "depinde", "dimineața",
             "sat 19-10", "sat 09:70-10:00", "sat 9-12, depinde")) assertTrue(a.parseAvailability(s).isEmpty(), s)
     }
 
@@ -169,9 +169,9 @@ class IntakeTest {
 
     @Test fun blockingAndNonBlockingCountsPreserveReviewCompatibility() {
         val data = """timestamp,name,email,phone,availability,preferred post
-            |2026-11-20 09:00,Clean,clean@example.invalid,,sat 09-12,Info
-            |2026-11-20 09:00,Merged,merged@example.invalid,,sat 09-12,Info
-            |2026-11-21 09:00,Merged,merged@example.invalid,,sat 10-12,Info
+            |2026-11-20 09:00,Clean,clean@example.invalid,,sat 08-20,Info
+            |2026-11-20 09:00,Merged,merged@example.invalid,,sat 08-20,Info
+            |2026-11-21 09:00,Merged,merged@example.invalid,,sat 08-12,Info
             |2026-11-20 09:00,Blocked,blocked@example.invalid,,unknown,Info""".trimMargin()
         val draft = prepare(data.toByteArray(), shifts)
         val blocking = draft.people.count { p -> p.warnings.any { it in BLOCKING_WARNINGS } }
@@ -212,7 +212,7 @@ class IntakeTest {
             |A,Sâmbătă,08:00,20:00,Info,0,2
             |BAD,Fri,08:00,12:00,Info,1,2""".trimMargin().toByteArray()
         val mixedSignups = """name,email,phone,availability
-            |Ready,ready@example.invalid,,sat 09-12
+            |Ready,ready@example.invalid,,sat 08-20
             |Short,short@example.invalid
             |Blocked,blocked@example.invalid,,depinde""".trimMargin().toByteArray()
         val store = Store()
@@ -227,8 +227,8 @@ class IntakeTest {
         val blocked = first.people.first { it.displayName == "Blocked" }
         val shortPerson = first.people.first { it.displayName == "Short" }
         val fixes = listOf(
-            Correction(blocked.personId, windows = listOf(Window("SAT", "09:00", "12:00"))),
-            Correction(shortPerson.personId, windows = listOf(Window("SAT", "10:00", "12:00")))
+            Correction(blocked.personId, windows = listOf(Window("SAT", "08:00", "20:00"))),
+            Correction(shortPerson.personId, windows = listOf(Window("SAT", "08:00", "20:00")))
         )
         service.commit("e", "owner", CommitRequest(first.previewId, 0, fixes))
 

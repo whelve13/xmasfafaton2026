@@ -360,3 +360,46 @@
     background: var(--color-blue-tint, #dcecfa);
   }
 }
+
+.swap-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.swap-note {
+  font-size: 0.82rem;
+  color: #00398f;
+  font-weight: 600;
+}
+
+.swap-board {
+  margin-top: 1rem;
+  padding: 1rem;
+  border-radius: 12px;
+  background: #f1f6ff;
+
+  h3 {
+    margin: 0 0 0.6rem;
+    font-size: 0.95rem;
+  }
+
+  .swap-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    padding: 0.5rem 0;
+
+    em {
+      opacity: 0.7;
+    }
+  }
+}
+
+.code-qr {
+  display: block;
+  margin: 0.2rem 0 0.5rem;
+}

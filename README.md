@@ -28,13 +28,13 @@ docker compose down
 
 The optional smoke test uses Python 3's standard library. It checks the Angular shell, Mailpit, public GraphQL, anonymous rejection and the Keycloak authorization code flow with PKCE for all four accounts. It checks each identity through the private GraphQL API. If you change a demo password the corresponding test will fail.
 
-MongoDB and uploaded files persist in named volumes after `down`. The local Spring profile seeds missing accounts only. Keycloak imports `local/volunteer-realm.json` on fresh container creation and delegates credentials to Spring. After editing the realm run `docker compose up -d --force-recreate --wait keycloak frontend`. Existing sessions will expire. To stop without removing containers use `docker compose stop`.
+MongoDB (including uploaded files, which live in GridFS) persists in a named volume after `down`. The local Spring profile seeds missing accounts only. Keycloak imports `local/volunteer-realm.json` on fresh container creation and delegates credentials to Spring. After editing the realm run `docker compose up -d --force-recreate --wait keycloak frontend`. Existing sessions will expire. To stop without removing containers use `docker compose stop`.
 
 ## How the services connect
 
 - Nginx serves Angular on port 4200 and forwards /graphql, /graphql/public and /api to Spring on the Compose network. Only bearer credentials pass through the browser proxy.
 - Keycloak on port 8080 uses the custom provider, login theme and flow. Spring validates the browser issuer and fetches signing keys over the internal network. No admin console account is required.
-- Spring uses MongoDB 7.0, a filesystem storage implementation mounted at /data/uploads and Mailpit SMTP. MongoDB 8 refused to start on the Docker Desktop Linux kernel used for development. MongoDB, SMTP and Spring ports stay internal.
+- Spring uses MongoDB 7.0, MongoDB GridFS for uploaded files and Mailpit SMTP. MongoDB 8 refused to start on the Docker Desktop Linux kernel used for development. MongoDB, SMTP and Spring ports stay internal.
 - To override the internal provider password set VOLUNTEER_SERVICE_PASSWORD before startup. Compose supplies the same value to both services.
 - For frontend live reload with the stack running, install Node 24 and pnpm 10, then run `pnpm install --frozen-lockfile`, `pnpm codegen` and `pnpm start` in frontend. Open http://localhost:4201. The dev server proxies requests to the Compose frontend. Production and test environment files still reference hosted systems.
 
@@ -50,7 +50,7 @@ The monorepo began with fresh history. Google credential files and stored tokens
 
 ## Hackathon scope
 
-The app currently handles events and enrollment. The following shift workflow is planned.
+The app handles events and enrollment plus the shift workflow: CSV import, assignment, attendance and check-in, a public schedule, replacements and volunteer shift swaps. Event drafts, pending and rejected events are visible only to their owner, moderators and admins. Everyone else sees published events, and public event queries leave out organizer contacts. Only the event's own NGO or an admin may upload or delete its files.
 
 ## Technical acceptance plan
 
@@ -102,6 +102,18 @@ The output is a narrated list of ticks. It exits with 0 when every check passes.
 **Messy data.** The second half first saves a good roster, then sends a BOM file with CRLF and blank rows, Windows-1252 bytes, odd availability text, broken and unterminated rows, formula cells, an empty file, header-only and wrong-header files, binary noise, an oversized file, bad shift files and a non-upload request. Every answer must be below 500 with a readable `{code, message}`. The good roster must be unchanged afterwards. It ends with a deterministic synthetic sheet of 150 rows with duplicates, blanks and mixed availability. Importer messages are in Romanian and the planner's in English. Files that are not valid UTF-8 are refused with a clear message instead of being guessed.
 
 Run it on a second stack without touching the one on port 4200 by giving Compose another project name and ports, then set `DEMO_APP` and `DEMO_KEYCLOAK`. The Keycloak address must also be set in `KC_HOSTNAME` and `SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI`, and the app port must be 4200 or 4201 because of the realm's redirect list.
+
+## Reset between rehearsals
+
+`python3 local/demo.py` creates new events each run, so it never needs a reset. To go back to a clean stack with only the four demo accounts:
+
+```sh
+docker compose down -v
+docker compose up --build --wait
+python3 local/smoke.py
+```
+
+`down -v` also deletes the database and uploaded files, so use it only on the local stack. To keep your data and only restart the services use `docker compose restart backend`. Expected results for the rehearsal sheet are above (3 h 45 min, then 6 h 45 min after correcting Rae).
 
 ## Five-minute demo
 

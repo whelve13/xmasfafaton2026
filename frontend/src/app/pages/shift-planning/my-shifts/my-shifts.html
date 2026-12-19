@@ -36,6 +36,10 @@
     </div>
   }
 
+  @if (swapMessage(); as note) {
+    <div class="state-banner" role="status">{{ note }}</div>
+  }
+
   @if (loading()) {
     <div class="empty-card" aria-busy="true">
       <p>Loading your shifts...</p>
@@ -83,9 +87,28 @@
                   </div>
                 </div>
 
+                @if (canOffer(item)) {
+                  <div class="swap-actions">
+                    @if (myOffer(ev.eventId, item.shift.shiftId); as offer) {
+                      <span class="swap-note">Seat offered{{ offer.status === 'CLAIMED' ? ', waiting for approval' : '' }}</span>
+                      <button type="button" class="copy-btn" [disabled]="swapBusy() !== null"
+                        (click)="withdrawOffer(ev.eventId, offer.id)">Withdraw</button>
+                    } @else {
+                      <button type="button" class="copy-btn" [disabled]="swapBusy() !== null"
+                        (click)="offerSeat(ev.eventId, item.shift.shiftId)">Can't make it? Offer my seat</button>
+                    }
+                  </div>
+                }
+
                 @if (item.checkInCode) {
                   <div class="checkin-code-box">
                     <span class="code-label">Check-in code</span>
+                    <app-qr-code
+                      class="code-qr"
+                      [value]="item.checkInCode"
+                      [size]="148"
+                      label="Check-in QR code for this shift"
+                    />
                     <div class="code-row">
                       <code class="code-value">{{ item.checkInCode }}</code>
                       <button
@@ -101,6 +124,23 @@
               </div>
             }
           </div>
+
+          @if (takeable(ev.eventId).length > 0) {
+            <section class="swap-board" aria-label="Open shifts you can take">
+              <h3>Open shifts you can take</h3>
+              @for (swap of takeable(ev.eventId); track swap.id) {
+                <div class="swap-row">
+                  <span>
+                    <strong>{{ formatDay(swap.shift.day) }}</strong>
+                    {{ swap.shift.start }} to {{ swap.shift.end }}, {{ swap.shift.post }}
+                    <em>(offered by {{ swap.offeredBy }})</em>
+                  </span>
+                  <button type="button" class="btn-primary" [disabled]="swapBusy() !== null"
+                    (click)="takeSeat(ev.eventId, swap)">Take this shift</button>
+                </div>
+              }
+            </section>
+          }
         </article>
       }
     </div>

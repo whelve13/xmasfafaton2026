@@ -9,7 +9,7 @@ internal fun clock(text: String): String? {
     return parts[1].padStart(2, '0') + ":" + parts[2].ifEmpty { "00" }
 }
 
-private val saturday = Regex("""(?U)\b(sambata|samb|saturday|sat|суббота)\b\.?""")
+private val saturday = Regex("""(?U)\b(sambata|samb|saturday|sat|суббота|субботу)\b\.?""")
 private val sunday = Regex("""(?U)\b(duminica|dum|sunday|sun|воскресенье)\b\.?""")
 internal fun dayCode(text: String) = when {
     saturday.matches(fold(text)) -> "SAT"
@@ -50,7 +50,7 @@ internal fun mergeWindows(windows: List<Window>): List<Window> {
     return result
 }
 
-internal class Availability(shifts: List<IntakeShift>) {
+internal class Availability(private val shifts: List<IntakeShift>) {
     private val hours = shifts.groupBy { it.day }.mapValues { (day, items) ->
         Window(day, items.minOf { it.start }, items.maxOf { it.end })
     }
@@ -59,16 +59,38 @@ internal class Availability(shifts: List<IntakeShift>) {
     )
     private val after = Regex("""(?:dupa|after) (?:ora )?(\d{1,2}(?::\d\d)?)""")
 
-    // Fail closed on partial interpretations. Never turn a missing day into a weekend.
-    fun parseAvailability(raw: String): List<Window> {
+    // "I cannot do Saturday" on its own means the other event day, all day. Anything longer fails closed.
+    private val negation = Regex("""(?:nu pot|nu sunt disponibil|not|cannot|can'?t|не могу)(?: in| в)? (sat|sun)\.?""")
+
+    private fun normalise(raw: String) =
         // Line breaks separate clauses, so turn them into ';' before whitespace is folded away.
-        val text = fold(raw.replace(Regex("[\\r\\n]+"), ";"))
+        fold(raw.replace(Regex("[\\r\\n]+"), ";"))
             .replace(Regex("[\u2010-\u2015\u2212]"), "-")
             .replace(Regex("""\b(\d{1,2})\.(\d\d)\b"""), "$1:$2")
             .replace(saturday, "sat").replace(sunday, "sun")
             .replace(Regex("""(?U)\b(ambele zile|weekend|oricand|both days|anytime|выходные|оба дня)\b"""), "sat sun")
             .replace(Regex("""(sat|sun)\s*(?:\+|&|si|and|и|,)\s*(sat|sun)\b"""), "$1 $2")
             .replace(Regex("""(sat sun|sun sat),\s*all day"""), "$1 all day")
+
+    private fun otherDay(text: String) =
+        negation.matchEntire(text)?.let { if (it.groupValues[1] == "sat") "SUN" else "SAT" }
+
+    /** True when the answer was only "I cannot do <day>", so the other day was assumed and needs a human check. */
+    fun inferredFromNegation(raw: String) = otherDay(normalise(raw)) in hours.keys
+
+    /** True when hours were understood but none of them covers a whole shift, so nobody can be placed. */
+    fun fitsNoWholeShift(windows: List<Window>) = windows.isNotEmpty() && shifts.none { s ->
+        windows.any { it.day == s.day && it.start <= s.start && it.end >= s.end }
+    }
+
+    // Fail closed on partial interpretations. Never turn a missing day into a weekend.
+    fun parseAvailability(raw: String): List<Window> {
+        val text = normalise(raw)
+        otherDay(text)?.let { day -> return listOfNotNull(hours[day]) }
+        return parseClauses(text)
+    }
+
+    private fun parseClauses(text: String): List<Window> {
         val result = mutableListOf<Window?>()
         for (part in text.split(Regex("""[,;\n]|\s+(?:si|and|и)\s+(?=sat|sun)"""))) {
             if (part.isBlank()) continue

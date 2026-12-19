@@ -90,6 +90,18 @@
                     </mat-icon>
                     <span>Add to calendar</span>
                   </button>
+                  @if (item.checkInCode) {
+                    <button type="button" class="ics-btn ics-btn-ghost" (click)="toggleQr(ev.eventId + ':' + item.shift.shiftId)">
+                      <mat-icon>qr_code_2</mat-icon>
+                      <span>{{ qrOpenKey() === ev.eventId + ':' + item.shift.shiftId ? 'Hide QR' : 'Check-in QR' }}</span>
+                    </button>
+                    @if (qrOpenKey() === ev.eventId + ':' + item.shift.shiftId) {
+                      <div class="shift-qr">
+                        <app-qr-code [value]="item.checkInCode" [size]="176" label="Check-in QR code for this shift" />
+                        <p>Show this code to the coordinator when you arrive.</p>
+                      </div>
+                    }
+                  }
                 </li>
               }
             </ul>

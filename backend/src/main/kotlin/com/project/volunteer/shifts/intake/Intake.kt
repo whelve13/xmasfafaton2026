@@ -88,6 +88,9 @@ private fun review(group: List<Signup>, parser: Availability,
         addAll(blockingWarnings(name, keys.isNotEmpty(), windows.isNotEmpty()))
         addAll(historyWarnings(rows, parser, times))
         if (post.isNotEmpty() && fold(post) !in posts) add("Post necunoscut. Preferința va fi ignorată.")
+        if (parser.inferredFromNegation(raw)) add(WARN_INFERRED_DAY)
+        if (parser.fitsNoWholeShift(windows)) add(WARN_NO_WHOLE_SHIFT)
+        if (newest { validAge(it.age).orEmpty() }.toIntOrNull()?.let { it < MINOR_AGE } == true) add(WARN_MINOR)
     }
     return PersonReview(
         id, name,

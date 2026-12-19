@@ -153,6 +153,13 @@ export const routes: Routes = [
     canActivate: [authGuard],
     loadComponent: () => import('./pages/shift-planning/my-shifts/my-shifts').then(m => m.MyShiftsComponent),
   },
+  // Coordinator: events where an organizer granted check-in access
+  {
+    path: 'coordinator',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./pages/shift-planning/coordinator-events/coordinator-events').then(m => m.CoordinatorEventsComponent),
+  },
   // Organizer (NGO / Moderator) shift planning & attendance
   {
     path: APP_ROUTES.EVENT_IMPORT,
@@ -181,9 +188,10 @@ export const routes: Routes = [
       ),
   },
   {
+    // Not role-guarded: 'coordinator' is a per-event grant, not a Keycloak role.
+    // The backend (Access.kt) answers 403 when the caller has no access to the event.
     path: APP_ROUTES.EVENT_CHECK_IN,
-    canActivate: [authGuard, roleGuard],
-    data: { roles: [USER_ROLES.NGO, USER_ROLES.MODERATOR] },
+    canActivate: [authGuard],
     loadComponent: () => import('./pages/shift-planning/check-in/check-in').then(m => m.CheckInComponent),
   },
 

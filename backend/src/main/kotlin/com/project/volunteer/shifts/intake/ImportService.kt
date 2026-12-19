@@ -78,8 +78,10 @@ private fun PersonReview.correct(change: Correction?): PersonReview {
     val cleanPhone = phoneKey(number).orEmpty()
     val merged = mergeWindows(intervals)
     val hasContact = cleanEmail.isNotBlank() || cleanPhone.isNotBlank()
+    // Hours typed by the organizer replace what was guessed, so the guess-related notes no longer apply.
+    val stale = if (change.windows != null) setOf(WARN_INFERRED_DAY, WARN_NO_WHOLE_SHIFT) else emptySet()
     val updatedWarnings = blockingWarnings(name, hasContact, merged.isNotEmpty()) +
-        warnings.filterNot { it in BLOCKING_WARNINGS }
+        warnings.filterNot { it in BLOCKING_WARNINGS || it in stale }
     return copy(displayName = name, email = cleanEmail, phone = cleanPhone,
         windows = merged, warnings = updatedWarnings)
 }

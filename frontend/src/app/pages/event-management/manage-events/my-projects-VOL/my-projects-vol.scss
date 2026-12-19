@@ -1234,6 +1234,7 @@
 
   @media (min-width: 640px) {
     flex-direction: row;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
   }
@@ -1332,5 +1333,18 @@
 
   &:hover:not(:disabled) {
     background: #e2e8f0;
+  }
+}
+.shift-qr {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+
+  p {
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--color-medium-grey);
   }
 }

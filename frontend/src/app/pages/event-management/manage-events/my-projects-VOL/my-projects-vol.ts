@@ -22,6 +22,7 @@ import {
 } from '../../../../core/graphql/services.private';
 import { EventFileType, EnrollmentStatus, EventCategory } from '../../../../core/graphql/types';
 import { environment } from '../../../../../environments/environment';
+import { QrCodeComponent } from '../../../../common/components/qr-code/qr-code';
 
 export const PAGE_SIZE = 6;
 
@@ -42,7 +43,8 @@ type EnrolledEventItem = {
     DatePipe,
     MatIconModule,
     MatProgressSpinnerModule,
-    TranslatePipe
+    TranslatePipe,
+    QrCodeComponent
   ],
   templateUrl: './my-projects-vol.html',
   styleUrl: './my-projects-vol.scss',
@@ -58,6 +60,11 @@ export class MyProjectsVolComponent implements OnInit {
   readonly myShifts = signal<MyEventShifts[]>([]);
   readonly loadingShifts = signal(false);
   readonly downloadingCalendarKey = signal<string | null>(null);
+  readonly qrOpenKey = signal<string | null>(null);
+
+  toggleQr(key: string): void {
+    this.qrOpenKey.update((current) => (current === key ? null : key));
+  }
   readonly calendarError = signal<string | null>(null);
   readonly hasAssignedShifts = computed(() =>
     this.myShifts().some((ev) => ev.shifts.length > 0)

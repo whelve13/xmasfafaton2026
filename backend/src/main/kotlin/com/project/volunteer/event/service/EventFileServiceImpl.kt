@@ -9,6 +9,8 @@ import com.project.volunteer.event.rejectSignupSheets
 import com.project.volunteer.event.repository.EventFileRepository
 import com.project.volunteer.storage.StorageNotFoundException
 import com.project.volunteer.storage.service.StorageService
+import org.springframework.security.access.AccessDeniedException
+import org.springframework.security.core.context.SecurityContextHolder
 import org.springframework.stereotype.Service
 import org.springframework.web.multipart.MultipartFile
 
@@ -47,6 +49,7 @@ class EventFileServiceImpl(
 
         rejectSignupSheets(listOf(file))
         val event = eventService.getById(eventId, language)
+        requireOwnerOrAdmin(event.createdBy)
         validateFileLimit(eventId, type)
 
         val folderId = event.storageFolderId
@@ -85,6 +88,7 @@ class EventFileServiceImpl(
 
         rejectSignupSheets(files)
         val event = eventService.getById(eventId, language)
+        requireOwnerOrAdmin(event.createdBy)
         validateFileLimit(eventId, type, files.size)
 
         val folderId = event.storageFolderId
@@ -127,6 +131,7 @@ class EventFileServiceImpl(
     }
 
     override fun delete(eventId: String, fileId: String) {
+        requireOwnerOrAdmin(ownerOf(eventId))
         val file = eventFileRepository.findByIdAndEventId(fileId, eventId)
             ?: throw EventNotFoundException("File not found: $fileId for event: $eventId")
 
@@ -157,6 +162,7 @@ class EventFileServiceImpl(
     }
     override fun deleteBatch(eventId: String, fileIds: List<String>) {
         if (fileIds.isEmpty()) return
+        requireOwnerOrAdmin(ownerOf(eventId))
         val files = eventFileRepository.findAllById(fileIds)
             .filter { it.eventId == eventId }
         files.forEach { file ->
@@ -165,5 +171,18 @@ class EventFileServiceImpl(
             }
         }
         eventFileRepository.deleteAll(files)
+    }
+
+    private fun ownerOf(eventId: String): String? =
+        eventService.getById(eventId, LanguageApi.RO).createdBy
+
+    private fun requireOwnerOrAdmin(ownerId: String?) {
+        val auth = SecurityContextHolder.getContext().authentication
+        val roles = auth?.authorities.orEmpty().map { it.authority }
+        val allowed = auth != null && auth.isAuthenticated && (
+            "ROLE_ADMIN" in roles ||
+                ("ROLE_NGO" in roles || "ROLE_MODERATOR" in roles) && ownerId != null && auth.name == ownerId
+            )
+        if (!allowed) throw AccessDeniedException("Access denied")
     }
 }
