@@ -17,6 +17,9 @@
       <!-- Navigation Links (Desktop Centered) -->
       <nav class="nav-links">
         <a [routerLink]="projectsRoute()" class="nav-link">{{ 'NAV.PROJECTS' | translate }}</a>
+        @if (authService.isAuthenticated()) {
+          <a routerLink="/calendar" class="nav-link">{{ 'NAV.CALENDAR' | translate }}</a>
+        }
         <a routerLink="/calendar" class="nav-link">{{ 'NAV.CALENDAR' | translate }}</a>
         <a routerLink="/despre" class="nav-link">{{ 'NAV.ABOUT' | translate }}</a>
       </nav>
@@ -75,6 +78,10 @@
             <button mat-menu-item routerLink="/profil">
               <mat-icon>person</mat-icon>
               <span>{{ 'NAV.MY_PROFILE' | translate }}</span>
+            </button>
+            <button mat-menu-item routerLink="/calendar">
+              <mat-icon>calendar_month</mat-icon>
+              <span>{{ 'NAV.CALENDAR' | translate }}</span>
             </button>
             @if (authService.hasRole(USER_ROLES.MODERATOR)) {
               <button mat-menu-item routerLink="/moderare">
@@ -174,6 +181,10 @@
     <a mat-menu-item routerLink="/profil">
       <mat-icon>person</mat-icon>
       <span>{{ 'NAV.MY_PROFILE' | translate }}</span>
+    </a>
+    <a mat-menu-item routerLink="/calendar">
+      <mat-icon>calendar_month</mat-icon>
+      <span>{{ 'NAV.CALENDAR' | translate }}</span>
     </a>
     <mat-divider></mat-divider>
     <button mat-menu-item (click)="logout()" class="logout-menu-item">

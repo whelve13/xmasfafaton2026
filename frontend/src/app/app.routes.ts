@@ -92,6 +92,10 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/event-management/manage-events/my-projects-VOL/my-projects-vol').then(m => m.MyProjectsVolComponent)
   },
   {
+    path: APP_ROUTES.CALENDAR,
+    loadComponent: () => import('./pages/calendar/calendar').then(m => m.CalendarComponent)
+  },
+  {
     path: APP_ROUTES.PROFILE,
     canActivate: [authGuard],
     loadComponent: () => import('./pages/profile/profile').then(m => m.ProfileComponent)

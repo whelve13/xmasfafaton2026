@@ -13,14 +13,30 @@ data class MarkRequest(
     val arrival: String? = null, val departure: String? = null, val expectedRev: Int? = null
 )
 
-data class MyShift(val shift: Shift, val status: String, val minutes: Int, val checkInCode: String? = null)
+data class MyShift(
+    val shift: Shift,
+    val status: String,
+    val minutes: Int,
+    val checkInCode: String? = null,
+    val date: String? = null
+)
 
 data class MyEvent(
-    val eventId: String, val title: String?, val shifts: List<MyShift>, val totalMinutes: Int, val total: String
+    val eventId: String,
+    val title: String?,
+    val shifts: List<MyShift>,
+    val totalMinutes: Int,
+    val total: String,
+    val startDate: String? = null,
+    val location: String? = null
 )
 
 data class CoordinatedEvent(
-    val eventId: String, val title: String?, val allShifts: Boolean, val shiftIds: List<String>
+    val eventId: String,
+    val title: String?,
+    val shiftIds: List<String>,
+    val startDate: String? = null,
+    val location: String? = null
 )
 
 private const val CLEAR = "PENDING"
@@ -107,11 +123,23 @@ class AttendanceService(
     fun mine(actor: String): List<MyEvent> = store.linkedEvents(actor).mapNotNull { event ->
         val plan = runCatching { withSecret(event) }.getOrNull() ?: return@mapNotNull null
         val personId = plan.state.links.firstOrNull { it.userId == actor }?.personId ?: return@mapNotNull null
+        val meta = eventMeta(event)
         val shifts = plan.allAssignments().filter { it.personId == personId }.mapNotNull { a ->
-            plan.shifts[a.shiftId]?.let { MyShift(it, statusOf(plan, a), plan.minutes(a), CheckInCodes.code(plan, a)) }
-        }.sortedWith(compareBy({ it.shift.day }, { it.shift.start }, { it.shift.shiftId }))
+            plan.shifts[a.shiftId]?.let { shift ->
+                val resolvedDate = resolveShiftDate(shift.day, meta.startDate)?.toString()
+                MyShift(shift, statusOf(plan, a), plan.minutes(a), CheckInCodes.code(plan, a), resolvedDate)
+            }
+        }.sortedWith(compareBy({ it.date ?: it.shift.day }, { it.shift.start }, { it.shift.shiftId }))
         val total = shifts.sumOf { it.minutes }
-        MyEvent(event, titles(event), shifts, total, durationText(total))
+        MyEvent(
+            event,
+            meta.title ?: titles(event),
+            shifts,
+            total,
+            durationText(total),
+            meta.startDate?.toString(),
+            meta.location
+        )
     }
 
     // RFC 5545 .ics export containing only the caller's own assigned shifts (no contacts or check-in secrets).
@@ -154,6 +182,23 @@ class AttendanceService(
 
     fun coordinated(actor: String): List<CoordinatedEvent> = store.coordinatedEvents(actor).mapNotNull { event ->
         val own = store.read(event).coordinators.filter { it.userId == actor }
+        if (own.isEmpty()) {
+            null
+        } else {
+            val meta = eventMeta(event)
+            val shiftIds = if (own.any { it.shiftIds.isEmpty() }) {
+                emptyList()
+            } else {
+                own.flatMap { it.shiftIds }.distinct().sorted()
+            }
+            CoordinatedEvent(
+                event,
+                meta.title ?: titles(event),
+                shiftIds,
+                meta.startDate?.toString(),
+                meta.location
+            )
+        }
         val all = own.any { it.shiftIds.isEmpty() }
         if (own.isEmpty()) null else CoordinatedEvent(event, titles(event), all,
             if (all) emptyList() else own.flatMap { it.shiftIds }.distinct().sorted())

@@ -66,7 +66,6 @@
   "114": "keycloak/gradlew",
   "115": "index.js",
   "116": "EventFileType",
-  "118": "users/Extensions.kt",
   "119": "ErrorCode",
   "120": "Local development (Windows)",
   "121": "Event",
@@ -81,7 +80,6 @@
   "135": "EventFile",
   "136": "EventFileType",
   "137": "EventFile",
-  "138": "GoogleDriveConfiguration.kt",
   "139": "EventFileType",
   "141": "EnrollmentService",
   "143": "instant",
@@ -97,7 +95,6 @@
   "173": "Volunteerio",
   "174": "Git rules",
   "176": "ApplicationTests.kt",
-  "180": "EventReminderScheduler",
   "189": "Agent instructions",
   "205": "CLAUDE.md"
 }
