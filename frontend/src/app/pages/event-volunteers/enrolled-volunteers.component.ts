@@ -8,11 +8,12 @@ import { finalize } from 'rxjs';
 import { ROUTE_HELPERS } from '../../config/routes.config';
 import { USER_ROLES } from '../../config/roles.config';
 import { AuthService } from '../../service/auth.service';
+import { TranslatePipe } from '../../common/pipes/translate-pipe';
+import { TranslationService } from '../../service/translation.service';
 import {
   EnrolledVolunteerView,
   EnrolledVolunteersService,
   EnrollmentAttendanceStatus,
-  EnrollmentImportSummary,
 } from './enrolled-volunteers.service';
 
 export type VolunteerStatusFilter = 'ALL' | EnrollmentAttendanceStatus;
@@ -20,7 +21,7 @@ export type VolunteerStatusFilter = 'ALL' | EnrollmentAttendanceStatus;
 @Component({
   selector: 'app-enrolled-volunteers',
   standalone: true,
-  imports: [CommonModule, DatePipe, RouterLink, MatIconModule],
+  imports: [CommonModule, DatePipe, RouterLink, MatIconModule, TranslatePipe],
   templateUrl: './enrolled-volunteers.component.html',
   styleUrl: './enrolled-volunteers.component.scss',
 })
@@ -28,14 +29,13 @@ export class EnrolledVolunteersComponent {
   private readonly api = inject(EnrolledVolunteersService);
   private readonly route = inject(ActivatedRoute);
   private readonly authService = inject(AuthService);
+  private readonly translationService = inject(TranslationService);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly eventId = signal('');
   readonly volunteers = signal<EnrolledVolunteerView[]>([]);
   readonly loading = signal(false);
-  readonly importing = signal(false);
   readonly errorMessage = signal('');
-  readonly importSummary = signal<EnrollmentImportSummary | null>(null);
   readonly searchQuery = signal('');
   readonly statusFilter = signal<VolunteerStatusFilter>('ALL');
 
@@ -80,12 +80,11 @@ export class EnrolledVolunteersComponent {
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       const id = params.get('id')?.trim() ?? '';
       if (!id) {
-        this.errorMessage.set('Missing event identifier in the URL.');
+        this.errorMessage.set(this.translationService.translate('ENROLLED_VOLUNTEERS.ERRORS.MISSING_EVENT_ID'));
         return;
       }
       if (id !== this.eventId()) {
         this.eventId.set(id);
-        this.importSummary.set(null);
         this.loadVolunteers();
       }
     });
@@ -109,34 +108,6 @@ export class EnrolledVolunteersComponent {
       });
   }
 
-  onFileSelected(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    const file = input.files?.[0];
-    input.value = '';
-    if (!file || this.importing()) return;
-
-    const id = this.eventId();
-    if (!id) return;
-
-    this.importing.set(true);
-    this.errorMessage.set('');
-    this.importSummary.set(null);
-
-    this.api
-      .importCsv(id, file)
-      .pipe(
-        takeUntilDestroyed(this.destroyRef),
-        finalize(() => this.importing.set(false)),
-      )
-      .subscribe({
-        next: (summary) => {
-          this.importSummary.set(summary);
-          this.loadVolunteers();
-        },
-        error: (err: unknown) => this.errorMessage.set(this.extractErrorMessage(err)),
-      });
-  }
-
   setFilter(filter: VolunteerStatusFilter): void {
     this.statusFilter.set(filter);
   }
@@ -146,31 +117,27 @@ export class EnrolledVolunteersComponent {
     this.searchQuery.set(input.value);
   }
 
-  dismissSummary(): void {
-    this.importSummary.set(null);
-  }
-
-  sourceLabel(source: EnrolledVolunteerView['source']): string {
+  sourceLabelKey(source: EnrolledVolunteerView['source']): string {
     switch (source) {
       case 'CSV':
-        return 'CSV';
+        return 'ENROLLED_VOLUNTEERS.SOURCES.CSV';
       case 'BOTH':
-        return 'Portal + CSV';
+        return 'ENROLLED_VOLUNTEERS.SOURCES.BOTH';
       default:
-        return 'Portal';
+        return 'ENROLLED_VOLUNTEERS.SOURCES.PORTAL';
     }
   }
 
-  statusLabel(status: EnrollmentAttendanceStatus): string {
+  statusLabelKey(status: EnrollmentAttendanceStatus): string {
     switch (status) {
       case 'PRESENT':
-        return 'Present';
+        return 'ENROLLED_VOLUNTEERS.STATUSES.PRESENT';
       case 'LATE':
-        return 'Late';
+        return 'ENROLLED_VOLUNTEERS.STATUSES.LATE';
       case 'ABSENT':
-        return 'Absent';
+        return 'ENROLLED_VOLUNTEERS.STATUSES.ABSENT';
       default:
-        return 'Pending';
+        return 'ENROLLED_VOLUNTEERS.STATUSES.PENDING';
     }
   }
 
@@ -184,10 +151,10 @@ export class EnrolledVolunteersComponent {
         return body.trim();
       }
       if (err.status === 403) {
-        return 'You do not have permission to view enrolled volunteers for this event.';
+        return this.translationService.translate('ENROLLED_VOLUNTEERS.ERRORS.FORBIDDEN');
       }
-      return err.message || 'Could not load enrolled volunteers.';
+      return err.message || this.translationService.translate('ENROLLED_VOLUNTEERS.ERRORS.LOAD_FAILED');
     }
-    return 'An unexpected error occurred. Please try again.';
+    return this.translationService.translate('ENROLLED_VOLUNTEERS.ERRORS.UNEXPECTED');
   }
 }

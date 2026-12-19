@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { EnrolledVolunteersComponent } from './enrolled-volunteers.component';
 import { EnrolledVolunteersService } from './enrolled-volunteers.service';
 import { AuthService } from '../../service/auth.service';
+import { TranslationService } from '../../service/translation.service';
 import { USER_ROLES } from '../../config/roles.config';
 
 describe('EnrolledVolunteersComponent', () => {
@@ -31,6 +32,7 @@ describe('EnrolledVolunteersComponent', () => {
         provideRouter([]),
         { provide: EnrolledVolunteersService, useValue: apiMock },
         { provide: AuthService, useValue: authMock },
+        { provide: TranslationService, useValue: { translate: (key: string) => key } },
         { provide: ActivatedRoute, useValue: { paramMap: of(convertToParamMap({ id: 'evt-1' })) } },
       ],
     });
