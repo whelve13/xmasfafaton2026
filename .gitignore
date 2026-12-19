@@ -5,7 +5,6 @@ backend/config/google/
 **/StoredCredential
 **/credentials.json
 .DS_Store
-graphify-out/
 .agents/
 .idea/
 compose.override.yaml
