@@ -1,0 +1,56 @@
+package com.project.volunteer.shifts.planner
+
+import com.project.volunteer.shifts.contracts.SafePerson
+import com.project.volunteer.shifts.contracts.Shift
+
+enum class Source { AUTO, MANUAL }
+
+enum class Status { PRESENT, LATE, ABSENT }
+
+enum class Role { ORGANIZER, COORDINATOR, VOLUNTEER, NONE }
+
+data class Assignment(val shiftId: String, val personId: String, val source: Source = Source.AUTO)
+
+// One current record per assignment. rev counts real changes, so a retried save changes nothing.
+data class Attendance(
+    val shiftId: String, val personId: String, val status: Status,
+    val arrival: String? = null, val departure: String? = null,
+    val markedBy: String, val markedAt: Long, val rev: Int = 1
+)
+
+// Empty shiftIds means every shift of the event.
+data class Coordinator(val userId: String, val shiftIds: List<String> = emptyList())
+
+data class AccountLink(val personId: String, val userId: String)
+
+// A frozen copy of the roster. Only worked minutes are refreshed from attendance.
+data class Publication(
+    val publicId: String, val active: Boolean, val version: Int, val publishedAt: Long,
+    val shifts: List<Shift>, val roster: List<Assignment>, val people: List<SafePerson>
+)
+
+data class PlanState(
+    val version: Long = 0,
+    val assignments: List<Assignment> = emptyList(),
+    val attendance: List<Attendance> = emptyList(),
+    val coordinators: List<Coordinator> = emptyList(),
+    val links: List<AccountLink> = emptyList(),
+    val publication: Publication? = null
+)
+
+data class Account(val id: String, val name: String)
+
+interface Accounts {
+    fun byEmail(email: String): Account?
+    fun byId(id: String): Account?
+}
+
+interface PlanStore {
+    fun read(event: String): PlanState
+
+    // Conditional on the stored version. Throws STALE_REVISION when someone else saved first.
+    fun save(event: String, expected: Long, next: PlanState)
+    fun linkedEvents(userId: String): List<String>
+    fun coordinatedEvents(userId: String): List<String>
+    fun publishedEvent(publicId: String): String?
+}

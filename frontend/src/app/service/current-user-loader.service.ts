@@ -2,8 +2,11 @@ import { inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
 import { GetCurrentUserGQL } from '../core/graphql/services.private';
+import { environment } from '../../environments/environment';
 import { UserSessionService } from './user-session.service';
 import { AuthService } from './auth.service';
+
+const MOCK_AUTH_ENABLED = !environment.production && (environment as { mockAuth?: boolean }).mockAuth === true;
 
 @Injectable({
   providedIn: 'root',
@@ -16,6 +19,10 @@ export class CurrentUserLoaderService {
   private loadingPromise: Promise<void> | null = null;
 
   load(subject: string): Promise<void> {
+    if (MOCK_AUTH_ENABLED) {
+      return Promise.resolve();
+    }
+
     if (this.loadingPromise) {
       return this.loadingPromise;
     }

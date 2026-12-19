@@ -170,10 +170,10 @@ export enum EventFileType {
 }
 
 export type EventFilterInput = {
-  categories?: InputMaybe<Array<EventCategory>>;
+  categories?: InputMaybe<Array<InputMaybe<EventCategory>>>;
   page?: InputMaybe<Scalars['Int']['input']>;
   size?: InputMaybe<Scalars['Int']['input']>;
-  statuses?: InputMaybe<Array<EventStatus>>;
+  statuses?: InputMaybe<Array<InputMaybe<EventStatus>>>;
 };
 
 export enum EventStatus {

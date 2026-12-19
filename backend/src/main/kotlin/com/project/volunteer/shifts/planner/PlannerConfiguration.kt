@@ -1,0 +1,58 @@
+package com.project.volunteer.shifts.planner
+
+import com.project.volunteer.event.repository.EventRepository
+import com.project.volunteer.shifts.intake.IntakeStore
+import com.project.volunteer.users.UserStatus
+import com.project.volunteer.users.repository.UserRepository
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
+import org.springframework.context.annotation.Bean
+import org.springframework.context.annotation.Configuration
+import org.springframework.core.env.Environment
+import org.springframework.data.mongodb.core.MongoTemplate
+
+internal class UserAccounts(private val users: UserRepository) : Accounts {
+    private fun active(id: String?, email: String?) = (id?.let { users.findById(it).orElse(null) }
+        ?: email?.let { users.findByEmail(it).orElse(null) })?.takeIf { it.status == UserStatus.ACTIVE }
+        ?.let { Account(it.id.orEmpty(), "${it.firstName} ${it.lastName}".trim()) }
+
+    override fun byEmail(email: String) = active(null, email)
+
+    override fun byId(id: String) = active(id, null)
+}
+
+@Configuration(proxyBeanMethods = false)
+class PlannerConfiguration {
+    // Same storage choice as the intake feature, so both always read and write the same place.
+    @Bean
+    @ConditionalOnMissingBean(PlanStore::class)
+    fun planStore(mongo: MongoTemplate, env: Environment): PlanStore {
+        val local = env.matchesProfiles("local", "test") && !env.matchesProfiles("prod")
+        val memory = env.getProperty("shifts.store", if (local) "memory" else "mongo") == "memory"
+        return if (local && memory) MemoryPlanStore() else MongoPlanStore(mongo)
+    }
+
+    @Bean
+    @ConditionalOnMissingBean(Accounts::class)
+    internal fun accounts(users: UserRepository): Accounts = UserAccounts(users)
+
+    @Bean
+    fun planKit(intake: IntakeStore, store: PlanStore) = PlanKit(intake, store)
+
+    @Bean
+    fun planAccess(intake: IntakeStore, store: PlanStore, accounts: Accounts, kit: PlanKit) =
+        PlanAccess(intake, store, accounts, kit)
+
+    @Bean
+    fun planService(kit: PlanKit, access: PlanAccess) = PlanService(kit, access)
+
+    private fun titles(events: EventRepository): (String) -> String? =
+        { id -> events.findById(id).map { it.details.title.ro }.orElse(null) }
+
+    @Bean
+    fun attendanceService(kit: PlanKit, access: PlanAccess, store: PlanStore, events: EventRepository) =
+        AttendanceService(kit, access, store, titles(events))
+
+    @Bean
+    fun publicationService(kit: PlanKit, access: PlanAccess, store: PlanStore, events: EventRepository) =
+        PublicationService(kit, access, store, titles(events))
+}

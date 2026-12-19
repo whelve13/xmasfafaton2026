@@ -1,0 +1,103 @@
+package com.project.volunteer.shifts.planner
+
+import com.project.volunteer.shifts.contracts.Shift
+import com.project.volunteer.shifts.intake.IntakeError
+import java.time.Clock
+
+data class MarkRequest(
+    val shiftId: String? = null, val personId: String? = null, val status: String? = null,
+    val arrival: String? = null, val departure: String? = null, val expectedRev: Int? = null
+)
+
+data class MyShift(val shift: Shift, val status: String, val minutes: Int)
+
+data class MyEvent(
+    val eventId: String, val title: String?, val shifts: List<MyShift>, val totalMinutes: Int, val total: String
+)
+
+data class CoordinatedEvent(val eventId: String, val title: String?, val shiftIds: List<String>)
+
+private const val CLEAR = "PENDING"
+
+private fun Attendance.same(status: Status, arrival: String?, departure: String?) =
+    this.status == status && this.arrival == arrival && this.departure == departure
+
+private fun parseStatus(text: String): Status? {
+    val clean = text.trim().uppercase()
+    if (clean == CLEAR) return null
+    return Status.entries.firstOrNull { it.name == clean }
+        ?: throw IntakeError("INVALID_INPUT", "Status must be PRESENT, LATE, ABSENT or PENDING.", HTTP_BAD_REQUEST)
+}
+
+// Phone check-in, worked hours and the volunteer's own view.
+class AttendanceService(
+    private val kit: PlanKit, private val access: PlanAccess, private val store: PlanStore,
+    private val titles: (String) -> String?, private val clock: Clock = Clock.systemUTC()
+) {
+    fun roster(event: String, actor: String): List<RosterEntry> {
+        val operator = access.operator(event, actor)
+        return rosterEntries(kit.load(event), operator.scope)
+    }
+
+    fun shiftRoster(event: String, actor: String, shiftId: String): RosterView {
+        val operator = access.operator(event, actor)
+        if (!operator.covers(shiftId)) forbidden()
+        return rosterView(kit.load(event), shiftId)
+    }
+
+    // Saves one status for one assignment. Repeating the same request changes nothing.
+    fun mark(event: String, actor: String, request: MarkRequest): RosterRow {
+        val operator = access.operator(event, actor)
+        val shiftId = required(request.shiftId, "shiftId")
+        val personId = required(request.personId, "personId")
+        if (!operator.covers(shiftId)) forbidden()
+        val status = parseStatus(required(request.status, "status"))
+        return kit.update(event) { plan ->
+            val shift = plan.shifts[shiftId] ?: notFound("shift")
+            val seat = plan.assignments.firstOrNull { it.shiftId == shiftId && it.personId == personId }
+                ?: conflict("NOT_ASSIGNED", "That person is not assigned to this shift.")
+            val old = plan.mark(seat.shiftId, seat.personId)
+            if (request.expectedRev != null && request.expectedRev != (old?.rev ?: 0)) {
+                conflict("STALE_MARK", "Someone else changed this check-in. Refresh and retry.")
+            }
+            val next = status?.let { build(shift, it, request.copy(personId = personId), old, actor) }
+            val marks = if (next === old) plan.state.attendance else rewrite(plan.state.attendance, old, next)
+            val state = plan.state.copy(attendance = marks)
+            Change(state, rosterRow(Plan(event, plan.snapshot, state), seat))
+        }
+    }
+
+    private fun rewrite(all: List<Attendance>, old: Attendance?, next: Attendance?) =
+        all.filter { it !== old } + listOfNotNull(next)
+
+    private fun build(
+        shift: Shift, status: Status, request: MarkRequest, old: Attendance?, actor: String
+    ): Attendance {
+        val (arrival, departure) = checkTimes(shift, status, request.arrival, request.departure)
+        if (old?.same(status, arrival, departure) == true) return old
+        return Attendance(shift.shiftId, request.personId.orEmpty(), status, arrival, departure, actor,
+            clock.millis(), (old?.rev ?: 0) + 1)
+    }
+
+    fun hours(event: String, actor: String): HoursView {
+        access.organizer(event, actor)
+        return hoursView(kit.load(event))
+    }
+
+    // Own assignments and own minutes only, resolved from the authenticated account.
+    fun mine(actor: String): List<MyEvent> = store.linkedEvents(actor).mapNotNull { event ->
+        val plan = runCatching { kit.load(event) }.getOrNull() ?: return@mapNotNull null
+        val personId = plan.state.links.firstOrNull { it.userId == actor }?.personId ?: return@mapNotNull null
+        val shifts = plan.assignments.filter { it.personId == personId }.mapNotNull { a ->
+            plan.shifts[a.shiftId]?.let { MyShift(it, statusOf(plan, a), plan.minutes(a)) }
+        }.sortedWith(compareBy({ it.shift.day }, { it.shift.start }, { it.shift.shiftId }))
+        val total = shifts.sumOf { it.minutes }
+        MyEvent(event, titles(event), shifts, total, durationText(total))
+    }
+
+    fun coordinated(actor: String): List<CoordinatedEvent> = store.coordinatedEvents(actor).mapNotNull { event ->
+        val own = store.read(event).coordinators.filter { it.userId == actor }
+        if (own.isEmpty()) null else CoordinatedEvent(event, titles(event),
+            if (own.any { it.shiftIds.isEmpty() }) emptyList() else own.flatMap { it.shiftIds }.distinct().sorted())
+    }
+}

@@ -5,8 +5,8 @@ backend/config/google/
 **/StoredCredential
 **/credentials.json
 .DS_Store
-
-# Local tooling
+.agents/
 .idea/
+compose.override.yaml
 graphify-out/cache/
 graphify-out/20*/

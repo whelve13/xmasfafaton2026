@@ -42,7 +42,8 @@ class SecurityConfig {
                     .permitAll()
                     .requestMatchers(
                         HttpMethod.GET,
-                        "/api/v1/files/**"
+                        "/api/v1/files/**",
+                        "/api/v1/public/schedule/*"
                     ).permitAll()
 
                     // Secure endpoints by role or allow any authenticated user

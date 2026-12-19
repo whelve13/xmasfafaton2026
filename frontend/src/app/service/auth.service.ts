@@ -4,7 +4,26 @@ import Keycloak from 'keycloak-js';
 
 import { environment } from '../../environments/environment';
 import { EVENT_MANAGEMENT_ROLES } from '../config/roles.config';
+import { Language, UserRole, UserStatus } from '../core/graphql/types';
 import { UserSessionService } from './user-session.service';
+
+const MOCK_AUTH_ENABLED = !environment.production && (environment as { mockAuth?: boolean }).mockAuth === true;
+const MOCK_SUBJECT = 'mock-user-subject';
+const MOCK_USER = {
+  id: 'mock-ngo-id',
+  firstName: 'Demo',
+  lastName: 'Organizer',
+  email: 'ngo@example.test',
+  phoneNumber: '+0000000000',
+  role: UserRole.Ngo,
+  status: UserStatus.Active,
+  createdAt: '2026-01-01T00:00:00Z',
+  eventCategoryPreferences: null,
+  biography: 'Local mock user for frontend development',
+  language: Language.En,
+  notificationsEnabled: false,
+  twoFactorEnabled: false,
+};
 
 @Injectable({
   providedIn: 'root',
@@ -51,6 +70,12 @@ export class AuthService {
   }
 
   private async initializeKeycloak(): Promise<boolean> {
+    if (MOCK_AUTH_ENABLED) {
+      this.userSession.setUser(MOCK_SUBJECT, MOCK_USER);
+      this.isAuthenticated.set(true);
+      return true;
+    }
+
     this.keycloak = new Keycloak({
       url: environment.keycloak.url,
       realm: environment.keycloak.realm,
@@ -94,10 +119,20 @@ export class AuthService {
       return null;
     }
 
+    if (MOCK_AUTH_ENABLED) {
+      return MOCK_SUBJECT;
+    }
+
     return this.keycloak?.tokenParsed?.sub ?? null;
   }
 
   async login(redirectUri?: string): Promise<void> {
+    if (MOCK_AUTH_ENABLED) {
+      this.userSession.setUser(MOCK_SUBJECT, MOCK_USER);
+      this.isAuthenticated.set(true);
+      return;
+    }
+
     if (!isPlatformBrowser(this.platformId) || !this.keycloak) {
       return;
     }
@@ -109,6 +144,10 @@ export class AuthService {
 
   async logout(redirectUri?: string): Promise<void> {
     this.clearSession();
+
+    if (MOCK_AUTH_ENABLED) {
+      return;
+    }
 
     if (!isPlatformBrowser(this.platformId) || !this.keycloak) {
       return;
@@ -122,6 +161,10 @@ export class AuthService {
   async getToken(): Promise<string | null> {
     if (!isPlatformBrowser(this.platformId)) {
       return null;
+    }
+
+    if (MOCK_AUTH_ENABLED) {
+      return this.isAuthenticated() ? 'mock-token' : null;
     }
 
     // Wait for Keycloak initialization if it is still running.
