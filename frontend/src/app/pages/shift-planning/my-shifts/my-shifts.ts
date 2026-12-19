@@ -5,6 +5,7 @@ import { RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../../../environments/environment';
+import { QrCodeComponent } from '../../../common/components/qr-code/qr-code';
 import { SwapItem, SwapsService } from './swaps.service';
 
 export interface VolunteerShiftInfo {
@@ -48,7 +49,7 @@ function formatTotalMinutes(totalMinutes: number): string {
 @Component({
   selector: 'app-my-shifts',
   standalone: true,
-  imports: [CommonModule, RouterLink, MatIconModule],
+  imports: [CommonModule, RouterLink, MatIconModule, QrCodeComponent],
   templateUrl: './my-shifts.html',
   styleUrl: './my-shifts.scss',
 })

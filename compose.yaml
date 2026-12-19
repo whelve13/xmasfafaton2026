@@ -18,8 +18,6 @@ services:
     environment:
       SPRING_PROFILES_ACTIVE: local
       KC_SERVICE_PASSWORD: &servicePassword ${VOLUNTEER_SERVICE_PASSWORD:-compose-local-only}
-    volumes:
-      - uploads:/data/uploads
     depends_on:
       mongo:
         condition: service_healthy
@@ -76,4 +74,3 @@ services:
       retries: 10
 volumes:
   database:
-  uploads:

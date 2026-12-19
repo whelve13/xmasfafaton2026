@@ -6,16 +6,16 @@ What the jury scores: usefulness 12, ease of use 12 (they will time a check-in),
 
 ## Status of the screens (read this first)
 
-The backend is feature-complete and the whole story runs through the API today (`python3 local/demo.py`). The screens are the open risk. State of `main` as of 2026-12-19:
+The backend is feature-complete and every step also runs through the API (`python3 local/demo.py`). State of `main` as of 2026-12-19 (checked on a clean Compose boot, phone width 375 px):
 
 | Screen the script needs | State | Where |
 |---|---|---|
-| Import preview (`IntakePage`, Romanian UI) | Built and mounted at `events/:id/import` (NGO only) | `frontend/src/app/pages/shifts/intake/` |
-| Shift plan / assignments / shortages | Built (generate plan, shortages, manual edits), NGO only | `pages/shift-planning/shifts`, route `events/:id/shifts` |
-| Phone check-in (present / late / absent, QR scan) | Built, NGO only | `pages/shift-planning/check-in`, route `events/:id/check-in` |
-| Public schedule | Built, signed-out access, plus a publish panel (`pages/shift-planning/publish-panel`) | `pages/public-schedule`, routes `schedule/:publicId` and `program/:publicId` |
-| Role-based views, coordinator role in the UI | Routes and role guards exist in `app.routes.ts` (`authGuard` + `roleGuard`) | `frontend/src/app/app.routes.ts` |
-| Volunteer "my shifts" + QR code, swaps | "My shifts" is built at `my-shifts`; the swaps screen is not started | `pages/shift-planning/my-shifts`; swaps still needs a screen on top of the `/swaps` API |
+| Import preview (`IntakePage`, Romanian UI) | Built, mounted at `events/:id/import` (NGO only) | `frontend/src/app/pages/shifts/intake/` |
+| Shift plan / assignments / shortages | Built (auto-assign, shortages, manual edits, publish), NGO only | `pages/shift-planning/shifts`, route `events/:id/shifts` |
+| Phone check-in (present / late / absent, hours, CSV) | Built, big buttons, search, status filters | `pages/shift-planning/check-in`, route `events/:id/check-in` |
+| Public schedule | Built, signed-out access | `pages/public-schedule`, routes `schedule/:publicId` and `program/:publicId` (the API returns the `/program/` path) |
+| Volunteer "my shifts", calendar export, swaps | Built | `pages/shift-planning/my-shifts` |
+| Coordinator access, shift create/edit/delete, QR scan screen | Check `COORDINATION.md` for the latest. If a screen is missing, use the API step | `local/demo.py` steps 4 to 6 |
 
 Every step below is tagged:
 
@@ -185,12 +185,3 @@ Keycloak handles login (authorization code with PKCE), Spring validates the toke
 - Importer messages are in Romanian, planner messages in English: say it if asked, do not hide it.
 - The local stack uses HTTP and known demo credentials: it is not a public deployment.
 - Hosted free-tier instances sleep: warm them 10 minutes before.
-
-## Commands for Denis (nothing has been committed)
-
-This thread only created `DEMO.md`. To keep it:
-
-```sh
-git add DEMO.md
-git commit -m "Add demo script, checklist and jury Q&A"
-```

@@ -113,4 +113,11 @@ export class CheckInService {
       { personId }
     );
   }
+
+  scanCode(eventId: string, shiftId: string, code: string): Observable<RosterRow> {
+    return this.http.post<RosterRow>(
+      `${this.base(eventId)}/roster/${encodeURIComponent(shiftId)}/scan`,
+      { code }
+    );
+  }
 }

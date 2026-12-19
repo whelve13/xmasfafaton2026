@@ -60,6 +60,9 @@
     @if (d.issues.length) {
       <details class="issues-panel">
         <summary>Observații din fișierele CSV ({{ d.issues.length }})</summary>
+        <button type="button" class="secondary" [disabled]="busy()" (click)="downloadIssues()">
+          Descarcă observațiile (CSV)
+        </button>
         @for (i of d.issues; track $index) {
           <p class="issue-row">
             <strong>{{ i.file === 'shifts' ? 'Ture' : 'Voluntari' }}, rândul {{ i.row }}</strong>,

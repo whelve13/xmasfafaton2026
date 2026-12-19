@@ -107,6 +107,20 @@ describe('IntakePage', () => {
     expect(page.preview()).toBeTruthy();
   });
 
+  it('downloads the import issues as a blob from the preview endpoint', () => {
+    const fixture = preview();
+    const create = vi.fn(() => 'blob:x');
+    const revoke = vi.fn();
+    Object.assign(URL, { createObjectURL: create, revokeObjectURL: revoke });
+    fixture.componentInstance.downloadIssues();
+    const req = http.expectOne(path + '/preview/abc/issues.csv');
+    expect(req.request.method).toBe('GET');
+    expect(req.request.responseType).toBe('blob');
+    req.flush(new Blob(['file,row,message']));
+    expect(create).toHaveBeenCalled();
+    expect(revoke).toHaveBeenCalled();
+  });
+
   function loadRichPreview(previouslySkipped: string[] = []) {
     const fixture = TestBed.createComponent(IntakePage);
     const page = fixture.componentInstance;

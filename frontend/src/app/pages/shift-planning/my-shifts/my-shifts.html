@@ -103,6 +103,12 @@
                 @if (item.checkInCode) {
                   <div class="checkin-code-box">
                     <span class="code-label">Check-in code</span>
+                    <app-qr-code
+                      class="code-qr"
+                      [value]="item.checkInCode"
+                      [size]="148"
+                      label="Check-in QR code for this shift"
+                    />
                     <div class="code-row">
                       <code class="code-value">{{ item.checkInCode }}</code>
                       <button

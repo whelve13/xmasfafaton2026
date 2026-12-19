@@ -1,10 +1,11 @@
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, inject, OnInit, PLATFORM_ID, signal } from '@angular/core';
+import { Component, computed, inject, OnDestroy, OnInit, PLATFORM_ID, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { ShiftWorkflowNavComponent } from '../shift-workflow-nav.component';
+import { SwapPanelComponent } from '../swaps/swap-panel';
 import {
   AttendanceStatus,
   CheckInService,
@@ -53,11 +54,11 @@ export function suggestLateTime(shiftStart: string): string {
 @Component({
   selector: 'app-check-in',
   standalone: true,
-  imports: [CommonModule, FormsModule, ShiftWorkflowNavComponent],
+  imports: [CommonModule, FormsModule, ShiftWorkflowNavComponent, SwapPanelComponent],
   templateUrl: './check-in.html',
   styleUrl: './check-in.scss',
 })
-export class CheckInComponent implements OnInit {
+export class CheckInComponent implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly api = inject(CheckInService);
   private readonly platformId = inject(PLATFORM_ID);
@@ -81,6 +82,16 @@ export class CheckInComponent implements OnInit {
   readonly lateTimeInput = signal<string>('');
 
   readonly undoAction = signal<UndoAction | null>(null);
+
+  readonly departurePickerPersonId = signal<string | null>(null);
+  readonly departureInput = signal<string>('');
+
+  readonly scannerOpen = signal<boolean>(false);
+  readonly scannerStatus = signal<string | null>(null);
+  readonly manualCode = signal<string>('');
+  readonly scanBusy = signal<boolean>(false);
+  private scanner: { stop(): Promise<void>; clear(): void; isScanning: boolean } | null = null;
+  private lastScan: { code: string; at: number } | null = null;
 
   readonly replacementsShiftId = signal<string | null>(null);
   readonly loadingReplacements = signal<boolean>(false);
@@ -165,6 +176,145 @@ export class CheckInComponent implements OnInit {
       this.errorMessage.set(this.extractError(err, 'Could not load shift roster.'));
     } finally {
       this.loadingRoster.set(false);
+    }
+  }
+
+  ngOnDestroy(): void {
+    void this.stopScanner();
+  }
+
+  openDeparturePicker(row: RosterRow): void {
+    this.departurePickerPersonId.set(row.personId);
+    this.departureInput.set(row.departure ?? this.roster()?.shift.end ?? '');
+    this.errorMessage.set(null);
+  }
+
+  cancelDeparturePicker(): void {
+    this.departurePickerPersonId.set(null);
+  }
+
+  async saveDeparture(row: RosterRow, departure: string | null): Promise<void> {
+    const id = this.eventId();
+    const shiftId = this.selectedShiftId();
+    if (!id || !shiftId || this.isSaving(row.personId)) {
+      return;
+    }
+    const value = (departure ?? '').trim();
+    if (value && !/^\d{2}:\d{2}$/.test(value)) {
+      this.errorMessage.set('Please enter a valid departure time (HH:mm).');
+      return;
+    }
+    this.setRowSaving(row.personId, true);
+    this.errorMessage.set(null);
+    try {
+      const updatedRow = await firstValueFrom(
+        this.api.markAttendance(id, {
+          shiftId,
+          personId: row.personId,
+          status: row.status,
+          arrival: row.arrival,
+          departure: value || null,
+          expectedRev: row.rev,
+        })
+      );
+      this.applyRowUpdate(updatedRow);
+      this.departurePickerPersonId.set(null);
+      this.noticeMessage.set(value ? `Saved departure ${value} for ${row.label}.` : `Cleared departure for ${row.label}.`);
+      void this.refreshEventHours(id);
+    } catch (err) {
+      if (err instanceof HttpErrorResponse && err.status === 409) {
+        this.noticeMessage.set('This row was updated elsewhere. Reloaded latest attendance.');
+        await this.selectShift(shiftId);
+      } else {
+        this.errorMessage.set(this.extractError(err, 'Could not save departure time.'));
+      }
+    } finally {
+      this.setRowSaving(row.personId, false);
+    }
+  }
+
+  async toggleScanner(): Promise<void> {
+    if (this.scannerOpen()) {
+      await this.stopScanner();
+      this.scannerOpen.set(false);
+      return;
+    }
+    this.scannerOpen.set(true);
+    this.scannerStatus.set('Starting camera...');
+    if (!isPlatformBrowser(this.platformId)) {
+      return;
+    }
+    // Wait for the reader element to render.
+    await new Promise<void>((resolve) => setTimeout(resolve, 0));
+    try {
+      const { Html5Qrcode } = await import('html5-qrcode');
+      const reader = new Html5Qrcode('checkin-qr-reader');
+      this.scanner = reader;
+      await reader.start(
+        { facingMode: 'environment' },
+        { fps: 10, qrbox: 240 },
+        (text) => void this.submitCode(text),
+        () => undefined
+      );
+      this.scannerStatus.set('Point the camera at the volunteer QR code.');
+    } catch {
+      this.scanner = null;
+      this.scannerStatus.set('Camera is not available. Enter the code below instead (HTTPS is needed for the camera).');
+    }
+  }
+
+  async submitManualCode(): Promise<void> {
+    const code = this.manualCode().trim();
+    if (!code) {
+      return;
+    }
+    const done = await this.submitCode(code);
+    if (done) {
+      this.manualCode.set('');
+    }
+  }
+
+  async submitCode(raw: string): Promise<boolean> {
+    const code = raw.trim();
+    const id = this.eventId();
+    const shiftId = this.selectedShiftId();
+    const now = Date.now();
+    if (!code || !id || !shiftId || this.scanBusy()) {
+      return false;
+    }
+    if (this.lastScan && this.lastScan.code === code && now - this.lastScan.at < 4000) {
+      return false;
+    }
+    this.lastScan = { code, at: now };
+    this.scanBusy.set(true);
+    this.errorMessage.set(null);
+    try {
+      const row = await firstValueFrom(this.api.scanCode(id, shiftId, code));
+      this.applyRowUpdate(row);
+      this.noticeMessage.set(`${row.label} is checked in (${row.status.toLowerCase()}).`);
+      void this.refreshEventHours(id);
+      return true;
+    } catch (err) {
+      this.errorMessage.set(this.extractError(err, 'Could not check in with this code.'));
+      return false;
+    } finally {
+      this.scanBusy.set(false);
+    }
+  }
+
+  private async stopScanner(): Promise<void> {
+    const current = this.scanner;
+    this.scanner = null;
+    if (!current) {
+      return;
+    }
+    try {
+      if (current.isScanning) {
+        await current.stop();
+      }
+      current.clear();
+    } catch {
+      // Camera already released.
     }
   }
 

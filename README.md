@@ -28,13 +28,13 @@ docker compose down
 
 The optional smoke test uses Python 3's standard library. It checks the Angular shell, Mailpit, public GraphQL, anonymous rejection and the Keycloak authorization code flow with PKCE for all four accounts. It checks each identity through the private GraphQL API. If you change a demo password the corresponding test will fail.
 
-MongoDB and uploaded files persist in named volumes after `down`. The local Spring profile seeds missing accounts only. Keycloak imports `local/volunteer-realm.json` on fresh container creation and delegates credentials to Spring. After editing the realm run `docker compose up -d --force-recreate --wait keycloak frontend`. Existing sessions will expire. To stop without removing containers use `docker compose stop`.
+MongoDB (including uploaded files, which live in GridFS) persists in a named volume after `down`. The local Spring profile seeds missing accounts only. Keycloak imports `local/volunteer-realm.json` on fresh container creation and delegates credentials to Spring. After editing the realm run `docker compose up -d --force-recreate --wait keycloak frontend`. Existing sessions will expire. To stop without removing containers use `docker compose stop`.
 
 ## How the services connect
 
 - Nginx serves Angular on port 4200 and forwards /graphql, /graphql/public and /api to Spring on the Compose network. Only bearer credentials pass through the browser proxy.
 - Keycloak on port 8080 uses the custom provider, login theme and flow. Spring validates the browser issuer and fetches signing keys over the internal network. No admin console account is required.
-- Spring uses MongoDB 7.0, a filesystem storage implementation mounted at /data/uploads and Mailpit SMTP. MongoDB 8 refused to start on the Docker Desktop Linux kernel used for development. MongoDB, SMTP and Spring ports stay internal.
+- Spring uses MongoDB 7.0, MongoDB GridFS for uploaded files and Mailpit SMTP. MongoDB 8 refused to start on the Docker Desktop Linux kernel used for development. MongoDB, SMTP and Spring ports stay internal.
 - To override the internal provider password set VOLUNTEER_SERVICE_PASSWORD before startup. Compose supplies the same value to both services.
 - For frontend live reload with the stack running, install Node 24 and pnpm 10, then run `pnpm install --frozen-lockfile`, `pnpm codegen` and `pnpm start` in frontend. Open http://localhost:4201. The dev server proxies requests to the Compose frontend. Production and test environment files still reference hosted systems.
 

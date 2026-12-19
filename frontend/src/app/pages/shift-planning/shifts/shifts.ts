@@ -3,6 +3,11 @@ import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { finalize } from 'rxjs';
+import { GetEventByIdGQL } from '../../../core/graphql/services.private';
+import { AccessPanelComponent } from '../organizer-console/access-panel';
+import { OrganizerConsoleService } from '../organizer-console/organizer-console.service';
+import { ShiftEditorComponent } from '../organizer-console/shift-editor';
+import { PublishPanelComponent } from '../publish-panel/publish-panel';
 import { ShiftWorkflowNavComponent } from '../shift-workflow-nav.component';
 import {
   computePreferenceMatchRate,
@@ -17,7 +22,6 @@ import {
   Candidate,
   PersonRecord,
   PlanView,
-  PublicationView,
   Seat,
   ShiftPlanService,
   ShiftView,
@@ -37,20 +41,27 @@ const CANDIDATE_PREVIEW_LIMIT = 8;
 @Component({
   selector: 'app-shifts',
   standalone: true,
-  imports: [ShiftWorkflowNavComponent],
+  imports: [
+    ShiftWorkflowNavComponent,
+    PublishPanelComponent,
+    ShiftEditorComponent,
+    AccessPanelComponent,
+  ],
   templateUrl: './shifts.html',
   styleUrl: './shifts.scss',
 })
 export class ShiftsComponent {
   private readonly api = inject(ShiftPlanService);
+  private readonly console = inject(OrganizerConsoleService);
+  private readonly eventQuery = this.injectEventQuery();
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly eventId = signal('');
+  readonly eventTitle = signal('');
   readonly plan = signal<PlanView | null>(null);
   readonly people = signal<PersonRecord[]>([]);
-  readonly publication = signal<PublicationView | null>(null);
-  readonly publishing = signal(false);
+  readonly exportingHours = signal(false);
 
   readonly loading = signal(false);
   readonly reloading = signal(false);
@@ -84,6 +95,8 @@ export class ShiftsComponent {
   readonly assignedSeatsCount = computed(() => this.plan()?.summary.assignedSeats ?? 0);
   readonly requiredSeatsCount = computed(() => this.plan()?.summary.requiredSeats ?? 0);
   readonly unassignedCount = computed(() => this.plan()?.unassigned.length ?? 0);
+
+  readonly shiftList = computed(() => (this.plan()?.shifts ?? []).map((sv) => sv.shift));
 
   readonly peopleById = computed(() => {
     const map = new Map<string, PersonRecord>();
@@ -198,9 +211,30 @@ export class ShiftsComponent {
       if (id !== this.eventId()) {
         this.eventId.set(id);
         this.resetTransientState();
+        this.loadEventTitle(id);
         this.loadInitialData();
       }
     });
+  }
+
+  /** The title is a nicety: without Apollo (unit tests) the page falls back to the id. */
+  private injectEventQuery(): GetEventByIdGQL | null {
+    try {
+      return inject(GetEventByIdGQL);
+    } catch {
+      return null;
+    }
+  }
+
+  private loadEventTitle(id: string): void {
+    this.eventTitle.set('');
+    this.eventQuery
+      ?.fetch({ variables: { id } })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (res) => this.eventTitle.set(res.data?.getEventById?.details.title ?? ''),
+        error: () => this.eventTitle.set(''),
+      });
   }
 
   private resetTransientState(): void {
@@ -233,7 +267,6 @@ export class ShiftsComponent {
           this.plan.set(view);
           this.noPlan.set(false);
           this.loadPeople(id);
-          this.loadPublication(id);
         },
         error: (err: unknown) => {
           this.handleLoadError(err);
@@ -628,44 +661,33 @@ export class ShiftsComponent {
     return { status: 0, message: 'An unexpected error occurred. Please try again.' };
   }
 
-  private loadPublication(eventId: string): void {
-    this.api
-      .getPublication(eventId)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (pub) => {
-          this.publication.set(pub);
-        },
-        error: () => {
-          // Non-blocking if schedule has not been published yet.
-        },
-      });
+  /** The shift editor answers with the fresh plan, so the page never shows stale seats. */
+  onPlanChanged(updated: PlanView): void {
+    this.plan.set(updated);
+    this.moveDraft.set(null);
+    this.conflictBanner.set('');
   }
 
-  publishSchedule(): void {
+  exportHours(): void {
     const id = this.eventId();
-    if (!id || this.publishing()) return;
-    this.publishing.set(true);
-    this.errorBanner.set('');
-    this.api
-      .publishSchedule(id)
+    if (!id || this.exportingHours()) return;
+    this.exportingHours.set(true);
+    this.console
+      .hoursCsv(id)
       .pipe(
         takeUntilDestroyed(this.destroyRef),
-        finalize(() => this.publishing.set(false)),
+        finalize(() => this.exportingHours.set(false)),
       )
       .subscribe({
-        next: (pub) => {
-          this.publication.set(pub);
-          this.statusMessage.set(
-            pub.publicId
-              ? `Schedule published (version ${pub.version}). Public calendar is ready at /schedule/${pub.publicId}`
-              : 'Schedule published.'
-          );
+        next: (blob) => {
+          const url = URL.createObjectURL(blob);
+          const anchor = document.createElement('a');
+          anchor.href = url;
+          anchor.download = `hours-${id}.csv`;
+          anchor.click();
+          URL.revokeObjectURL(url);
         },
-        error: (err) => {
-          const parsed = this.extractError(err);
-          this.errorBanner.set(parsed.message);
-        },
+        error: (err: unknown) => this.errorBanner.set(this.extractError(err).message),
       });
   }
 

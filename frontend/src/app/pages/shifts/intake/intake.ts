@@ -484,6 +484,26 @@ export class IntakePage {
       });
   }
 
+  downloadIssues() {
+    const d = this.preview();
+    const base = this.base();
+    if (!base || !d || this.busy()) return;
+    this.http
+      .get(`${base}/preview/${encodeURIComponent(d.previewId)}/issues.csv`, { responseType: 'blob' })
+      .pipe(takeUntilDestroyed(this.destroy))
+      .subscribe({
+        next: (blob) => {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'import-issues.csv';
+          a.click();
+          URL.revokeObjectURL(url);
+        },
+        error: (e) => this.failed(e),
+      });
+  }
+
   private failed(e: HttpErrorResponse) {
     this.busy.set(false);
     this.error.set(e.error?.message || (e.status === 403 ? this.labels.denied : this.labels.retry));

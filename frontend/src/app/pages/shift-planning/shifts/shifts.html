@@ -6,11 +6,11 @@
       <h1>Shift Assignments</h1>
       @if (plan(); as current) {
         <p class="subtitle">
-          Event <code>{{ current.eventId }}</code>, plan version {{ current.version }}, import revision {{ current.revision }}
+          Event <strong>{{ eventTitle() || current.eventId || eventId() }}</strong>, plan version {{ current.version }}, import revision {{ current.revision }}
         </p>
       } @else if (eventId()) {
         <p class="subtitle">
-          Event <code>{{ eventId() }}</code>
+          Event <strong>{{ eventTitle() || eventId() }}</strong>
         </p>
       }
     </div>
@@ -41,26 +41,17 @@
       <button
         type="button"
         class="action-btn action-secondary"
-        [disabled]="isBusy() || publishing() || !plan()"
-        (click)="publishSchedule()"
+        [disabled]="exportingHours() || !plan()"
+        (click)="exportHours()"
       >
-        {{ publishing() ? 'Publishing...' : (publication()?.active ? 'Republish Schedule' : 'Publish Schedule') }}
+        {{ exportingHours() ? 'Exporting...' : 'Export hours CSV' }}
       </button>
-
-      @if (publication(); as pub) {
-        @if (pub.active && pub.publicId) {
-          <a
-            class="action-btn action-secondary"
-            [href]="'/schedule/' + pub.publicId"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Open Public Calendar
-          </a>
-        }
-      }
     </div>
   </header>
+
+  @if (plan(); as current) {
+    <app-publish-panel [eventId]="eventId()" [refreshKey]="current.version" />
+  }
 
   @if (conflictBanner()) {
     <div class="banner banner-conflict" role="alert">
@@ -523,5 +514,14 @@
         </div>
       }
     </details>
+  }
+
+  @if (plan()) {
+    <app-shift-editor
+      [eventId]="eventId()"
+      [shifts]="shiftList()"
+      (planChanged)="onPlanChanged($event)"
+    />
+    <app-access-panel [eventId]="eventId()" [shifts]="shiftList()" [people]="people()" />
   }
 </main>

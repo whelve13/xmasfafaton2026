@@ -498,3 +498,27 @@ footer {
     grid-template-columns: 1fr;
   }
 }
+
+/* File pickers: large tap target and a styled button instead of the browser default. */
+input[type='file'] {
+  padding: 8px;
+  background: white;
+  cursor: pointer;
+  font-size: 0.95rem;
+}
+input[type='file']::file-selector-button {
+  min-height: 40px;
+  margin-right: 12px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--ready-accent);
+  color: white;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+input[type='file']:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
