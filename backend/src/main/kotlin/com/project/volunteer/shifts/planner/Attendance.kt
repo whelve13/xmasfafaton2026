@@ -34,6 +34,7 @@ data class MyEvent(
 data class CoordinatedEvent(
     val eventId: String,
     val title: String?,
+    val allShifts: Boolean,
     val shiftIds: List<String>,
     val startDate: String? = null,
     val location: String? = null
@@ -186,21 +187,16 @@ class AttendanceService(
             null
         } else {
             val meta = eventMeta(event)
-            val shiftIds = if (own.any { it.shiftIds.isEmpty() }) {
-                emptyList()
-            } else {
-                own.flatMap { it.shiftIds }.distinct().sorted()
-            }
+            val all = own.any { it.shiftIds.isEmpty() }
+            val shiftIds = if (all) emptyList() else own.flatMap { it.shiftIds }.distinct().sorted()
             CoordinatedEvent(
                 event,
                 meta.title ?: titles(event),
+                all,
                 shiftIds,
                 meta.startDate?.toString(),
                 meta.location
             )
         }
-        val all = own.any { it.shiftIds.isEmpty() }
-        if (own.isEmpty()) null else CoordinatedEvent(event, titles(event), all,
-            if (all) emptyList() else own.flatMap { it.shiftIds }.distinct().sorted())
     }
 }

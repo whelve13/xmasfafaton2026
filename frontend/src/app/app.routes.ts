@@ -136,10 +136,6 @@ export const routes: Routes = [
 
   // Public routes (no login required)
   {
-    path: 'calendar',
-    loadComponent: () => import('./pages/public-schedule/public-schedule').then(m => m.PublicScheduleComponent),
-  },
-  {
     path: APP_ROUTES.PUBLIC_SCHEDULE,
     loadComponent: () => import('./pages/public-schedule/public-schedule').then(m => m.PublicScheduleComponent),
   },

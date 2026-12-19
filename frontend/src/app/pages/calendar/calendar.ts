@@ -434,9 +434,11 @@ export class CalendarComponent implements OnInit {
           sortTime: startClock ?? '00:00',
           title: coord.title || ev?.details.title || 'Coordinated event',
           subtitle:
-            coord.shiftIds.length > 0
-              ? `${coord.shiftIds.length} shift${coord.shiftIds.length === 1 ? '' : 's'}`
-              : undefined,
+            coord.allShifts
+              ? 'All shifts'
+              : coord.shiftIds.length > 0
+                ? `${coord.shiftIds.length} shift${coord.shiftIds.length === 1 ? '' : 's'}`
+                : undefined,
           timeRange: startClock ?? undefined,
           location: coord.location || ev?.details.location || null,
           description: ev?.details.description ?? null,

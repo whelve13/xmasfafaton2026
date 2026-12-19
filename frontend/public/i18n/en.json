@@ -16,8 +16,7 @@
     "SCAN_PRESENCE": "Scan Attendance",
     "SETTINGS": "Settings",
     "LOGOUT": "Log out",
-    "MODERATOR_DASHBOARD": "Moderator Panel",
-    "CALENDAR": "Calendar"
+    "MODERATOR_DASHBOARD": "Moderator Panel"
   },
   "CALENDAR_PAGE": {
     "TITLE": "My Event Calendar",

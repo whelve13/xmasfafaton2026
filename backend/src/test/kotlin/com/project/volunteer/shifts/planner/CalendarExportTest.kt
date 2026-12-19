@@ -170,6 +170,7 @@ class CalendarExportTest {
 
         val coord = attendanceWithMeta.coordinated("coord")
         assertEquals(1, coord.size)
+        assertFalse(coord.first().allShifts)
         assertEquals("2026-12-18", coord.first().startDate)
         assertEquals("Piața Marii Adunări, nr. 1; cort A", coord.first().location)
     }

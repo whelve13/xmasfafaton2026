@@ -34,6 +34,7 @@ export interface MyEventShifts {
 export interface CoordinatedEvent {
   eventId: string;
   title: string | null;
+  allShifts?: boolean;
   shiftIds: string[];
   startDate?: string | null;
   location?: string | null;
