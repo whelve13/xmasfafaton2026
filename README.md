@@ -1,6 +1,44 @@
-# Volunteer shift planner · hackathon preparation
+# Volunteer · local development
 
-Local source baseline. The original app handles events and enrollment. The shift workflow below is a development plan. The stack has no working one-command launcher yet. The local Angular environment still targets hosted services. Use synthetic data only after isolating a local stack.
+Install Docker Desktop or Docker Engine with Compose v2 and BuildKit. Start Docker, open a terminal in this directory and run
+
+```sh
+docker compose up --build --wait
+```
+
+Open **[Volunteer](http://localhost:4200)** and sign in. Use `localhost` consistently because Keycloak checks the redirect origin. The first build downloads JVM and Node dependencies and can take several minutes. Subsequent starts reuse Docker layers. No host JDK, Node, database, cloud account or .env file required.
+
+| Local login | Existing application role |
+|---|---|
+| ngo@example.test | NGO, create and edit events |
+| moderator@example.test | Moderator, review events |
+| volunteer@example.test | Volunteer, browse and enroll |
+| admin@example.test | Backend administrator |
+
+All four synthetic users start with the development password `Volunteer123!`. Use **NGO** to try creating an event. New sign-ups and password resets send mail to [Mailpit](http://localhost:8025). This inbox is local and ephemeral. Use synthetic data only. This stack binds to loopback, uses HTTP and known demo credentials, and is unsuitable for public deployment.
+
+## Verify and operate
+
+```sh
+docker compose ps
+python3 local/smoke.py
+docker compose logs --tail=100 backend keycloak
+docker compose down
+```
+
+The optional smoke test uses Python 3's standard library. It checks the Angular shell, Mailpit, public GraphQL, anonymous rejection and the Keycloak authorization code flow with PKCE for all four accounts. It checks each identity through the private GraphQL API. If you change a demo password the corresponding test will fail.
+
+MongoDB and uploaded files persist in named volumes after `down`. The local Spring profile seeds missing accounts only. Keycloak imports `local/volunteer-realm.json` on fresh container creation and delegates credentials to Spring. After editing the realm run `docker compose up -d --force-recreate --wait keycloak frontend`. Existing sessions will expire. To stop without removing containers use `docker compose stop`.
+
+## How the services connect
+
+- Nginx serves Angular on port 4200 and forwards /graphql, /graphql/public and /api to Spring on the Compose network. Only bearer credentials pass through the browser proxy.
+- Keycloak on port 8080 uses the custom provider, login theme and flow. Spring validates the browser issuer and fetches signing keys over the internal network. No admin console account is required.
+- Spring uses MongoDB 7.0, a filesystem storage implementation mounted at /data/uploads and Mailpit SMTP. MongoDB 8 refused to start on the Docker Desktop Linux kernel used for development. MongoDB, SMTP and Spring ports stay internal.
+- To override the internal provider password set VOLUNTEER_SERVICE_PASSWORD before startup. Compose supplies the same value to both services.
+- For frontend live reload with the stack running, install Node 24 and pnpm 10, then run `pnpm install --frozen-lockfile`, `pnpm codegen` and `pnpm start` in frontend. Open http://localhost:4201. The dev server proxies requests to the Compose frontend. Production and test environment files still reference hosted systems.
+
+## Source snapshots
 
 | Directory | Upstream snapshot | Responsibility |
 |---|---|---|
@@ -8,14 +46,11 @@ Local source baseline. The original app handles events and enrollment. The shift
 | frontend | [Volunteer_FE](https://github.com/VolunteerPortocale/Volunteer_FE/tree/7beeb6a6f843247596e36ddbd64fa104f5071838) | Angular 21, Apollo, QR scanner |
 | keycloak | [Volunteer_KC](https://github.com/VolunteerPortocale/Volunteer_KC/tree/1a85861086389ad74d89aa5423d009d2b51c6978) | Keycloak 26.7.3, Kotlin provider and theme |
 
-This import starts fresh history. Keep upstream attribution and confirm redistribution rights before publishing. Google client credentials and stored tokens were excluded. Revoke and replace any exposed credentials upstream. Passwords in application.yml now require environment variables, including LOCAL_ACCOUNT_1_PASSWORD through LOCAL_ACCOUNT_4_PASSWORD. Remove unused demo accounts before deployment. Drive still expects mounted files at runtime. The nested backend workflow needs moving and adapting before GitHub Actions will run it.
+The monorepo began with fresh history. Google credential files and stored tokens were excluded. Rotate any exposed upstream credentials before release. Angular code generation reads the backend schemas directly and keeps operations in frontend. The Docker build regenerates the clients before compiling. The nested backend CI workflow still needs adapting for a repository-wide pipeline.
 
-## First integration milestone
+## Hackathon scope
 
-1. Make a local Spring profile with local MongoDB, a file storage stub and outbound mail and reminders disabled. GoogleDriveConfiguration currently opens credentials at bean creation. Replace the dependent storage service too. Seed an event and three event memberships. Keep imported signups separate from login accounts.
-2. Use a reverse proxy for the Angular app, /api, /graphql and /graphql/public. Give the phone and server a consistent reachable Keycloak issuer. Import a local realm, client, redirects, role mappings and provider. Keycloak calls the backend for password checks via KC_BACKEND_URL and service credentials. Avoid circular readiness waits. If time is short, use isolated local demo accounts with server sessions and the same permission checks. Never accept a role from a request header.
-3. Target `docker compose up --build` from a clean clone. Verify readiness, login and refresh on a second device. Keep manual check-in available if camera access fails. Document demo credentials for synthetic accounts only.
-4. Run `pnpm install --frozen-lockfile` and `pnpm codegen` from frontend with pnpm installed. The three codegen configs now read the backend schema directly. Operations stay in frontend. Regenerate and build before merging. The original frontend private schema repeated getFilteredEvents. Generated clients came from upstream and have not been rebuilt.
+The app currently handles events and enrollment. The following shift workflow is planned.
 
 ## Technical acceptance plan
 

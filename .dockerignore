@@ -1,0 +1,13 @@
+**
+!frontend/
+!frontend/**
+!backend/
+!backend/src/
+!backend/src/main/
+!backend/src/main/resources/
+!backend/src/main/resources/graphql/
+!backend/src/main/resources/graphql/**
+**/node_modules
+**/.angular
+**/dist
+**/.env*

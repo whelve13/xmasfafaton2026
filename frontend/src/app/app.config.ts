@@ -9,6 +9,7 @@ import { provideRouter } from '@angular/router';
 import { provideClientHydration, withEventReplay } from '@angular/platform-browser';
 import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
 
+import { environment } from '../environments/environment';
 import { routes } from './app.routes';
 import { graphqlProvider } from './core/api/graphql.provider';
 import { authInterceptor } from './core/api/auth.interceptor';
@@ -54,7 +55,7 @@ export const appConfig: ApplicationConfig = {
     provideAppInitializer(initializeAuthentication),
 
     provideRouter(routes),
-    provideClientHydration(withEventReplay()),
+    ...(environment.production ? [provideClientHydration(withEventReplay())] : []),
     provideHttpClient(withFetch(), withInterceptors([authInterceptor])),
 
     ...graphqlProvider,
