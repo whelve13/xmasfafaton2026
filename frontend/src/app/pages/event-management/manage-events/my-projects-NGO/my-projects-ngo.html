@@ -1,0 +1,135 @@
+<main class="ngo-management-container">
+  <!-- Top Hero & Actions Bar -->
+  <header class="ngo-hero-header">
+    <div class="ngo-hero-content">
+      <div class="ngo-badge">
+        <mat-icon class="badge-icon">business</mat-icon>
+        <span>{{ 'NAV.ORGANIZATIONS' | translate }} &bull; {{ 'MY_PROJECTS_NGO.BADGE_MODULE' | translate }}</span>
+      </div>
+      <h1 class="ngo-page-title">{{ 'MY_PROJECTS_NGO.PAGE_TITLE' | translate }}</h1>
+      <p class="ngo-page-subtitle">
+        {{ 'MY_PROJECTS_NGO.PAGE_SUBTITLE' | translate }}
+      </p>
+    </div>
+  </header>
+
+  @if (isLoading()) {
+    <div class="loading-state">
+      <mat-spinner diameter="44"></mat-spinner>
+      <p class="loading-text">{{ 'MY_PROJECTS_NGO.LOADING' | translate }}</p>
+    </div>
+  } @else {
+    <!-- Metric Statistics Cards Component -->
+    <app-ngo-metrics
+      [totalEvents]="totalProjectsCount()"
+      [activeEvents]="activeProjectsCount()"
+      [completedEvents]="completedProjectsCount()"
+      [totalCapacity]="totalCapacityNeeded()"
+    />
+
+    <!-- Filter & Search Toolbar Component -->
+    <app-ngo-filter-toolbar
+      [searchQuery]="searchQuery()"
+      [selectedStatus]="selectedStatus()"
+      [selectedCategory]="selectedCategory()"
+      (searchChange)="onSearchChange($event)"
+      (statusChange)="onStatusChange($event)"
+      (categoryChange)="onCategoryChange($event)"
+      (clearFilters)="clearFilters()"
+    />
+
+    <!-- Projects Grid -->
+    @if (filteredEvents().length > 0) {
+      <section class="ngo-projects-grid">
+        @for (item of paginatedEvents(); track item.id) {
+          <app-ngo-event-card
+            [event]="item"
+            (edit)="editEvent($event)"
+            (preview)="openPreview($event)"
+          />
+        }
+      </section>
+
+      <!-- Pagination Controls with Arrow Buttons -->
+      @if (totalPages() > 1) {
+        <nav class="pagination-container" aria-label="Events pagination">
+          <div class="pagination-controls">
+            <button
+              type="button"
+              class="pagination-arrow-btn"
+              [disabled]="currentPage() === 0 || isLoading()"
+              (click)="prevPage()"
+              [attr.aria-label]="'HOME_AUTH.PREV_PAGE' | translate"
+              [title]="'HOME_AUTH.PREV_PAGE' | translate"
+            >
+              <mat-icon>chevron_left</mat-icon>
+            </button>
+
+            <div class="pagination-pages">
+              @for (page of visiblePages(); track page) {
+                <button
+                  type="button"
+                  class="pagination-page-btn"
+                  [class.active]="currentPage() === page - 1"
+                  [disabled]="isLoading()"
+                  (click)="goToPage(page - 1)"
+                >
+                  {{ page }}
+                </button>
+              }
+            </div>
+
+            <button
+              type="button"
+              class="pagination-arrow-btn"
+              [disabled]="currentPage() >= totalPages() - 1 || isLoading()"
+              (click)="nextPage()"
+              [attr.aria-label]="'HOME_AUTH.NEXT_PAGE' | translate"
+              [title]="'HOME_AUTH.NEXT_PAGE' | translate"
+            >
+              <mat-icon>chevron_right</mat-icon>
+            </button>
+          </div>
+
+          <span class="pagination-indicator">
+            {{ 'HOME_AUTH.PAGE_INDICATOR' | translate: { current: currentPage() + 1, total: totalPages() } }}
+          </span>
+        </nav>
+      }
+    } @else {
+      <!-- Empty State -->
+      <section class="ngo-empty-state">
+        <div class="empty-icon-wrap">
+          <mat-icon>event_busy</mat-icon>
+        </div>
+        <h3 class="empty-title">{{ 'MY_PROJECTS_NGO.EMPTY.TITLE' | translate }}</h3>
+        <p class="empty-desc">
+          @if (searchQuery() || selectedCategory() !== 'ALL' || selectedStatus() !== 'ALL') {
+            {{ 'MY_PROJECTS_NGO.EMPTY.DESC_FILTERED' | translate }}
+          } @else {
+            {{ 'MY_PROJECTS_NGO.EMPTY.DESC_NO_EVENTS' | translate }}
+          }
+        </p>
+
+        @if (searchQuery() || selectedCategory() !== 'ALL' || selectedStatus() !== 'ALL') {
+          <div class="empty-actions">
+            <button
+              type="button"
+              class="btn-outline"
+              (click)="clearAllSearchAndFilters()"
+            >
+              {{ 'MY_PROJECTS_NGO.EMPTY.RESET_BTN' | translate }}
+            </button>
+          </div>
+        }
+      </section>
+    }
+  }
+
+  <!-- Modal Component: Event Preview -->
+  <app-ngo-event-preview-modal
+    [event]="previewModalEvent()"
+    (close)="closePreview()"
+    (edit)="editEvent($event)"
+  />
+</main>

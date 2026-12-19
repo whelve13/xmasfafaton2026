@@ -1,0 +1,74 @@
+mutation CreateUser($input: CreateUserInput!) {
+  createUser(input: $input) {
+    id
+    firstName
+    lastName
+    email
+    phoneNumber
+    role
+    status
+    createdAt
+  }
+}
+
+mutation ValidateRegistrationOtp($email: String!, $otp: String!) {
+  validateRegistrationOtp(email: $email, otp: $otp) {
+    id
+    email
+    status
+  }
+}
+
+mutation ResendRegistrationOtp($email: String!) {
+  resendRegistrationOtp(email: $email)
+}
+
+query GetLastThreeActiveEvents {
+    getLastThreeActiveEvents {
+        id
+        category
+        storageFolderId
+        status
+        createdAt
+        createdBy
+        lastModifiedAt
+        lastModifiedBy
+        details {
+            title
+            description
+            startTime
+            endTime
+            location
+            nrVolunteers
+            contactPhone
+            contactEmail
+            dressCode
+        }
+        files {
+            id
+            eventId
+            type
+            originalName
+            contentType
+        }
+    }
+}
+
+query GetEventFiles($eventId: String!) {
+  getEventFiles(eventId: $eventId) {
+    id
+    eventId
+    type
+    storageFileId
+    originalName
+    contentType
+    size
+    index
+    createdAt
+  }
+}
+
+query IsEmailRegistered($email: String!) {
+  isEmailRegistered(email: $email)
+}
+

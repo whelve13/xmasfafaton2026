@@ -1,0 +1,460 @@
+<main class="home-auth-container">
+  <!-- 1. Hero & Greeting Section -->
+  <section class="auth-hero-section">
+    <div class="greeting-lead">
+      @if (userNickname()) {
+        {{ 'HOME_AUTH.GREETING' | translate }}, {{ userNickname() }}
+      } @else {
+        {{ 'HOME_AUTH.GREETING' | translate }}
+      }
+    </div>
+    <h1 class="main-title">
+      {{ 'HOME_AUTH.TITLE' | translate }}
+    </h1>
+    <p class="hero-subtitle">
+      {{ 'HOME_AUTH.SUBTITLE' | translate }}
+    </p>
+
+    <!-- Search Input Bar -->
+    <div class="search-bar-wrapper">
+      <mat-icon class="search-icon">search</mat-icon>
+      <input
+        type="text"
+        class="search-input"
+        [placeholder]="'HOME_AUTH.SEARCH_PLACEHOLDER' | translate"
+        [ngModel]="searchQuery()"
+        (ngModelChange)="onSearchChange($event)"
+      />
+      @if (searchQuery()) {
+        <button type="button" class="clear-search-btn" (click)="clearSearch()" aria-label="Clear search">
+          <mat-icon>close</mat-icon>
+        </button>
+      }
+    </div>
+  </section>
+
+  <!-- 2. Recommended Projects Section -->
+  <section class="recommended-section">
+    <!-- Header with Title & Filter Dropdown -->
+    <div class="section-header-row">
+      <div class="section-titles">
+        <h2 class="section-heading">{{ 'HOME_AUTH.RECOMMENDED_TITLE' | translate }}</h2>
+        <p class="section-subheading">{{ 'HOME_AUTH.RECOMMENDED_SUBTITLE' | translate }}</p>
+      </div>
+
+      <!-- Filter Dropdown Button & Menu -->
+      <div class="filter-dropdown-container">
+        <button
+          type="button"
+          class="filter-dropdown-btn"
+          [class.active]="activeFilterCount() > 0"
+          [class.open]="isFilterOpen()"
+          (click)="toggleFilterDropdown()"
+          aria-haspopup="true"
+          [attr.aria-expanded]="isFilterOpen()"
+        >
+          <mat-icon class="filter-icon">tune</mat-icon>
+          <span class="filter-btn-text">{{ 'HOME_AUTH.FILTERS.FILTER_BTN' | translate }}</span>
+          @if (activeFilterCount() > 0) {
+            <span class="filter-badge">{{ activeFilterCount() }}</span>
+          }
+          <mat-icon class="arrow-icon">keyboard_arrow_down</mat-icon>
+        </button>
+
+        @if (isFilterOpen()) {
+          <div class="filter-dropdown-menu" (click)="$event.stopPropagation()">
+            <div class="dropdown-header">
+              <span class="dropdown-title">{{ 'HOME_AUTH.FILTERS.TITLE' | translate }}</span>
+              @if (activeFilterCount() > 0) {
+                <button type="button" class="dropdown-reset-btn" (click)="clearFilters()">
+                  {{ 'HOME_AUTH.FILTERS.RESET_BTN' | translate }}
+                </button>
+              }
+            </div>
+
+            <div class="dropdown-body">
+              <!-- Category Filter Field -->
+              <div class="filter-field-group">
+                <label for="category-filter-select" class="filter-field-label">
+                  <mat-icon>category</mat-icon>
+                  <span>{{ 'HOME_AUTH.FILTERS.CATEGORY_LABEL' | translate }}</span>
+                </label>
+                <div class="custom-select-wrapper">
+                  <select
+                    id="category-filter-select"
+                    class="filter-select"
+                    [ngModel]="selectedCategory()"
+                    (ngModelChange)="setCategory($event)"
+                  >
+                    <option value="ALL">{{ 'HOME_AUTH.FILTERS.ALL_CATEGORIES' | translate }}</option>
+                    @for (cat of availableCategories; track cat) {
+                      <option [value]="cat">
+                        {{ 'PROFILE.TAGLINE_CATEGORY.' + cat | translate }}
+                      </option>
+                    }
+                  </select>
+                  <mat-icon class="select-chevron">expand_more</mat-icon>
+                </div>
+              </div>
+
+              <!-- Status Filter Field -->
+              <div class="filter-field-group">
+                <label for="status-filter-select" class="filter-field-label">
+                  <mat-icon>flag</mat-icon>
+                  <span>{{ 'HOME_AUTH.FILTERS.STATUS_LABEL' | translate }}</span>
+                </label>
+                <div class="custom-select-wrapper">
+                  <select
+                    id="status-filter-select"
+                    class="filter-select"
+                    [ngModel]="selectedStatus()"
+                    (ngModelChange)="setStatus($event)"
+                  >
+                    <option value="ALL">{{ 'HOME_AUTH.FILTERS.ALL_STATUSES' | translate }}</option>
+                    @for (st of availableStatuses; track st) {
+                      <option [value]="st">
+                        {{ 'EVENT_STATUS.' + st | translate }}
+                      </option>
+                    }
+                  </select>
+                  <mat-icon class="select-chevron">expand_more</mat-icon>
+                </div>
+              </div>
+            </div>
+
+            <div class="dropdown-footer">
+              <button
+                type="button"
+                class="btn-primary dropdown-apply-btn"
+                (click)="toggleFilterDropdown()"
+              >
+                {{ 'HOME_AUTH.FILTERS.APPLY_BTN' | translate }}
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Active Filter Chips -->
+    @if (activeFilterCount() > 0) {
+      <div class="active-filter-chips">
+        @if (selectedCategory() !== 'ALL') {
+          <span class="filter-chip">
+            <mat-icon class="chip-icon">category</mat-icon>
+            <span>{{ 'PROFILE.TAGLINE_CATEGORY.' + selectedCategory() | translate }}</span>
+            <button type="button" class="chip-remove-btn" (click)="setCategory('ALL')" aria-label="Remove category filter">
+              <mat-icon>close</mat-icon>
+            </button>
+          </span>
+        }
+        @if (selectedStatus() !== 'ALL') {
+          <span class="filter-chip">
+            <mat-icon class="chip-icon">flag</mat-icon>
+            <span>{{ 'EVENT_STATUS.' + selectedStatus() | translate }}</span>
+            <button type="button" class="chip-remove-btn" (click)="setStatus('ALL')" aria-label="Remove status filter">
+              <mat-icon>close</mat-icon>
+            </button>
+          </span>
+        }
+        <button type="button" class="clear-all-filters-btn" (click)="clearFilters()">
+          {{ 'HOME_AUTH.FILTERS.RESET_BTN' | translate }}
+        </button>
+      </div>
+    }
+
+    <!-- 3. Projects Cards Grid & Pagination -->
+    @if (isLoading() && allProjects().length === 0) {
+      <div class="loading-state-box">
+        <mat-spinner diameter="44"></mat-spinner>
+        <p class="loading-text">{{ 'HOME_AUTH.LOADING' | translate }}</p>
+      </div>
+    } @else if (filteredProjects().length > 0) {
+      <div class="projects-grid" [class.loading-fade]="isLoading()">
+        @for (project of filteredProjects(); track project.id) {
+          <article class="project-auth-card">
+            <!-- Card Image with Overlays -->
+            <div class="card-media">
+              <img
+                [src]="project.imageUrl"
+                [alt]="project.title"
+                class="card-image"
+                loading="lazy"
+              />
+
+              <!-- Category Badge (Top-Left) -->
+              <span class="category-badge">
+                {{ project.categoryTagKey | translate }}
+              </span>
+            </div>
+
+            <!-- Card Body Content -->
+            <div class="card-body">
+              <span class="card-org">{{ project.organization }}</span>
+              <h3 class="card-title">
+                {{ project.title }}
+              </h3>
+              <p class="card-description">
+                {{ project.description }}
+              </p>
+
+              <!-- Meta Info Rows (Points Regarding Event Details) -->
+              <div class="card-meta-list">
+                <div class="meta-item">
+                  <mat-icon class="meta-icon">location_on</mat-icon>
+                  <span class="meta-text">
+                    {{ project.location }}
+                  </span>
+                </div>
+                <div class="meta-item">
+                  <mat-icon class="meta-icon">event</mat-icon>
+                  <span class="meta-text">{{ project.date }}</span>
+                </div>
+                <div class="meta-item">
+                  <mat-icon class="meta-icon">people_outline</mat-icon>
+                  <span class="meta-text">{{ project.spotsOccupied }}</span>
+                </div>
+              </div>
+
+              <!-- Action Buttons -->
+              <div class="card-footer">
+                <button
+                  type="button"
+                  class="btn-primary card-action-btn"
+                  (click)="viewProject(project)"
+                >
+                  {{ 'HOME_AUTH.VIEW_PROJECT' | translate }}
+                </button>
+                @if (authService.canManageEvents()) {
+                  <button
+                    type="button"
+                    class="card-footer-edit-btn"
+                    (click)="administerProject(project.id, $event)"
+                    [title]="'HOME_AUTH.ADMINISTER_PROJECT' | translate"
+                    aria-label="Administer event"
+                  >
+                    <mat-icon>manage_accounts</mat-icon>
+                  </button>
+                }
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+
+      <!-- Pagination Controls with Arrow Buttons -->
+      @if (totalPages() > 1) {
+        <nav class="pagination-container" aria-label="Events pagination">
+          <div class="pagination-controls">
+            <button
+              type="button"
+              class="pagination-arrow-btn"
+              [disabled]="currentPage() === 0 || isLoading()"
+              (click)="prevPage()"
+              [attr.aria-label]="'HOME_AUTH.PREV_PAGE' | translate"
+              [title]="'HOME_AUTH.PREV_PAGE' | translate"
+            >
+              <mat-icon>chevron_left</mat-icon>
+            </button>
+
+            <div class="pagination-pages">
+              @for (page of visiblePages(); track page) {
+                <button
+                  type="button"
+                  class="pagination-page-btn"
+                  [class.active]="currentPage() === page - 1"
+                  [disabled]="isLoading()"
+                  (click)="goToPage(page - 1)"
+                >
+                  {{ page }}
+                </button>
+              }
+            </div>
+
+            <button
+              type="button"
+              class="pagination-arrow-btn"
+              [disabled]="currentPage() >= totalPages() - 1 || isLoading()"
+              (click)="nextPage()"
+              [attr.aria-label]="'HOME_AUTH.NEXT_PAGE' | translate"
+              [title]="'HOME_AUTH.NEXT_PAGE' | translate"
+            >
+              <mat-icon>chevron_right</mat-icon>
+            </button>
+          </div>
+
+          <span class="pagination-indicator">
+            {{ 'HOME_AUTH.PAGE_INDICATOR' | translate: { current: currentPage() + 1, total: totalPages() } }}
+          </span>
+        </nav>
+      }
+    } @else {
+      <!-- Empty State -->
+      <div class="empty-state-box">
+        <mat-icon class="empty-icon">search_off</mat-icon>
+        <p class="empty-text">{{ 'HOME_AUTH.NO_PROJECTS_FOUND' | translate }}</p>
+        <button type="button" class="btn-primary" (click)="clearAllSearchAndFilters()">
+          {{ 'HOME_AUTH.RESET_SEARCH' | translate }}
+        </button>
+      </div>
+    }
+  </section>
+
+  <!-- 4. Event Details Modal Dialog -->
+  @if (selectedProjectModal(); as modalProject) {
+    <div class="event-modal-backdrop" (click)="closeModal()">
+      <div class="event-modal-dialog" (click)="$event.stopPropagation()">
+        <button
+          type="button"
+          class="modal-close-btn"
+          (click)="closeModal()"
+          [title]="'HOME_AUTH.MODAL.CLOSE_BTN' | translate"
+          aria-label="Close modal"
+        >
+          <mat-icon>close</mat-icon>
+        </button>
+
+        <div class="modal-header-image">
+          <img
+            [src]="modalProject.imageUrl"
+            [alt]="modalProject.title"
+          />
+          <span class="category-badge">{{ modalProject.categoryTagKey | translate }}</span>
+        </div>
+
+        <div class="modal-content-body">
+          <span class="modal-org-label">{{ modalProject.organization }}</span>
+          <h2 class="modal-event-title">
+            {{ modalProject.title }}
+          </h2>
+
+          <!-- Meta Grid for Event Details -->
+          <div class="modal-meta-grid">
+            <div class="modal-meta-box">
+              <mat-icon>event</mat-icon>
+              <div>
+                <span class="meta-label">{{ 'HOME_AUTH.MODAL.DATE_TIME' | translate }}</span>
+                <span class="meta-val">{{ modalProject.date }}</span>
+              </div>
+            </div>
+
+            <div class="modal-meta-box">
+              <mat-icon>location_on</mat-icon>
+              <div>
+                <span class="meta-label">{{ 'HOME_AUTH.MODAL.LOCATION' | translate }}</span>
+                <span class="meta-val">
+                  {{ modalProject.location }}
+                </span>
+              </div>
+            </div>
+
+            <div class="modal-meta-box">
+              <mat-icon>people_outline</mat-icon>
+              <div>
+                <span class="meta-label">{{ 'HOME_AUTH.MODAL.SPOTS_STATUS' | translate }}</span>
+                <span class="meta-val">{{ modalProject.spotsOccupied }}</span>
+              </div>
+            </div>
+
+            <div class="modal-meta-box">
+              <mat-icon>corporate_fare</mat-icon>
+              <div>
+                <span class="meta-label">{{ 'HOME_AUTH.MODAL.ORGANIZER' | translate }}</span>
+                <span class="meta-val">{{ modalProject.organization }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Description Section -->
+          <div class="modal-desc-section">
+            <h4>{{ 'HOME_AUTH.MODAL.ABOUT_EVENT' | translate }}</h4>
+            <p>{{ modalProject.description }}</p>
+          </div>
+
+          <!-- Contact Row if available -->
+          @if (modalProject.email || modalProject.phone) {
+            <div class="modal-contact-row">
+              <span class="contact-lbl">{{ 'HOME_AUTH.MODAL.CONTACT' | translate }}</span>
+              <div class="contact-badges">
+                @if (modalProject.email) {
+                  <span class="contact-pill"><mat-icon>email</mat-icon> {{ modalProject.email }}</span>
+                }
+                @if (modalProject.phone) {
+                  <span class="contact-pill"><mat-icon>phone</mat-icon> {{ modalProject.phone }}</span>
+                }
+              </div>
+            </div>
+          }
+
+          <!-- Error Alert Banner -->
+          @if (enrollmentErrorKey()) {
+            <div class="error-banner">
+              <mat-icon>error_outline</mat-icon>
+              <span>{{ enrollmentErrorKey()! | translate }}</span>
+            </div>
+          }
+
+          <!-- Applied Success Alert Banner -->
+          @if (isApplied(modalProject.id)) {
+            <div class="applied-banner">
+              <mat-icon>check_circle</mat-icon>
+              <span>{{ 'HOME_AUTH.MODAL.APPLIED_SUCCESS' | translate }}</span>
+            </div>
+          }
+
+          <!-- Modal Actions Footer -->
+          <div class="modal-actions-footer">
+            <button type="button" class="btn-outline modal-cancel-btn" (click)="closeModal()">
+              {{ 'HOME_AUTH.MODAL.CLOSE_BTN' | translate }}
+            </button>
+
+            @if (isVolunteer()) {
+              @if (isApplied(modalProject.id)) {
+                <button
+                  type="button"
+                  class="modal-unenroll-btn"
+                  [disabled]="isUnenrolling()"
+                  (click)="unenrollFromEvent(modalProject.id)"
+                >
+                  <mat-icon [class.spin]="isUnenrolling()">
+                    {{ isUnenrolling() ? 'sync' : 'event_busy' }}
+                  </mat-icon>
+                  <span>
+                    {{
+                      isUnenrolling()
+                        ? ('HOME_AUTH.MODAL.UNENROLLING' | translate)
+                        : ('HOME_AUTH.MODAL.UNENROLL_BTN' | translate)
+                    }}
+                  </span>
+                </button>
+              } @else {
+                <button
+                  type="button"
+                  class="btn-primary modal-apply-btn"
+                  [disabled]="isEnrolling()"
+                  (click)="applyToEvent(modalProject.id)"
+                >
+                  <mat-icon [class.spin]="isEnrolling()">
+                    {{ isEnrolling() ? 'sync' : 'volunteer_activism' }}
+                  </mat-icon>
+                  <span>
+                    {{
+                      isEnrolling()
+                        ? ('HOME_AUTH.MODAL.ENROLLING' | translate)
+                        : ('HOME_AUTH.MODAL.APPLY_BTN' | translate)
+                    }}
+                  </span>
+                </button>
+              }
+            } @else {
+              <div class="non-volunteer-hint">
+                <mat-icon>info</mat-icon>
+                <span>{{ 'HOME_AUTH.MODAL.VOLUNTEER_ONLY_HINT' | translate }}</span>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</main>

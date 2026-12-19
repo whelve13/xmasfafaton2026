@@ -1,0 +1,24 @@
+tasks.named("graphqlCodegen") {
+    graphqlSchemaPaths = fileTree("$projectDir/src/main/resources/graphql") {
+        include "**/*.graphqls"
+    }.files.collect { it.absolutePath }
+
+    outputDir = file(layout.buildDirectory.dir("generated/graphql"))
+    packageName = "com.portocale.volunteer.graphql.model"
+    modelNameSuffix = "GQL"
+    generateApis = false
+    modelValidationAnnotation = "@jakarta.validation.constraints.NotNull"
+
+}
+
+sourceSets {
+    main {
+        java {
+            srcDir layout.buildDirectory.dir("generated/graphql")
+        }
+    }
+}
+
+tasks.named("compileKotlin") {
+    dependsOn("graphqlCodegen")
+}
