@@ -34,5 +34,6 @@ enum class ErrorCode(val value: String) {
     E409_002("409-002"),    // StorageConflict
     E409_003("409-003"),    // EventConflict
     E409_004("409-004"),    // EnrollmentConflict
+    E409_005("409-005"),    // Registration awaiting email verification
     E500_001("500-001")     // UserClassCastException
 }

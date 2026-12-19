@@ -24,6 +24,22 @@ describe('Registration recovery', () => {
     });
   });
 
+  it('only shows the code input after signup and uses the submitted email', async () => {
+    const previous = history.state;
+    try {
+      history.replaceState({ registrationEmail: 'ana@example.test' }, '');
+      const fixture = TestBed.createComponent(OtpConfirmationComponent);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      const root: HTMLElement = fixture.nativeElement;
+      expect(root.querySelector('#registrationEmail')?.parentElement?.style.display).toBe('none');
+      expect(root.querySelector('#otpInput')).not.toBeNull();
+      expect(fixture.componentInstance.email()).toBe('ana@example.test');
+    } finally {
+      history.replaceState(previous, '');
+    }
+  });
+
   it('accepts an existing code without a signup response or another email', () => {
     const page = TestBed.createComponent(OtpConfirmationComponent).componentInstance;
     page.ngOnInit();
