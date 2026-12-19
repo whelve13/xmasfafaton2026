@@ -49,7 +49,8 @@ internal class Harness(shifts: String = "intake/demo.csv", spare: Boolean = fals
     val accounts = FakeAccounts(mapOf(
         "coord@example.invalid" to Account("coord", "Coordinator Cleo"),
         "vol@example.invalid" to Account("vol", "Volunteer Val"),
-        "vol2@example.invalid" to Account("vol2", "Volunteer Vic")
+        "vol2@example.invalid" to Account("vol2", "Volunteer Vic"),
+        "vol3@example.invalid" to Account("vol3", "Volunteer Vee")
     ))
     val kit = PlanKit(intake, store)
     val access = PlanAccess(intake, store, accounts, kit)
@@ -59,6 +60,8 @@ internal class Harness(shifts: String = "intake/demo.csv", spare: Boolean = fals
     val attendance = AttendanceService(kit, access, store, { "Demo event" }, clock)
     val publication = PublicationService(kit, access, store, { "Demo event" }, clock)
     val extras = ShiftExtras(kit, access, clock)
+    val observed = mutableListOf<Swap>()
+    val swaps = SwapService(kit, access, { _, swap -> observed += swap }, clock)
 
     fun personId(name: String) = intake.snapshot.people().first { it.displayName == name }.personId
 }

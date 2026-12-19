@@ -29,10 +29,13 @@ data class PlanDocument(
     val publication: Publication? = null,
     val customShifts: List<Shift> = emptyList(),
     val removedShifts: List<String> = emptyList(),
-    val qrSecret: String? = null
+    val qrSecret: String? = null,
+    val swaps: List<Swap> = emptyList(),
+    val swapApproval: Boolean = false
 ) {
     fun toState() = PlanState(
-        planVersion, assignments, attendance, coordinators, links, publication, customShifts, removedShifts, qrSecret
+        planVersion, assignments, attendance, coordinators, links, publication, customShifts, removedShifts, qrSecret,
+        swaps, swapApproval
     )
 }
 
@@ -48,7 +51,7 @@ class MongoPlanStore(private val mongo: MongoTemplate) : PlanStore {
             .set("attendance", next.attendance).set("coordinators", next.coordinators)
             .set("links", next.links).set("publication", next.publication)
             .set("customShifts", next.customShifts).set("removedShifts", next.removedShifts)
-            .set("qrSecret", next.qrSecret)
+            .set("qrSecret", next.qrSecret).set("swaps", next.swaps).set("swapApproval", next.swapApproval)
         try {
             if (mongo.updateFirst(Query(guard), update, PlanDocument::class.java).matchedCount == 0L) stale()
         } catch (_: DuplicateKeyException) {

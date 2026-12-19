@@ -24,7 +24,7 @@ class PlanHttpTest {
     private val mvc = MockMvcBuilders.standaloneSetup(
         PlanController(h.plans, h.shifts), AccessController(h.access),
         AttendanceController(h.attendance, h.publication), ExtrasController(h.extras),
-        MyShiftsController(h.attendance), PublicScheduleController(h.publication)
+        MyShiftsController(h.attendance), PublicScheduleController(h.publication), SwapController(h.swaps)
     ).build()
     private val base = "/api/v1/events/E1/shifts"
 
@@ -95,5 +95,24 @@ class PlanHttpTest {
         assertEquals("S1", mine[0]["shifts"][0]["shift"]["shiftId"].asString())
         assertEquals(0, tree(get("/api/v1/shifts/mine"), "vol2").size())
         assertEquals(401, send(get("/api/v1/shifts/mine")).status)
+    }
+
+    @Test fun swapsOverHttp() {
+        h.access.link("E1", "owner", h.personId("Sam"), LinkRequest("vol@example.invalid"))
+        h.access.link("E1", "owner", h.personId("Rae"), LinkRequest("vol3@example.invalid"))
+        send(post("$base/plan/generate"), "owner")
+        assertEquals(401, send(get("$base/swaps")).status)
+        assertEquals(403, send(get("$base/swaps"), "stranger").status)
+        val offer = sendJson(post("$base/swaps"), "vol", SwapRequest("S1"))
+        assertEquals(200, offer.status)
+        val id = mapper.readTree(offer.contentAsString)["id"].asString()
+        val refused = send(post("$base/swaps/$id/take"), "vol3")
+        assertEquals(409, refused.status)
+        assertEquals("OVERLAP", mapper.readTree(refused.contentAsString)["code"].asString())
+        assertEquals(403, sendJson(put("$base/swaps/settings"), "vol", SwapSettings(true)).status)
+        val approved = sendJson(post("$base/swaps/$id/approve"), "owner", SwapRequest(personId = "p_none"))
+        assertEquals(404, approved.status)
+        val list = send(get("$base/swaps"), "vol3").contentAsString
+        assertFalse(list.contains("example.invalid"))
     }
 }

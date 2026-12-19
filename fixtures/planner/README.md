@@ -28,6 +28,13 @@ Base `/api/v1/events/{eventId}/shifts`, all need a login unless noted.
 | Organizer | `PUT /shift/{shiftId}` `{day, start, end, post, min, max, confirm?}`, `DELETE /shift/{shiftId}?confirm=` | Create, edit or delete a shift. Works after assignments exist. If seats become impossible it answers 409 `WOULD_UNASSIGN` (lists names) until `confirm=true`. Recorded attendance blocks it (`ATTENDANCE_RECORDED`) |
 | Organizer, coordinator | `GET /roster/{shiftId}/replacements`, `POST /roster/{shiftId}/cover` `{personId}` | Quick swap: eligible people, and add one while the absent person keeps their seat and record |
 | Organizer, coordinator | `POST /roster/{shiftId}/scan` `{code}` | QR check-in. The volunteer's `checkInCode` comes from `GET /api/v1/shifts/mine`. Marks present once. Earlier marks are kept |
+| Volunteer (linked), organizer, coordinator | `GET /swaps` | Open offers. Volunteers see first names and `canTake` for themselves. Organizers and coordinators also get `offeredById`/`claimedById` |
+| Volunteer (linked) | `POST /swaps` `{shiftId}` | Offer one of your own seats. Organizer or coordinator in scope may add `personId` to offer for someone. 404 if not seated, 409 `ALREADY_OFFERED`, `ATTENDANCE_RECORDED` |
+| Volunteer (linked) | `POST /swaps/{id}/take` | Take an open offer. Re-checked at save: `NOT_AVAILABLE`, `OVERLAP`, `FULL`, `ALREADY_ASSIGNED`. With approval on it becomes `CLAIMED` (409 `ALREADY_CLAIMED` for the next person) |
+| Organizer, coordinator | `POST /swaps/{id}/approve` `{personId?}` | Approve the claim, or choose any eligible person. The seat changes hands in one save |
+| Organizer, coordinator | `POST /swaps/{id}/reject` | Put a claimed offer back to open |
+| Offerer, organizer, coordinator | `DELETE /swaps/{id}` | Cancel an open or claimed offer |
+| Organizer | `PUT /swaps/settings` `{requireApproval}` | `true`: takes are claims that a coordinator approves. Default `false`: an eligible volunteer takes it directly |
 | Organizer | `GET /hours.csv` | Name, shift, status and minutes per assignment. No contacts. Formula characters are neutralized |
 | Organizer | `GET /hours` | Minutes per person and event total (provisional) |
 | Organizer | `GET`, `POST`, `DELETE /publication` | State, publish or republish (same link), withdraw |
@@ -44,6 +51,8 @@ Send `expectedVersion` (from `plan.version`) to refuse a stale plan with 409 `ST
 - Signup contacts and age exist only in organizer responses of the planner. Event contact fields on public events are the organization's own published contact.
 
 ## Rules
+
+- Quick swaps keep the head count of the shift, so minimum and maximum hold. An offer dies when its seat is removed or attendance is recorded for it. Offers and results are stored in the plan state (`swaps`, `swapApproval`). Features such as notifications can define a `SwapObserver` bean that is called after each saved change.
 
 - Shift edits are stored as an overlay in the plan state (`customShifts`, `removedShifts`), so the intake document is never rewritten and imports keep working.
 - A check-in code is an HMAC of event, shift and person under a per-event secret. It works only for its own shift.
