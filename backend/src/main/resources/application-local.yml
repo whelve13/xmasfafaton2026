@@ -1,0 +1,26 @@
+spring:
+  mongodb:
+    uri: mongodb://mongo:27017/volunteer_local
+    database: volunteer_local
+    username: ""
+    password: ""
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8080/realms/volunteer
+          jwk-set-uri: http://keycloak:8080/realms/volunteer/protocol/openid-connect/certs
+  mail:
+    host: mailpit
+    port: 1025
+    sender: volunteer@example.test
+    username: ""
+    password: ""
+    properties:
+      mail.smtp.auth: false
+      mail.smtp.starttls.enable: false
+users:
+  credentials:
+    - username: keycloak
+      password: ${KC_SERVICE_PASSWORD}
+      roles: ADMIN

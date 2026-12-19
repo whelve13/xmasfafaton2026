@@ -1,0 +1,77 @@
+name: volunteer
+services:
+  mongo:
+    image: mongo:7.0
+    volumes:
+      - database:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "127.0.0.1:8025:8025"
+  backend:
+    build: ./backend
+    environment:
+      SPRING_PROFILES_ACTIVE: local
+      KC_SERVICE_PASSWORD: &servicePassword ${VOLUNTEER_SERVICE_PASSWORD:-compose-local-only}
+    volumes:
+      - uploads:/data/uploads
+    depends_on:
+      mongo:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8081/actuator/health || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+  keycloak:
+    build: ./keycloak
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_DB: dev-file
+      KC_HEALTH_ENABLED: "true"
+      KC_HOSTNAME: http://localhost:8080
+      KC_BACKEND_URL: http://backend:8081
+      KC_BACKEND_USER: keycloak
+      KC_BACKEND_PASSWORD: *servicePassword
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./local/volunteer-realm.json:/opt/keycloak/data/import/volunteer-realm.json:ro
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - bash
+        - -ec
+        - "exec 3<>/dev/tcp/127.0.0.1/8080; printf 'GET /realms/volunteer/.well-known/openid-configuration HTTP/1.0\r\nHost: localhost:8080\r\n\r\n' >&3; read -r line <&3; [[ $$line == *' 200 '* ]]"
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 15s
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    ports:
+      - "127.0.0.1:4200:80"
+    depends_on:
+      keycloak:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+volumes:
+  database:
+  uploads:

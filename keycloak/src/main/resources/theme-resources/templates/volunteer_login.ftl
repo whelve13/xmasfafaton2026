@@ -1,7 +1,7 @@
 <#import "template.ftl" as layout>
 <@layout.registrationLayout displayMessage="<#if messagesPerField.existsError('username','password')??>false<#else>true</#if>" displayInfo=realm.password && realm.registrationAllowed && !registrationDisabled??; section>
     <form novalidate="novalidate" id="vol-form-login" class="vol-login-wrapper"
-          onsubmit="login.disabled = true; return true;" action="${url.loginAction}" method="post">
+          action="${url.loginAction}" method="post">
         <h4 class="vol-subtitle">${msg("volLogin")}</h4>
         <h1 class="vol-title">${msg("volLoginSubtitle")}</h1>
         <div class="vol-column">

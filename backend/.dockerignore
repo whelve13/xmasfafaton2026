@@ -1,1 +1,5 @@
 config/google/
+build/
+.gradle/
+.kotlin/
+.env*
