@@ -13,7 +13,7 @@ import org.springframework.web.multipart.MultipartFile
 import com.google.api.services.drive.model.File as DriveFile
 
 @Service
-@org.springframework.context.annotation.Profile("!local")
+@org.springframework.context.annotation.Profile("!local & !prod")
 class StorageServiceImpl(
     private val drive: Drive
 ) : StorageService {

@@ -20,7 +20,7 @@ import org.springframework.context.annotation.Configuration
 
 @Configuration
 @EnableConfigurationProperties(StorageConfig::class)
-@org.springframework.context.annotation.Profile("!local")
+@org.springframework.context.annotation.Profile("!local & !prod")
 class GoogleDriveConfiguration(
     private val properties: StorageConfig
 ) {

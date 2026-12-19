@@ -16,6 +16,7 @@ RUN /opt/keycloak/bin/kc.sh build
 
 # Stage 3: runtime
 FROM quay.io/keycloak/keycloak:26.7.3
+ENV JAVA_TOOL_OPTIONS="-Xmx350m -XX:+UseSerialGC"
 COPY --from=builder /opt/keycloak/ /opt/keycloak/
 ENTRYPOINT ["/opt/keycloak/bin/kc.sh"]
 CMD ["start", "--optimized"]
