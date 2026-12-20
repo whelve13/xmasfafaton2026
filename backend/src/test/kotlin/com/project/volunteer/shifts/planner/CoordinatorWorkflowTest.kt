@@ -300,6 +300,15 @@ class CoordinatorScopeTest {
         assertEquals("S2", card.nextShift?.shift?.shiftId)
         assertNull(card.nextShift?.date)
     }
+
+    @Test fun dashboardTitleSkipsBlankMetaAndFallsBackToLookup() {
+        planned()
+        h.access.grant("E1", "owner", only("coord", "S2"))
+        val blankMeta = AttendanceService(h.kit, h.access, h.store, { "Winter Fair" }, h.clock,
+            { CalendarEventMeta(title = "  ") })
+        assertEquals("Winter Fair", blankMeta.coordinated("coord").single().title)
+        assertEquals("Winter Fair", blankMeta.capabilities("E1", "coord").title)
+    }
 }
 
 /** A revoke that lands while a write is retrying is honoured by the retry. */

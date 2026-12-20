@@ -80,7 +80,7 @@ class PlannerConfiguration {
     fun shiftService(kit: PlanKit, access: PlanAccess) = ShiftService(kit, access)
 
     private fun titles(events: EventRepository): (String) -> String? =
-        { id -> events.findById(id).map { it.details.title.ro }.orElse(null) }
+        { id -> events.findById(id).map { it.details.title.display() }.orElse(null) }
 
     @Bean
     fun attendanceService(
@@ -94,7 +94,7 @@ class PlannerConfiguration {
         val meta: (String) -> CalendarEventMeta = { id ->
             events.findById(id).map {
                 CalendarEventMeta(
-                    title = it.details.title.ro,
+                    title = it.details.title.display(),
                     startDate = it.details.startTime.atZone(zoneId).toLocalDate(),
                     location = it.details.location
                 )

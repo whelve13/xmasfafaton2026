@@ -1266,7 +1266,8 @@
       "MANAGED_SHIFTS": "Ture gestionate",
       "ATTENDANCE": "Prezență",
       "STAFFING_COVERAGE": "Acoperire",
-      "CHECKED_IN_OF": "{present} din {total}"
+      "CHECKED_IN_OF": "{present} din {total}",
+      "UNTITLED": "Eveniment fără titlu"
     },
     "MY_SHIFTS": {
       "PERSONAL": "Turele mele",
