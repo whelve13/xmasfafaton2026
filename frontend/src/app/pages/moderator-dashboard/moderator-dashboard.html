@@ -10,23 +10,11 @@
     <div class="tab-controls">
       <button
         type="button"
-        class="tab-btn"
-        [class.active]="activeTab() === 'pending'"
-        (click)="activeTab.set('pending')"
+        class="tab-btn active"
       >
         <mat-icon>pending_actions</mat-icon>
         <span>{{ 'MODERATOR_DASHBOARD.TABS.PENDING' | translate }}</span>
         <span class="count-pill">{{ totalEvents() }}</span>
-      </button>
-
-      <button
-        type="button"
-        class="tab-btn"
-        [class.active]="activeTab() === 'scanner'"
-        (click)="activeTab.set('scanner')"
-      >
-        <mat-icon>qr_code_scanner</mat-icon>
-        <span>{{ 'MODERATOR_DASHBOARD.TABS.SCANNER' | translate }}</span>
       </button>
     </div>
   </header>
@@ -61,8 +49,7 @@
     </div>
   }
 
-  @if (activeTab() === 'pending') {
-    <section class="tab-content">
+  <section class="tab-content">
       <div class="toolbar">
         <button type="button" class="refresh-btn" (click)="loadEvents()" [disabled]="isLoading()">
           <mat-icon [class.spin]="isLoading()">refresh</mat-icon>
@@ -119,7 +106,7 @@
                     <span>{{ 'MODERATOR_DASHBOARD.ACTIONS.DETAILS' | translate }}</span>
                   </button>
 
-                  <a class="btn-preview" [routerLink]="routeHelpers.eventVolunteers(item.id)">
+                  <a class="btn-preview" [routerLink]="routeHelpers.eventVolunteers(item.id)" [queryParams]="{ from: 'moderation' }">
                     <mat-icon>groups</mat-icon>
                     <span>{{ 'SHIFT_UI.VOLUNTEERS' | translate }}</span>
                   </a>
@@ -194,15 +181,6 @@
         }
       }
     </section>
-  }
-
-  @if (activeTab() === 'scanner') {
-    <section class="tab-content scanner-tab-wrapper">
-      <div class="scanner-card">
-        <app-qr-scanner></app-qr-scanner>
-      </div>
-    </section>
-  }
 </div>
 
 @if (selectedEvent(); as selected) {

@@ -9,7 +9,6 @@ import { firstValueFrom } from 'rxjs';
 
 import { TranslatePipe } from '../../common/pipes/translate-pipe';
 import { ROUTE_HELPERS } from '../../config/routes.config';
-import { QrScannerComponent } from '../event-management/qr-scanner/qr-scanner.component';
 
 import {
   ApproveEventGQL,
@@ -35,7 +34,6 @@ export type EventItem = GetFilteredEventsQuery['getFilteredEvents']['events'][nu
     MatIconModule,
     MatProgressSpinnerModule,
     TranslatePipe,
-    QrScannerComponent,
   ],
   templateUrl: './moderator-dashboard.html',
   styleUrl: './moderator-dashboard.scss',
@@ -49,7 +47,6 @@ export class ModeratorDashboardComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   readonly EventStatus = EventStatus;
-  readonly activeTab = signal<'pending' | 'scanner'>('pending');
   readonly isLoading = signal<boolean>(true);
   readonly isProcessing = signal<string | null>(null);
   readonly actionError = signal<string | null>(null);

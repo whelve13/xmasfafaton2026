@@ -459,7 +459,7 @@ export class EditEvent {
   }
 
   goBack(): void {
-    this.router.navigate(['/']);
+    this.router.navigate(['/administrare-eveniment']);
   }
 
 }

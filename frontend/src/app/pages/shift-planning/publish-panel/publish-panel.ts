@@ -37,6 +37,7 @@ export class PublishPanelComponent {
   readonly error = signal('');
   readonly copied = signal(false);
   readonly confirmingWithdraw = signal(false);
+  readonly changesExpanded = signal(false);
 
   readonly changes = computed(() => this.publication()?.changes ?? []);
   readonly isActive = computed(() => !!this.publication()?.active && !!this.publication()?.publicId);

@@ -223,12 +223,28 @@ export class PublicScheduleComponent implements OnInit {
     return layoutDayShifts(this.activeDayShifts(), startHour * 60, endHour * 60);
   });
 
+  readonly minSeats = computed(() =>
+    (this.schedule()?.shifts ?? []).reduce((sum, s) => sum + s.min, 0),
+  );
+
+  readonly maxSeats = computed(() =>
+    (this.schedule()?.shifts ?? []).reduce((sum, s) => sum + s.max, 0),
+  );
+
+  readonly requiredFilled = computed(() =>
+    (this.schedule()?.shifts ?? []).reduce((sum, s) => sum + Math.min(s.volunteers.length, s.min), 0),
+  );
+
+  readonly totalAssigned = computed(() =>
+    (this.schedule()?.shifts ?? []).reduce((sum, s) => sum + s.volunteers.length, 0),
+  );
+
   readonly coveragePercent = computed(() => {
-    const totals = this.schedule()?.totals;
-    if (!totals || totals.requiredSeats === 0) {
+    const min = this.minSeats();
+    if (min === 0) {
       return 100;
     }
-    return Math.min(100, Math.round((totals.assignedSeats / totals.requiredSeats) * 100));
+    return Math.min(100, Math.round((this.requiredFilled() / min) * 100));
   });
 
   readonly publishedDateLabel = computed(() => {

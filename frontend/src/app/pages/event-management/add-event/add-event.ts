@@ -92,7 +92,7 @@ export class AddEvent {
   });
 
   goBack(): void {
-    this.router.navigate(['/']);
+    this.router.navigate(['/administrare-eveniment']);
   }
 
   // convert datetime to ISO for backend

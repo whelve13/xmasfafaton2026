@@ -140,6 +140,55 @@ export class IntakePage implements OnInit {
   readonly rosterLoading = signal(false);
   readonly rosterSaving = signal(false);
   readonly rosterMessage = signal('');
+  readonly rosterSearch = signal('');
+  readonly rosterPage = signal(0);
+  readonly rosterShowAll = signal(false);
+  readonly rosterPageSize = 25;
+
+  readonly filteredRosterRows = computed(() => {
+    const query = this.rosterSearch().trim().toLowerCase();
+    return this.savedRoster()
+      .map((row, originalIndex) => ({ row, originalIndex }))
+      .filter(({ row }) => {
+        if (!query) return true;
+        return (
+          row.displayName.toLowerCase().includes(query) ||
+          row.email.toLowerCase().includes(query) ||
+          row.phone.toLowerCase().includes(query) ||
+          row.preferredPost.toLowerCase().includes(query)
+        );
+      });
+  });
+
+  readonly rosterTotalPages = computed(() =>
+    Math.max(1, Math.ceil(this.filteredRosterRows().length / this.rosterPageSize)),
+  );
+
+  readonly pagedRosterRows = computed(() => {
+    const rows = this.filteredRosterRows();
+    if (this.rosterShowAll()) return rows;
+    const page = Math.min(this.rosterPage(), Math.max(0, this.rosterTotalPages() - 1));
+    const start = page * this.rosterPageSize;
+    return rows.slice(start, start + this.rosterPageSize);
+  });
+
+  setRosterSearch(value: string): void {
+    this.rosterSearch.set(value);
+    this.rosterPage.set(0);
+  }
+
+  prevRosterPage(): void {
+    this.rosterPage.update((p) => Math.max(0, p - 1));
+  }
+
+  nextRosterPage(): void {
+    this.rosterPage.update((p) => Math.min(this.rosterTotalPages() - 1, p + 1));
+  }
+
+  toggleRosterShowAll(): void {
+    this.rosterShowAll.update((v) => !v);
+    this.rosterPage.set(0);
+  }
 
   ngOnInit(): void {
     this.loadSavedRoster();
@@ -186,7 +235,6 @@ export class IntakePage implements OnInit {
   addManualVolunteer(): void {
     this.rosterMessage.set('');
     this.savedRoster.update((rows) => [
-      ...rows,
       {
         displayName: '',
         email: '',
@@ -195,7 +243,9 @@ export class IntakePage implements OnInit {
         shirtSize: '',
         notes: '',
       },
+      ...rows,
     ]);
+    this.rosterPage.set(0);
   }
 
   removeManualVolunteer(index: number): void {

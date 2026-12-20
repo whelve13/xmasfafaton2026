@@ -13,4 +13,5 @@ export type AppUserRole = typeof USER_ROLES[keyof typeof USER_ROLES];
 export const EVENT_MANAGEMENT_ROLES: readonly AppUserRole[] = [
   USER_ROLES.NGO,
   USER_ROLES.MODERATOR,
+  USER_ROLES.ADMIN,
 ] as const;

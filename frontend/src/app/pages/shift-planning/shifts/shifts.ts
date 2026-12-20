@@ -77,6 +77,7 @@ export class ShiftsComponent {
   readonly keepManual = signal(true);
   readonly fillOptional = signal(true);
   readonly filter = signal<ShiftFilter>('all');
+  readonly dayFilter = signal<string>('all');
   readonly search = signal('');
   readonly shirtScope = signal<'all' | 'assigned'>('all');
   readonly activeTagFilter = signal<SmartTagId | 'minor' | null>(null);
@@ -94,6 +95,25 @@ export class ShiftsComponent {
   readonly missingSeatsCount = computed(() => this.plan()?.summary.missingSeats ?? 0);
   readonly assignedSeatsCount = computed(() => this.plan()?.summary.assignedSeats ?? 0);
   readonly requiredSeatsCount = computed(() => this.plan()?.summary.requiredSeats ?? 0);
+  readonly minSeatsCount = computed(() =>
+    (this.plan()?.shifts ?? []).reduce((sum, sv) => sum + sv.shift.min, 0),
+  );
+  readonly maxSeatsCount = computed(() =>
+    (this.plan()?.shifts ?? []).reduce((sum, sv) => sum + sv.shift.max, 0),
+  );
+  readonly requiredFilledCount = computed(() =>
+    (this.plan()?.shifts ?? []).reduce((sum, sv) => sum + Math.min(sv.volunteers.length, sv.shift.min), 0),
+  );
+  readonly totalAssignedCount = computed(() =>
+    (this.plan()?.shifts ?? []).reduce((sum, sv) => sum + sv.volunteers.length, 0),
+  );
+  readonly availableDays = computed(() => {
+    const days = new Set<string>();
+    for (const sv of this.plan()?.shifts ?? []) {
+      if (sv.shift.day) days.add(sv.shift.day);
+    }
+    return Array.from(days);
+  });
   readonly unassignedCount = computed(() => this.plan()?.unassigned.length ?? 0);
 
   readonly shiftList = computed(() => (this.plan()?.shifts ?? []).map((sv) => sv.shift));
@@ -147,9 +167,11 @@ export class ShiftsComponent {
 
     const query = this.search().trim().toLowerCase();
     const activeFilter = this.filter();
+    const activeDay = this.dayFilter();
     const tagFilter = this.activeTagFilter();
 
     return current.shifts.filter((sv) => {
+      if (activeDay !== 'all' && sv.shift.day !== activeDay) return false;
       if (activeFilter === 'shortage' && sv.covered) return false;
       if (activeFilter === 'covered' && !sv.covered) return false;
 

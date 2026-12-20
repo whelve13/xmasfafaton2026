@@ -181,7 +181,13 @@
     "COL_SHIRT": "Tricou",
     "COL_NOTES": "Observații",
     "COL_ACTIONS": "Acțiuni",
-    "EMPTY_ROSTER": "Nu există voluntari importați încă. Încărcați fișierele CSV mai sus sau adăugați manual."
+    "EMPTY_ROSTER": "Nu există voluntari importați încă. Încărcați fișierele CSV mai sus sau adăugați manual.",
+    "CHOOSE_FILE": "Alege fișierul",
+    "NO_FILE": "Niciun fișier ales",
+    "LOAD_CSV": "Încarcă și previzualizează CSV",
+    "SEARCH_ROSTER": "Caută după nume, email, telefon sau post…",
+    "SHOW_ALL": "Arată tot",
+    "SHOW_PAGED": "Paginare (25)"
   },
   "TRASH_UI": {
     "TRASH_BTN": "Coș de gunoi",
@@ -1418,5 +1424,8 @@
       "ERR_LOAD": "Lista de acces nu a putut fi încărcată.",
       "ERR_SAVE": "Modificarea nu a putut fi salvată. Încearcă din nou."
     }
+  },
+  "COMMON": {
+    "CLOSE": "Închide"
   }
 }

@@ -181,7 +181,13 @@
     "COL_SHIRT": "Shirt",
     "COL_NOTES": "Notes",
     "COL_ACTIONS": "Actions",
-    "EMPTY_ROSTER": "No volunteers imported yet. Upload CSV files above or add a volunteer manually."
+    "EMPTY_ROSTER": "No volunteers imported yet. Upload CSV files above or add a volunteer manually.",
+    "CHOOSE_FILE": "Choose file",
+    "NO_FILE": "No file selected",
+    "LOAD_CSV": "Load & preview CSV",
+    "SEARCH_ROSTER": "Search by name, email, phone, or post…",
+    "SHOW_ALL": "Show all",
+    "SHOW_PAGED": "Paginate (25)"
   },
   "TRASH_UI": {
     "TRASH_BTN": "Trash",
@@ -1408,5 +1414,8 @@
       "ERR_LOAD": "Could not load who has access.",
       "ERR_SAVE": "Could not save the change. Please try again."
     }
+  },
+  "COMMON": {
+    "CLOSE": "Close"
   }
 }

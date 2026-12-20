@@ -58,11 +58,12 @@
       </div>
 
       <div class="kpi-card">
-        <span class="kpi-label">Seat Coverage</span>
-        <strong class="kpi-value">{{ sched.totals.assignedSeats }} / {{ sched.totals.requiredSeats }}</strong>
+        <span class="kpi-label">Minimum Coverage</span>
+        <strong class="kpi-value">{{ requiredFilled() }} / {{ minSeats() }}</strong>
         <div class="progress-track" aria-hidden="true">
           <div class="progress-fill" [style.width.%]="coveragePercent()"></div>
         </div>
+        <span class="kpi-foot">{{ totalAssigned() }} / {{ maxSeats() }} seats filled</span>
       </div>
 
       <div class="kpi-card" [class.kpi-alert]="sched.totals.missingSeats > 0">
