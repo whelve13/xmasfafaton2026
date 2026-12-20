@@ -1499,5 +1499,30 @@
     "WITHDRAW": "Retrage",
     "WITHDRAW_WARN": "Linkul public va înceta să funcționeze.",
     "CONFIRM_WITHDRAW": "Da, retrage"
+  },
+  "PUBLIC_SCHEDULE": {
+    "BADGE": "Orar public Cluster",
+    "LOOKUP_TITLE": "Deschide orarul evenimentului",
+    "LOOKUP_SUBTITLE": "Introdu ID-ul public primit de la organizator pentru a vedea turele și orele.",
+    "LOOKUP_PLACEHOLDER": "Lipește ID-ul orarului (ex. aB3x9K...)",
+    "VIEW_BTN": "Vezi orarul",
+    "REFRESH": "Reîmprospătează",
+    "REFRESHING": "Se reîmprospătează...",
+    "COPY_LINK": "Copiază linkul",
+    "COPIED": "Link copiat!",
+    "TOTAL_HOURS": "Total ore voluntariat",
+    "MIN_COVERAGE": "Acoperire minimă",
+    "SEATS_FILLED": "locuri ocupate",
+    "OPEN_SHORTAGES": "Locuri lipsă",
+    "ALL_COVERED": "Minim acoperit",
+    "SEATS_NEEDED": "Locuri necesare",
+    "PUBLISHED_SHIFTS": "Ture publicate",
+    "DAY_ONE": "zi",
+    "DAY_OTHER": "zile",
+    "FILTER_ALL": "Toate",
+    "FILTER_SHORTAGE": "Lipsă oameni",
+    "FILTER_COVERED": "Acoperite",
+    "VIEW_CALENDAR": "Calendar",
+    "VIEW_AGENDA": "Agendă"
   }
 }

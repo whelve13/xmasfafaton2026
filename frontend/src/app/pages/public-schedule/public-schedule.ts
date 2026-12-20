@@ -4,6 +4,7 @@ import { Component, computed, inject, OnInit, PLATFORM_ID, signal } from '@angul
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
+import { TranslatePipe } from '../../common/pipes/translate-pipe';
 import { PublicSchedule, PublicScheduleService, PublicShift } from './public-schedule.service';
 
 export type ScheduleViewMode = 'timeline' | 'agenda';
@@ -125,7 +126,7 @@ export function layoutDayShifts(
 @Component({
   selector: 'app-public-schedule',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, TranslatePipe],
   templateUrl: './public-schedule.html',
   styleUrl: './public-schedule.scss',
 })

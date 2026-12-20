@@ -81,9 +81,16 @@ class ShiftExtras(
     }
 
     private fun pickAbsence(plan: Plan, shiftId: String, replacementId: String): String {
-        val mine = plan.replacements.firstOrNull { it.shiftId == shiftId && it.replacementPersonId == replacementId }
+        val mine = plan.replacements.firstOrNull {
+            it.shiftId == shiftId &&
+                it.replacementPersonId == replacementId &&
+                (it.attendance ?: plan.mark(shiftId, it.replacementPersonId))?.status != Status.ABSENT
+        }
         if (mine != null) return mine.replacedPersonId
-        val covered = plan.replacements.filter { it.shiftId == shiftId }.map { it.replacedPersonId }.toSet()
+        val covered = plan.replacements.filter {
+            it.shiftId == shiftId &&
+                (it.attendance ?: plan.mark(shiftId, it.replacementPersonId))?.status != Status.ABSENT
+        }.map { it.replacedPersonId }.toSet()
         val open = plan.seats(shiftId).map { it.personId }.filter {
             plan.mark(shiftId, it)?.status == Status.ABSENT && it !in covered
         }.sorted()

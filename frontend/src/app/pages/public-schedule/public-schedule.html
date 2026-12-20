@@ -2,20 +2,20 @@
   @if (!schedule() && !loading()) {
     <section class="lookup-hero">
       <div class="lookup-card">
-        <span class="cluster-badge">Cluster Public Schedule</span>
-        <h1>Open an Event Schedule</h1>
-        <p>Enter the public schedule ID shared by your event organizer to view shifts, coverage, and volunteer hours.</p>
+        <span class="cluster-badge">{{ 'PUBLIC_SCHEDULE.BADGE' | translate }}</span>
+        <h1>{{ 'PUBLIC_SCHEDULE.LOOKUP_TITLE' | translate }}</h1>
+        <p>{{ 'PUBLIC_SCHEDULE.LOOKUP_SUBTITLE' | translate }}</p>
 
         <form class="lookup-form" (ngSubmit)="loadSchedule()">
           <input
             type="text"
             class="lookup-input"
             name="publicId"
-            placeholder="Paste schedule ID (e.g. aB3x9K...)"
+            [placeholder]="'PUBLIC_SCHEDULE.LOOKUP_PLACEHOLDER' | translate"
             [ngModel]="publicIdInput()"
             (ngModelChange)="publicIdInput.set($event)"
           />
-          <button type="submit" class="btn-primary">View Schedule</button>
+          <button type="submit" class="btn-primary">{{ 'PUBLIC_SCHEDULE.VIEW_BTN' | translate }}</button>
         </form>
 
         @if (errorMessage(); as err) {
@@ -41,10 +41,10 @@
 
       <div class="hero-actions">
         <button type="button" class="hero-btn" [disabled]="refreshing()" (click)="refresh()">
-          {{ refreshing() ? 'Refreshing...' : 'Refresh' }}
+          {{ (refreshing() ? 'PUBLIC_SCHEDULE.REFRESHING' : 'PUBLIC_SCHEDULE.REFRESH') | translate }}
         </button>
         <button type="button" class="hero-btn" (click)="copyPublicLink()">
-          {{ copiedLink() ? 'Link Copied!' : 'Copy Share Link' }}
+          {{ (copiedLink() ? 'PUBLIC_SCHEDULE.COPIED' : 'PUBLIC_SCHEDULE.COPY_LINK') | translate }}
         </button>
       </div>
     </header>
@@ -52,32 +52,32 @@
     <!-- KPI Strip -->
     <section class="kpi-strip" aria-label="Schedule Summary">
       <div class="kpi-card kpi-hours">
-        <span class="kpi-label">Total Volunteer Hours</span>
+        <span class="kpi-label">{{ 'PUBLIC_SCHEDULE.TOTAL_HOURS' | translate }}</span>
         <strong class="kpi-value">{{ sched.totals.workedLabel }}</strong>
-        <span class="kpi-foot">{{ sched.totals.workedMinutes }} min recorded</span>
+        <span class="kpi-foot">{{ sched.totals.workedMinutes }} min</span>
       </div>
 
       <div class="kpi-card">
-        <span class="kpi-label">Minimum Coverage</span>
+        <span class="kpi-label">{{ 'PUBLIC_SCHEDULE.MIN_COVERAGE' | translate }}</span>
         <strong class="kpi-value">{{ requiredFilled() }} / {{ minSeats() }}</strong>
         <div class="progress-track" aria-hidden="true">
           <div class="progress-fill" [style.width.%]="coveragePercent()"></div>
         </div>
-        <span class="kpi-foot">{{ totalAssigned() }} / {{ maxSeats() }} seats filled</span>
+        <span class="kpi-foot">{{ totalAssigned() }} / {{ maxSeats() }} {{ 'PUBLIC_SCHEDULE.SEATS_FILLED' | translate }}</span>
       </div>
 
       <div class="kpi-card" [class.kpi-alert]="sched.totals.missingSeats > 0">
-        <span class="kpi-label">Open Shortages</span>
+        <span class="kpi-label">{{ 'PUBLIC_SCHEDULE.OPEN_SHORTAGES' | translate }}</span>
         <strong class="kpi-value">{{ sched.totals.missingSeats }}</strong>
         <span class="kpi-foot">
-          {{ sched.totals.missingSeats === 0 ? 'All minimums covered' : 'Seats still needed' }}
+          {{ (sched.totals.missingSeats === 0 ? 'PUBLIC_SCHEDULE.ALL_COVERED' : 'PUBLIC_SCHEDULE.SEATS_NEEDED') | translate }}
         </span>
       </div>
 
       <div class="kpi-card">
-        <span class="kpi-label">Published Shifts</span>
+        <span class="kpi-label">{{ 'PUBLIC_SCHEDULE.PUBLISHED_SHIFTS' | translate }}</span>
         <strong class="kpi-value">{{ sched.totals.shifts }}</strong>
-        <span class="kpi-foot">{{ days().length }} {{ days().length === 1 ? 'day' : 'days' }}</span>
+        <span class="kpi-foot">{{ days().length }} {{ (days().length === 1 ? 'PUBLIC_SCHEDULE.DAY_ONE' : 'PUBLIC_SCHEDULE.DAY_OTHER') | translate }}</span>
       </div>
     </section>
 
@@ -109,14 +109,14 @@
         />
 
         <div class="segmented" role="group" aria-label="Coverage filter">
-          <button type="button" [class.active]="coverageFilter() === 'ALL'" (click)="coverageFilter.set('ALL')">All</button>
-          <button type="button" [class.active]="coverageFilter() === 'SHORTAGE'" (click)="coverageFilter.set('SHORTAGE')">Needs Help</button>
-          <button type="button" [class.active]="coverageFilter() === 'COVERED'" (click)="coverageFilter.set('COVERED')">Covered</button>
+          <button type="button" [class.active]="coverageFilter() === 'ALL'" (click)="coverageFilter.set('ALL')">{{ 'PUBLIC_SCHEDULE.FILTER_ALL' | translate }}</button>
+          <button type="button" [class.active]="coverageFilter() === 'SHORTAGE'" (click)="coverageFilter.set('SHORTAGE')">{{ 'PUBLIC_SCHEDULE.FILTER_SHORTAGE' | translate }}</button>
+          <button type="button" [class.active]="coverageFilter() === 'COVERED'" (click)="coverageFilter.set('COVERED')">{{ 'PUBLIC_SCHEDULE.FILTER_COVERED' | translate }}</button>
         </div>
 
         <div class="segmented" role="group" aria-label="View mode">
-          <button type="button" [class.active]="viewMode() === 'timeline'" (click)="viewMode.set('timeline')">Calendar</button>
-          <button type="button" [class.active]="viewMode() === 'agenda'" (click)="viewMode.set('agenda')">Agenda</button>
+          <button type="button" [class.active]="viewMode() === 'timeline'" (click)="viewMode.set('timeline')">{{ 'PUBLIC_SCHEDULE.VIEW_CALENDAR' | translate }}</button>
+          <button type="button" [class.active]="viewMode() === 'agenda'" (click)="viewMode.set('agenda')">{{ 'PUBLIC_SCHEDULE.VIEW_AGENDA' | translate }}</button>
         </div>
       </div>
     </section>
