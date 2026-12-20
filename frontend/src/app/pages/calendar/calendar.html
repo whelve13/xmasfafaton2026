@@ -72,10 +72,10 @@
         <button
           type="button"
           class="alert-close"
-          aria-label="Dismiss"
+          [attr.aria-label]="'COMMON.CLOSE' | translate"
           (click)="icsError.set(null)"
         >
-          ×
+          <mat-icon>close</mat-icon>
         </button>
       </div>
     }
@@ -95,33 +95,38 @@
     } @else {
       <!-- Toolbar: Filters + View Toggle -->
       <section class="calendar-toolbar">
-        <div class="filter-pills" role="group" aria-label="Calendar filters">
+        <div class="filter-pills" role="group" [attr.aria-label]="'CALENDAR_PAGE.TITLE' | translate">
           <button
             type="button"
             class="filter-pill"
             [class.active]="activeFilter() === 'all'"
+            [attr.aria-pressed]="activeFilter() === 'all'"
             (click)="setFilter('all')"
           >
-            {{ 'CALENDAR_PAGE.FILTERS.ALL' | translate }} ({{ allItems().length }})
+            {{ 'CALENDAR_PAGE.FILTERS.ALL' | translate }} ({{ filterCounts().all }})
           </button>
-          <button
-            type="button"
-            class="filter-pill"
-            [class.active]="activeFilter() === 'enrolled'"
-            (click)="setFilter('enrolled')"
-          >
-            <span class="dot dot-enrolled"></span>
-            {{ 'CALENDAR_PAGE.FILTERS.ENROLLED' | translate }}
-          </button>
+          @if (hasEnrolled()) {
+            <button
+              type="button"
+              class="filter-pill"
+              [class.active]="activeFilter() === 'enrolled'"
+              [attr.aria-pressed]="activeFilter() === 'enrolled'"
+              (click)="setFilter('enrolled')"
+            >
+              <span class="dot dot-enrolled" aria-hidden="true"></span>
+              {{ 'CALENDAR_PAGE.FILTERS.ENROLLED' | translate }} ({{ filterCounts().enrolled }})
+            </button>
+          }
           @if (hasShifts()) {
             <button
               type="button"
               class="filter-pill"
               [class.active]="activeFilter() === 'shift'"
+              [attr.aria-pressed]="activeFilter() === 'shift'"
               (click)="setFilter('shift')"
             >
-              <span class="dot dot-shift"></span>
-              {{ 'CALENDAR_PAGE.FILTERS.SHIFTS' | translate }}
+              <span class="dot dot-shift" aria-hidden="true"></span>
+              {{ 'CALENDAR_PAGE.FILTERS.SHIFTS' | translate }} ({{ filterCounts().shift }})
             </button>
           }
           @if (hasCoordinated()) {
@@ -129,10 +134,11 @@
               type="button"
               class="filter-pill"
               [class.active]="activeFilter() === 'coordinated'"
+              [attr.aria-pressed]="activeFilter() === 'coordinated'"
               (click)="setFilter('coordinated')"
             >
-              <span class="dot dot-coordinated"></span>
-              {{ 'CALENDAR_PAGE.FILTERS.COORDINATED' | translate }}
+              <span class="dot dot-coordinated" aria-hidden="true"></span>
+              {{ 'CALENDAR_PAGE.FILTERS.COORDINATED' | translate }} ({{ filterCounts().coordinated }})
             </button>
           }
           @if (hasOrganized()) {
@@ -140,19 +146,21 @@
               type="button"
               class="filter-pill"
               [class.active]="activeFilter() === 'organized'"
+              [attr.aria-pressed]="activeFilter() === 'organized'"
               (click)="setFilter('organized')"
             >
-              <span class="dot dot-organized"></span>
-              {{ 'CALENDAR_PAGE.FILTERS.ORGANIZED' | translate }}
+              <span class="dot dot-organized" aria-hidden="true"></span>
+              {{ 'CALENDAR_PAGE.FILTERS.ORGANIZED' | translate }} ({{ filterCounts().organized }})
             </button>
           }
         </div>
 
-        <div class="view-toggle" role="group" aria-label="Calendar view mode">
+        <div class="view-toggle" role="group" [attr.aria-label]="'CALENDAR_PAGE.VIEW_MONTH' | translate">
           <button
             type="button"
             class="view-btn"
             [class.active]="viewMode() === 'month'"
+            [attr.aria-pressed]="viewMode() === 'month'"
             (click)="setViewMode('month')"
           >
             <mat-icon>calendar_view_month</mat-icon>
@@ -162,6 +170,7 @@
             type="button"
             class="view-btn"
             [class.active]="viewMode() === 'agenda'"
+            [attr.aria-pressed]="viewMode() === 'agenda'"
             (click)="setViewMode('agenda')"
           >
             <mat-icon>view_agenda</mat-icon>
@@ -170,10 +179,181 @@
         </div>
       </section>
 
+      <ng-template #detailCard let-item>
+        @let sched = scheduleOf(item);
+        @let stats = quickStats(item);
+        <article
+          class="detail-card"
+          [attr.data-accent]="cardAccentKind(item)"
+          [class.highlighted]="selectedItemId() === item.id"
+        >
+          <div class="detail-badges">
+            @for (role of item.roles; track role) {
+              <span class="role-badge" [attr.data-role]="role">
+                <mat-icon aria-hidden="true">{{ roleIcon(role) }}</mat-icon>
+                <span>{{ roleBadgeKey(role) | translate }}</span>
+              </span>
+            }
+          </div>
+
+          <h3 class="detail-title">{{ displayTitle(item) }}</h3>
+
+          @if (item.kind === 'shift' && item.subtitle) {
+            <p class="detail-shift-post">{{ item.subtitle }}</p>
+          }
+
+          <dl class="detail-meta-list">
+            @if (item.category) {
+              <div class="meta-line">
+                <mat-icon aria-hidden="true">category</mat-icon>
+                <dt class="meta-label">{{ 'CALENDAR_PAGE.CATEGORY' | translate }}:</dt>
+                <dd class="meta-value">{{ categoryText(item.category) }}</dd>
+              </div>
+            }
+
+            @if (sched.label) {
+              <div class="meta-line">
+                <mat-icon aria-hidden="true">schedule</mat-icon>
+                <dt class="meta-label">{{ 'CALENDAR_PAGE.DATE' | translate }}:</dt>
+                <dd class="meta-value">{{ sched.label }}</dd>
+              </div>
+            }
+
+            @if (sched.hasInvalidEndDate) {
+              <div class="meta-warning" role="status">
+                <mat-icon aria-hidden="true">warning_amber</mat-icon>
+                <span>{{ 'CALENDAR_PAGE.SCHEDULE.INVALID_END_DATE' | translate }}</span>
+              </div>
+            }
+
+            @if (item.location) {
+              <div class="meta-line">
+                <mat-icon aria-hidden="true">location_on</mat-icon>
+                <dt class="meta-label">{{ 'CALENDAR_PAGE.LOCATION' | translate }}:</dt>
+                <dd class="meta-value">{{ item.location }}</dd>
+              </div>
+            }
+
+            @if (item.kind === 'shift' && item.shiftStatus) {
+              @if (statusText(item.shiftStatus); as st) {
+                <div class="meta-line">
+                  <mat-icon aria-hidden="true">info_outline</mat-icon>
+                  <dd class="meta-value status-inline">{{ st }}</dd>
+                </div>
+              }
+            }
+
+            @if (item.checkInCode) {
+              <div class="meta-line code-line">
+                <mat-icon aria-hidden="true">qr_code_2</mat-icon>
+                <dt class="meta-label">{{ 'CALENDAR_PAGE.CHECKIN_CODE' | translate }}:</dt>
+                <dd class="meta-value"><code>{{ item.checkInCode }}</code></dd>
+              </div>
+            }
+          </dl>
+
+          @if (item.description) {
+            <p class="detail-desc">{{ item.description }}</p>
+          }
+
+          @if (item.coordinator; as coord) {
+            <div class="coord-scope-box" [class.scope-empty]="!coord.hasValidScope">
+              <div class="coord-scope-line">
+                <mat-icon aria-hidden="true">
+                  {{ coord.hasValidScope ? 'verified_user' : 'block' }}
+                </mat-icon>
+                <span>{{ scopeText(coord) }}</span>
+              </div>
+
+              @if (stats) {
+                <div class="coord-quick-stats">
+                  @if (stats.nextShiftPost && stats.nextShiftTime) {
+                    <div class="quick-stat-row">
+                      <span class="quick-stat-label">{{ 'CALENDAR_PAGE.COORD_INFO.NEXT_SHIFT' | translate }}</span>
+                      <span class="quick-stat-value">
+                        @if (stats.nextShiftDate) { {{ stats.nextShiftDate }} · }{{ stats.nextShiftTime }} · {{ stats.nextShiftPost }}
+                      </span>
+                    </div>
+                  }
+                  <div class="quick-stat-grid">
+                    <div class="quick-stat-item">
+                      <span class="quick-stat-label">{{ 'CALENDAR_PAGE.COORD_INFO.PLANNED_COVERAGE' | translate }}</span>
+                      <strong class="quick-stat-num">{{ stats.plannedAssigned }}/{{ stats.plannedRequired }}</strong>
+                    </div>
+                    <div class="quick-stat-item">
+                      <span class="quick-stat-label">{{ 'CALENDAR_PAGE.COORD_INFO.CONFIRMED_ATTENDANCE' | translate }}</span>
+                      <strong class="quick-stat-num">{{ stats.confirmedArrived }}/{{ stats.plannedRequired }}</strong>
+                    </div>
+                  </div>
+                  @if (stats.missingPeople > 0) {
+                    <div class="coord-shortage-note" role="status">
+                      <mat-icon aria-hidden="true">warning_amber</mat-icon>
+                      <span>{{ missingVolunteersText(stats.missingPeople) }}</span>
+                    </div>
+                  } @else {
+                    <div class="coord-covered-note">
+                      <mat-icon aria-hidden="true">check_circle</mat-icon>
+                      <span>{{ 'CALENDAR_PAGE.COORD_INFO.ALL_COVERED' | translate }}</span>
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+          }
+
+          <div class="detail-actions">
+            @if (item.checkInRouteLink) {
+              <a [routerLink]="item.checkInRouteLink" class="cal-btn cal-btn-primary cal-btn-sm">
+                <mat-icon>qr_code_scanner</mat-icon>
+                <span>{{ 'CALENDAR_PAGE.OPEN_CHECK_IN' | translate }}</span>
+              </a>
+            }
+
+            @if (item.eventRouteLink) {
+              <a
+                [routerLink]="item.eventRouteLink"
+                class="cal-btn cal-btn-sm"
+                [class.cal-btn-outline]="!!item.checkInRouteLink"
+                [class.cal-btn-ghost]="!item.checkInRouteLink"
+              >
+                <mat-icon>{{ item.kind === 'shift' ? 'badge' : 'open_in_new' }}</mat-icon>
+                <span>
+                  {{
+                    (item.kind === 'shift'
+                      ? 'CALENDAR_PAGE.MY_SHIFTS'
+                      : item.roles.includes('organized') && !item.roles.includes('enrolled')
+                        ? 'CALENDAR_PAGE.MANAGE_SHIFTS'
+                        : 'CALENDAR_PAGE.VIEW_EVENT') | translate
+                  }}
+                </span>
+              </a>
+            }
+
+            @if (item.canDownloadIcs) {
+              <button
+                type="button"
+                class="cal-btn cal-btn-soft cal-btn-sm"
+                [disabled]="downloadingKey() !== null"
+                (click)="downloadIcs(item.eventId, item.shiftId)"
+              >
+                <mat-icon>
+                  {{
+                    isDownloading(item.shiftId ? item.eventId + ':' + item.shiftId : 'event:' + item.eventId)
+                      ? 'sync'
+                      : 'event'
+                  }}
+                </mat-icon>
+                <span>{{ 'CALENDAR_PAGE.ADD_ICS' | translate }}</span>
+              </button>
+            }
+          </div>
+        </article>
+      </ng-template>
+
       @if (viewMode() === 'month') {
         <div class="calendar-workspace">
           <!-- Month Calendar Frame -->
-          <section class="calendar-frame" aria-label="Monthly calendar">
+          <section class="calendar-frame" [attr.aria-label]="'CALENDAR_PAGE.VIEW_MONTH' | translate">
             <div class="month-nav">
               <h2 class="month-title">{{ monthTitle() }}</h2>
               <div class="month-controls">
@@ -226,18 +406,24 @@
 
                   <div class="day-chips">
                     @for (item of cell.items.slice(0, 3); track item.id) {
+                      @let chipSched = scheduleOf(item);
                       <span
                         class="day-chip"
-                        [attr.data-kind]="item.kind"
+                        [attr.data-accent]="cardAccentKind(item)"
                         [class.highlighted]="selectedItemId() === item.id"
                         (click)="selectChip(item, $event)"
-                        [title]="item.title + (item.subtitle ? ' — ' + item.subtitle : '')"
+                        [title]="chipTitle(item)"
                       >
-                        @if (item.timeRange) {
-                          <span class="chip-time">{{ item.timeRange.split('–')[0] }}</span>
+                        <span class="chip-dots" aria-hidden="true">
+                          @for (role of item.roles; track role) {
+                            <span class="chip-dot" [attr.data-role]="role"></span>
+                          }
+                        </span>
+                        @if (chipSched.startClock) {
+                          <span class="chip-time">{{ chipSched.startClock }}</span>
                         }
                         <span class="chip-text">
-                          {{ item.kind === 'shift' && item.subtitle ? item.subtitle : item.title }}
+                          {{ item.kind === 'shift' && item.subtitle ? item.subtitle : displayTitle(item) }}
                         </span>
                       </span>
                     }
@@ -268,76 +454,10 @@
               } @else {
                 <div class="detail-list">
                   @for (item of selectedDayItems(); track item.id) {
-                    <article
-                      class="detail-card"
-                      [attr.data-kind]="item.kind"
-                      [class.highlighted]="selectedItemId() === item.id"
-                    >
-                      <div class="detail-card-top">
-                        <span class="kind-pill" [attr.data-kind]="item.kind">
-                          {{ 'CALENDAR_PAGE.KINDS.' + item.kind.toUpperCase() | translate }}
-                        </span>
-                        <span class="status-tag">{{ item.statusLabel }}</span>
-                      </div>
-
-                      <h3 class="detail-title">{{ item.title }}</h3>
-                      @if (item.subtitle || item.subtitleKey) {
-                        <p class="detail-subtitle">
-                          {{ item.subtitleKey ? (item.subtitleKey | translate) : item.subtitle }}
-                        </p>
-                      }
-
-                      <div class="detail-meta">
-                        @if (item.timeRange) {
-                          <div class="meta-line">
-                            <mat-icon>schedule</mat-icon>
-                            <span>{{ item.timeRange }}</span>
-                          </div>
-                        }
-                        @if (item.location) {
-                          <div class="meta-line">
-                            <mat-icon>location_on</mat-icon>
-                            <span>{{ item.location }}</span>
-                          </div>
-                        }
-                        @if (item.checkInCode) {
-                          <div class="meta-line code-line">
-                            <mat-icon>qr_code_2</mat-icon>
-                            <span>{{ 'CALENDAR_PAGE.CHECKIN_CODE' | translate }}: <code>{{ item.checkInCode }}</code></span>
-                          </div>
-                        }
-                      </div>
-
-                      @if (item.description) {
-                        <p class="detail-desc">{{ item.description }}</p>
-                      }
-
-                      <div class="detail-actions">
-                        @if (item.canDownloadIcs) {
-                          <button
-                            type="button"
-                            class="cal-btn cal-btn-soft cal-btn-sm"
-                            [disabled]="downloadingKey() !== null"
-                            (click)="downloadIcs(item.eventId, item.shiftId)"
-                          >
-                            <mat-icon>
-                              {{
-                                isDownloading(item.shiftId ? item.eventId + ':' + item.shiftId : 'event:' + item.eventId)
-                                  ? 'sync'
-                                  : 'event'
-                              }}
-                            </mat-icon>
-                            <span>{{ 'CALENDAR_PAGE.ADD_ICS' | translate }}</span>
-                          </button>
-                        }
-                        @if (item.routeLink) {
-                          <a [routerLink]="item.routeLink" class="cal-btn cal-btn-ghost cal-btn-sm">
-                            <mat-icon>open_in_new</mat-icon>
-                            <span>{{ 'CALENDAR_PAGE.OPEN_EVENT' | translate }}</span>
-                          </a>
-                        }
-                      </div>
-                    </article>
+                    <ng-container
+                      [ngTemplateOutlet]="detailCard"
+                      [ngTemplateOutletContext]="{ $implicit: item }"
+                    />
                   }
                 </div>
               }
@@ -354,18 +474,16 @@
                         class="upcoming-row"
                         (click)="jumpToDate(item.dateKey!, item.id)"
                       >
-                        <span class="dot" [attr.data-kind]="item.kind"></span>
+                        <span class="upcoming-dots" aria-hidden="true">
+                          @for (role of item.roles; track role) {
+                            <span class="dot" [attr.data-role]="role"></span>
+                          }
+                        </span>
                         <div class="upcoming-text">
-                          <strong>{{ item.title }}</strong>
-                          <span>
-                            {{ formatShortDate(item.dateKey) }}
-                            @if (item.timeRange) { · {{ item.timeRange }} }
-                            @if (item.subtitle || item.subtitleKey) {
-                              · {{ item.subtitleKey ? (item.subtitleKey | translate) : item.subtitle }}
-                            }
-                          </span>
+                          <strong>{{ displayTitle(item) }}</strong>
+                          <span>{{ upcomingMeta(item) }}</span>
                         </div>
-                        <mat-icon>chevron_right</mat-icon>
+                        <mat-icon aria-hidden="true">chevron_right</mat-icon>
                       </button>
                     </li>
                   }
@@ -379,9 +497,11 @@
                 <ul class="unscheduled-list">
                   @for (item of unscheduledItems(); track item.id) {
                     <li class="unscheduled-row">
-                      <strong>{{ item.title }}</strong>
-                      @if (item.subtitle) {
-                        <span>{{ item.subtitle }} @if (item.timeRange) { · {{ item.timeRange }} }</span>
+                      <strong>{{ displayTitle(item) }}</strong>
+                      @if (item.coordinator; as coord) {
+                        <span>{{ scopeShortText(coord) }}</span>
+                      } @else if (item.subtitle) {
+                        <span>{{ item.subtitle }} @if (item.shiftTimeRange) { · {{ item.shiftTimeRange }} }</span>
                       }
                     </li>
                   }
@@ -392,7 +512,7 @@
         </div>
       } @else {
         <!-- Agenda View -->
-        <section class="agenda-list" aria-label="Agenda view">
+        <section class="agenda-list" [attr.aria-label]="'CALENDAR_PAGE.VIEW_AGENDA' | translate">
           @for (group of agendaGroups(); track group.dateKey) {
             <div class="agenda-group" [class.today]="group.isToday">
               <div class="agenda-date-header">
@@ -403,53 +523,10 @@
               </div>
               <div class="agenda-items">
                 @for (item of group.items; track item.id) {
-                  <article class="detail-card" [attr.data-kind]="item.kind">
-                    <div class="detail-card-top">
-                      <span class="kind-pill" [attr.data-kind]="item.kind">
-                        {{ 'CALENDAR_PAGE.KINDS.' + item.kind.toUpperCase() | translate }}
-                      </span>
-                      <span class="status-tag">{{ item.statusLabel }}</span>
-                    </div>
-                    <h3 class="detail-title">{{ item.title }}</h3>
-                    @if (item.subtitle || item.subtitleKey) {
-                      <p class="detail-subtitle">
-                        {{ item.subtitleKey ? (item.subtitleKey | translate) : item.subtitle }}
-                      </p>
-                    }
-                    <div class="detail-meta">
-                      @if (item.timeRange) {
-                        <div class="meta-line">
-                          <mat-icon>schedule</mat-icon>
-                          <span>{{ item.timeRange }}</span>
-                        </div>
-                      }
-                      @if (item.location) {
-                        <div class="meta-line">
-                          <mat-icon>location_on</mat-icon>
-                          <span>{{ item.location }}</span>
-                        </div>
-                      }
-                    </div>
-                    <div class="detail-actions">
-                      @if (item.canDownloadIcs) {
-                        <button
-                          type="button"
-                          class="cal-btn cal-btn-soft cal-btn-sm"
-                          [disabled]="downloadingKey() !== null"
-                          (click)="downloadIcs(item.eventId, item.shiftId)"
-                        >
-                          <mat-icon>event</mat-icon>
-                          <span>{{ 'CALENDAR_PAGE.ADD_ICS' | translate }}</span>
-                        </button>
-                      }
-                      @if (item.routeLink) {
-                        <a [routerLink]="item.routeLink" class="cal-btn cal-btn-ghost cal-btn-sm">
-                          <mat-icon>open_in_new</mat-icon>
-                          <span>{{ 'CALENDAR_PAGE.OPEN_EVENT' | translate }}</span>
-                        </a>
-                      }
-                    </div>
-                  </article>
+                  <ng-container
+                    [ngTemplateOutlet]="detailCard"
+                    [ngTemplateOutletContext]="{ $implicit: item }"
+                  />
                 }
               </div>
             </div>

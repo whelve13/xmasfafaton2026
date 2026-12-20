@@ -31,6 +31,36 @@ export interface MyEventShifts {
   location?: string | null;
 }
 
+export interface CoordinatedShift {
+  shiftId: string;
+  day: string;
+  start: string;
+  end: string;
+  post: string;
+  min: number;
+  max: number;
+}
+
+export interface CoordinatedCoverageSummary {
+  shifts: number;
+  understaffedShifts: number;
+  missingPeople: number;
+  assigned: number;
+  present: number;
+  late: number;
+  absent: number;
+  pending: number;
+  expectedStaffing?: number;
+  replacements?: number;
+}
+
+export interface CoordinatedNextShift {
+  shift: CoordinatedShift;
+  date: string | null;
+  assigned: number;
+  missing: number;
+}
+
 export interface CoordinatedEvent {
   eventId: string;
   title: string | null;
@@ -38,6 +68,10 @@ export interface CoordinatedEvent {
   shiftIds: string[];
   startDate?: string | null;
   location?: string | null;
+  planReady?: boolean;
+  shiftCount?: number;
+  nextShift?: CoordinatedNextShift | null;
+  coverage?: CoordinatedCoverageSummary | null;
 }
 
 export function extractIcsFileName(
