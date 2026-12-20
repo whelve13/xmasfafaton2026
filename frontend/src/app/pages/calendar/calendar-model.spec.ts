@@ -12,6 +12,16 @@ import {
   statusTranslationKey,
 } from './calendar-model';
 
+it('compares a date-only end against the start day in Chisinau', () => {
+  const warning = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+  try {
+    const range = formatEventSchedule('2026-12-31T23:00:00Z', '2026-12-31', 'ro-RO', EVENT_TIME_ZONE, 'test');
+    expect(range.hasInvalidEndDate).toBe(true);
+  } finally {
+    warning.mockRestore();
+  }
+});
+
 function makeEvent(id: string, title: string, startTime: string, endTime: string | null = null): GraphQlEvent {
   return {
     id,

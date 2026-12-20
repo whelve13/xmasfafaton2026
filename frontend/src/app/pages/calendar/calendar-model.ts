@@ -271,13 +271,10 @@ export function formatEventSchedule(
   if (hasEndInput && (!end || !end.dateKey || !end.date || !start.date)) {
     invalidEnd = true;
   } else if (end?.date && start.date) {
-    const endMs = end.isDateOnly && !start.isDateOnly
-      ? Date.parse(`${end.dateKey}T23:59:59Z`)
-      : end.date.getTime();
-    if (end.isDateOnly && start.isDateOnly) {
+    if (end.isDateOnly || start.isDateOnly) {
       invalidEnd = end.dateKey! < start.dateKey;
     } else {
-      invalidEnd = endMs < start.date.getTime();
+      invalidEnd = end.date.getTime() < start.date.getTime();
     }
   }
 

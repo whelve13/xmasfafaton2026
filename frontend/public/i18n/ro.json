@@ -149,6 +149,7 @@
       "DRAFT": "Ciornă"
     },
     "ERRORS": {
+      "PARTIAL": "O parte din calendar nu s-a încărcat. Reîncearcă pentru a vedea toate datele.",
       "LOAD_FAILED": "Nu s-a putut încărca calendarul tău. Te rugăm să încerci din nou.",
       "ICS_EMPTY": "Fișierul calendar a fost gol. Te rugăm să încerci din nou.",
       "ICS_MISSING_DATE": "Acest eveniment nu are o dată de început setată pentru exportul calendar.",

@@ -81,6 +81,7 @@
     }
 
     @if (allItems().length === 0) {
+      @if (!loadError()) {
       <section class="calendar-empty">
         <div class="empty-icon-wrap">
           <mat-icon>event_available</mat-icon>
@@ -92,6 +93,7 @@
           <span>{{ 'MY_PROJECTS_PAGE.EXPLORE_BTN' | translate }}</span>
         </a>
       </section>
+      }
     } @else {
       <!-- Toolbar: Filters + View Toggle -->
       <section class="calendar-toolbar">
@@ -323,7 +325,7 @@
                       ? 'CALENDAR_PAGE.MY_SHIFTS'
                       : item.roles.includes('organized') && !item.roles.includes('enrolled')
                         ? 'CALENDAR_PAGE.MANAGE_SHIFTS'
-                        : 'CALENDAR_PAGE.VIEW_EVENT') | translate
+                        : 'NAV.MY_PROJECTS') | translate
                   }}
                 </span>
               </a>

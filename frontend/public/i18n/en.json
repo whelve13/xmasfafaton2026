@@ -149,6 +149,7 @@
       "DRAFT": "Draft"
     },
     "ERRORS": {
+      "PARTIAL": "Some calendar data could not be loaded. Retry to see all entries.",
       "LOAD_FAILED": "Could not load your event calendar. Please try again.",
       "ICS_EMPTY": "The calendar file was empty. Please try again.",
       "ICS_MISSING_DATE": "This event is missing a start date for calendar export.",

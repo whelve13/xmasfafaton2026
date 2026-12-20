@@ -250,7 +250,7 @@ describe('CalendarComponent', () => {
 
     expect(getEventByIdMock.fetch).toHaveBeenCalledWith({
       variables: { id: 'evt-2' },
-      fetchPolicy: 'cache-first',
+      fetchPolicy: 'network-only',
     });
 
     expect(component.allItems().length).toBe(3);
@@ -342,7 +342,7 @@ describe('CalendarComponent', () => {
     expect(text).toContain('Coordonator');
     expect(text).toContain('Coordonezi toate turele.');
     expect(text).toContain('Deschide check-in');
-    expect(text).toContain('Vezi evenimentul');
+    expect(text).toContain('Proiectele mele');
     expect(text).toContain('2026, 23:51');
     expect(text).toContain('2027, 15:52');
     expect(text).toContain('Mai este necesar un voluntar.');
@@ -481,6 +481,17 @@ describe('CalendarComponent', () => {
       'Ora de încheiere nu este validă',
     );
     warnSpy.mockRestore();
+  });
+
+  it('keeps the chosen day and reports partial failures without hiding personal shifts', async () => {
+    const { component, myShiftsMock } = setup();
+    await component.loadCalendar();
+    component.jumpToDate('2026-12-19');
+    myShiftsMock.getCoordinated.mockReturnValue(throwError(() => new Error('offline')));
+    await component.loadCalendar();
+    expect(component.selectedDateKey()).toBe('2026-12-19');
+    expect(component.loadError()).toContain('O parte din calendar');
+    expect(component.filteredItems().some(item => item.kind === 'shift')).toBe(true);
   });
 
   it('handles loading state and shows error alert when all core calendar APIs fail', async () => {

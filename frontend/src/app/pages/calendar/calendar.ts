@@ -96,17 +96,22 @@ export class CalendarComponent implements OnInit {
   private readonly getEventsCreatedByCurrentUserGQL = inject(GetEventsCreatedByCurrentUserGQL);
   readonly translationService = inject(TranslationService);
 
-  readonly todayKey = toLocalDateKey(new Date());
+  readonly todayKey = extractDateKey(new Date().toISOString())!;
 
   readonly isLoading = signal(false);
-  readonly loadError = signal<string | null>(null);
+  private readonly errorKey = signal<string | null>(null);
+  readonly loadError = computed(() => {
+    const key = this.errorKey();
+    return key ? this.translationService.translate(key) : null;
+  });
+  private loadVersion = 0;
   readonly icsError = signal<string | null>(null);
   readonly downloadingKey = signal<string | null>(null);
 
   readonly viewMode = signal<CalendarViewMode>('month');
   readonly activeFilter = signal<CalendarFilter>('all');
 
-  private readonly now = new Date();
+  private readonly now = parseLocalDateFromKey(this.todayKey)!;
   readonly viewYear = signal(this.now.getFullYear());
   readonly viewMonth = signal(this.now.getMonth());
   readonly selectedDateKey = signal(this.todayKey);
@@ -251,7 +256,8 @@ export class CalendarComponent implements OnInit {
 
   async loadCalendar(): Promise<void> {
     this.isLoading.set(true);
-    this.loadError.set(null);
+    const version = ++this.loadVersion;
+    this.errorKey.set(null);
 
     try {
       const eventsById = new Map<string, GraphQlEvent>();
@@ -269,12 +275,16 @@ export class CalendarComponent implements OnInit {
             : Promise.resolve(null),
         ]);
 
+      if (version !== this.loadVersion) return;
       if (
         allEventsResult.status === 'rejected' &&
         shiftsResult.status === 'rejected' &&
         coordResult.status === 'rejected'
       ) {
-        this.loadError.set(this.translationService.translate('CALENDAR_PAGE.ERRORS.LOAD_FAILED'));
+        this.errorKey.set('CALENDAR_PAGE.ERRORS.LOAD_FAILED');
+      } else if ([enrollmentsResult, allEventsResult, shiftsResult, coordResult, orgEventsResult]
+        .some(result => result.status === 'rejected')) {
+        this.errorKey.set('CALENDAR_PAGE.ERRORS.PARTIAL');
       }
 
       if (allEventsResult.status === 'fulfilled') {
@@ -312,9 +322,10 @@ export class CalendarComponent implements OnInit {
       if (neededIds.size > 0) {
         const fetched = await Promise.allSettled(
           [...neededIds].map((id) =>
-            firstValueFrom(this.getEventByIdGQL.fetch({ variables: { id }, fetchPolicy: 'cache-first' })),
+            firstValueFrom(this.getEventByIdGQL.fetch({ variables: { id }, fetchPolicy: 'network-only' })),
           ),
         );
+        if (version !== this.loadVersion) return;
         for (const res of fetched) {
           if (res.status === 'fulfilled') {
             const ev = res.value.data?.getEventById as GraphQlEvent | undefined;
@@ -331,13 +342,16 @@ export class CalendarComponent implements OnInit {
         eventsById,
       });
 
+      const firstLoad = !this.allItems().length;
       this.allItems.set(items);
       this.ensureValidFilter(items);
-      this.focusRelevantDate(items);
+      if (firstLoad) this.focusRelevantDate(this.filteredItems());
     } catch {
-      this.loadError.set(this.translationService.translate('CALENDAR_PAGE.ERRORS.LOAD_FAILED'));
+      if (version !== this.loadVersion) return;
+      this.allItems.set([]);
+      this.errorKey.set('CALENDAR_PAGE.ERRORS.LOAD_FAILED');
     } finally {
-      this.isLoading.set(false);
+      if (version === this.loadVersion) this.isLoading.set(false);
     }
   }
 
@@ -553,6 +567,7 @@ export class CalendarComponent implements OnInit {
 
   setFilter(filter: CalendarFilter): void {
     this.activeFilter.set(filter);
+    if (!this.itemsByDate().has(this.selectedDateKey())) this.focusRelevantDate(this.filteredItems());
   }
 
   setViewMode(mode: CalendarViewMode): void {
