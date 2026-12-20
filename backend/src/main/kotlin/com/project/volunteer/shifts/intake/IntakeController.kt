@@ -50,6 +50,11 @@ class IntakeController(private val service: ImportService) {
         ResponseEntity.ok().cacheControl(CacheControl.noStore())
             .body(service.currentPeople(eventId, actor(principal)))
 
+    @GetMapping("/imported-shifts")
+    fun importedShifts(@PathVariable eventId: String, principal: java.security.Principal?) =
+        ResponseEntity.ok().cacheControl(CacheControl.noStore())
+            .body(service.currentShifts(eventId, actor(principal)))
+
     @PutMapping("/roster-data", consumes = [MediaType.APPLICATION_JSON_VALUE])
     fun updateRosterData(
         @PathVariable eventId: String,

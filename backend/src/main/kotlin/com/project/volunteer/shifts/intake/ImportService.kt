@@ -120,7 +120,8 @@ private fun rebase(saved: PersonReview, fresh: PersonReview, manualWindows: Bool
 class ImportService(
     private val store: IntakeStore,
     private val clock: Clock = Clock.systemUTC(),
-    private val aiClient: AiAvailabilityClient? = null
+    private val aiClient: AiAvailabilityClient? = null,
+    private val portalSync: PortalEnrollmentSync = PortalEnrollmentSync.NONE
 ) {
     private data class Pending(
         val event: String, val actor: String, val preview: IntakePreview, val manualWindows: Set<String>
@@ -189,6 +190,7 @@ class ImportService(
                 conflict(current)
             }
         }
+        portalSync.sync(event)
         return ImportResult(state.revision + (if (changed) 1 else 0), next.roster().size,
             added, next.skipped.size, preview.shifts.size)
     }
@@ -222,7 +224,13 @@ class ImportService(
 
     fun currentPeople(event: String, actor: String): List<com.project.volunteer.shifts.contracts.Person> {
         store.requireOrganizer(event, actor)
+        portalSync.sync(event)
         return store.read(event).people()
+    }
+
+    fun currentShifts(event: String, actor: String): List<IntakeShift> {
+        store.requireOrganizer(event, actor)
+        return store.read(event).shifts
     }
 
     fun updateRoster(

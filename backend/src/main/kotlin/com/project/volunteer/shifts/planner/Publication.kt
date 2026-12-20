@@ -147,10 +147,17 @@ class PublicationService(
             val mark = replMark ?: state.attendance.firstOrNull { it.shiftId == shiftId && it.personId == personId }
             if (shift == null) 0 else workedMinutes(shift, mark)
         }
+        val liveLabels by lazy {
+            try {
+                safeLabels(kit.load(event).people.values)
+            } catch (_: IntakeError) {
+                emptyMap()
+            }
+        }
         val shifts = p.shifts.sortedWith(compareBy({ it.day }, { it.start }, { it.shiftId })).map { s ->
             val names = allWorked
                 .filter { (shiftId, _) -> shiftId == s.shiftId }
-                .mapNotNull { (_, personId) -> labels[personId] }
+                .map { (_, personId) -> labels[personId] ?: liveLabels[personId] ?: "Volunteer" }
                 .sorted()
             val missing = maxOf(0, s.min - names.size)
             PublicShift(

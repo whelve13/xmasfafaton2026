@@ -215,14 +215,24 @@ export class IntakePage implements OnInit {
     const base = this.base();
     if (!base) return;
     this.http
-      .get<{ shifts?: Array<{ shift: Shift }> }>(base + '/plan')
+      .get<Shift[]>(base + '/imported-shifts')
       .pipe(takeUntilDestroyed(this.destroy))
       .subscribe({
-        next: (plan) => {
-          this.savedShifts.set((plan?.shifts ?? []).map((sv) => sv.shift));
+        next: (list) => {
+          this.savedShifts.set(list ?? []);
         },
         error: () => {
-          this.savedShifts.set([]);
+          this.http
+            .get<{ shifts?: Array<{ shift: Shift }> }>(base + '/plan')
+            .pipe(takeUntilDestroyed(this.destroy))
+            .subscribe({
+              next: (plan) => {
+                this.savedShifts.set((plan?.shifts ?? []).map((sv) => sv.shift));
+              },
+              error: () => {
+                this.savedShifts.set([]);
+              },
+            });
         },
       });
   }

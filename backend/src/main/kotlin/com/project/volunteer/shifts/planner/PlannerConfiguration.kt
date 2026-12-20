@@ -4,6 +4,7 @@ import com.project.volunteer.enrollment.EnrollmentStatus
 import com.project.volunteer.enrollment.repository.EnrollmentRepository
 import com.project.volunteer.event.repository.EventRepository
 import com.project.volunteer.shifts.intake.IntakeStore
+import com.project.volunteer.shifts.intake.PortalEnrollmentSync
 import com.project.volunteer.users.UserRole
 import com.project.volunteer.users.UserStatus
 import com.project.volunteer.users.repository.UserRepository
@@ -63,10 +64,17 @@ class PlannerConfiguration {
         PlanAccess(intake, store, accounts, kit, memberships)
 
     @Bean
-    fun planService(kit: PlanKit, access: PlanAccess) = PlanService(kit, access)
+    fun planService(kit: PlanKit, access: PlanAccess, portalSync: PortalEnrollmentSync) =
+        PlanService(kit, access, portalSync)
 
     @Bean
-    fun shiftExtras(kit: PlanKit, access: PlanAccess) = ShiftExtras(kit, access)
+    fun shiftExtras(
+        kit: PlanKit,
+        access: PlanAccess,
+        enrollments: EnrollmentRepository,
+        users: UserRepository,
+        portalSync: PortalEnrollmentSync
+    ) = ShiftExtras(kit, access, Clock.systemUTC(), enrollments, users, portalSync)
 
     @Bean
     fun shiftService(kit: PlanKit, access: PlanAccess) = ShiftService(kit, access)

@@ -1,6 +1,7 @@
 package com.project.volunteer.shifts.planner
 
 import com.project.volunteer.shifts.contracts.SafePerson
+import com.project.volunteer.shifts.intake.PortalEnrollmentSync
 import com.project.volunteer.shifts.intake.IntakeError
 
 // Request bodies tolerate missing fields: the JSON mapper here does not apply Kotlin defaults, so
@@ -27,9 +28,14 @@ internal fun required(value: String?, name: String): String = value?.trim()?.tak
 private fun refuse(r: Refusal): Nothing = conflict(r.code, r.message)
 
 // Organizer-only planning: generate, view and edit assignments.
-class PlanService(private val kit: PlanKit, private val access: PlanAccess) {
+class PlanService(
+    private val kit: PlanKit,
+    private val access: PlanAccess,
+    private val portalSync: PortalEnrollmentSync = PortalEnrollmentSync.NONE
+) {
     fun view(event: String, actor: String): PlanView {
         access.organizer(event, actor)
+        portalSync.sync(event)
         return planView(kit.load(event), true)
     }
 

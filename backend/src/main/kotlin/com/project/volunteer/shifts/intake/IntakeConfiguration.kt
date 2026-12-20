@@ -1,5 +1,6 @@
 package com.project.volunteer.shifts.intake
 
+import com.project.volunteer.enrollment.repository.EnrollmentRepository
 import com.project.volunteer.event.repository.EventRepository
 import com.project.volunteer.users.repository.UserRepository
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
@@ -32,9 +33,25 @@ class IntakeConfiguration {
     }
 
     @Bean
-    fun importService(store: IntakeStore, aiConfigStore: AiConfigStore, env: Environment): ImportService {
+    fun portalEnrollmentSync(
+        intake: IntakeStore,
+        enrollments: EnrollmentRepository,
+        users: UserRepository
+    ): PortalEnrollmentSync = PortalEnrollmentBridge(intake, enrollments, users)
+
+    @Bean
+    fun importService(
+        store: IntakeStore,
+        aiConfigStore: AiConfigStore,
+        env: Environment,
+        portalSync: PortalEnrollmentSync
+    ): ImportService {
         val timeout = env.getProperty("shifts.ai.timeout-seconds", Long::class.java, DEFAULT_AI_TIMEOUT_SECONDS)
-        return ImportService(store, aiClient = DynamicAiAvailabilityClient(aiConfigStore, timeout))
+        return ImportService(
+            store,
+            aiClient = DynamicAiAvailabilityClient(aiConfigStore, timeout),
+            portalSync = portalSync
+        )
     }
 
     // Until the shared port is available, use the existing verified event owner.
