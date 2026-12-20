@@ -210,7 +210,17 @@
       "REJECT": "Reject",
       "DETAILS": "Details",
       "APPROVE_AND_PUBLISH": "Approve & Publish",
-      "REJECT_EVENT": "Reject Event"
+      "REJECT_EVENT": "Reject Event",
+      "DELETE_FOREVER": "Delete Forever"
+    },
+    "CONFIRM": {
+      "APPROVE_TITLE": "Approve this project?",
+      "APPROVE_DESC": "The project will become public and visible to all volunteers on the platform.",
+      "REJECT_TITLE": "Reject this project?",
+      "REJECT_DESC": "The project will not be published and will be marked as rejected.",
+      "DELETE_TITLE": "Delete this project forever?",
+      "DELETE_DESC": "This action cannot be undone. The project will be permanently removed from the database.",
+      "CANCEL": "Cancel"
     },
     "MODAL": {
       "START_DATE": "Start Date",
@@ -223,11 +233,13 @@
     },
     "ERRORS": {
       "LOAD_FAILED": "Could not load events.",
-      "UPDATE_FAILED": "An error occurred while updating status."
+      "UPDATE_FAILED": "An error occurred while updating status.",
+      "DELETE_FAILED": "Could not delete the event."
     },
     "NOTIFICATIONS": {
       "APPROVED": "Event has been successfully approved and published!",
-      "REJECTED": "Event has been rejected."
+      "REJECTED": "Event has been rejected.",
+      "DELETED": "Event has been permanently deleted."
     },
     "PAGINATION": {
       "PREV": "Previous",
@@ -359,6 +371,12 @@
       "UNENROLL_BTN": "Cancel Enrollment",
       "UNENROLLING": "Cancelling...",
       "VOLUNTEER_ONLY_HINT": "Only users logged in as volunteers can enroll in events.",
+      "FORCE_REMOVE_BTN": "Pull to Moderation",
+      "FORCE_REMOVE_CONFIRM_TITLE": "Pull project back to moderation?",
+      "FORCE_REMOVE_CONFIRM_DESC": "The project will be removed from the public listing and moved back to the moderation panel, where you can approve it again or delete it forever.",
+      "FORCE_REMOVE_CONFIRM_BTN": "Yes, pull back",
+      "FORCE_REMOVE_ERROR": "Could not pull the project back to moderation.",
+      "CANCEL_BTN": "Cancel",
       "ERRORS": {
         "AUTH_REQUIRED": "You must be logged in to enroll.",
         "VOLUNTEER_ONLY": "Only volunteers can enroll in events.",

@@ -5,23 +5,9 @@
         <mat-icon>arrow_back</mat-icon>
         <span>{{ 'ENROLLED_VOLUNTEERS.BACK' | translate }}</span>
       </a>
-
-      @if (isOrganizer()) {
-        <div class="header-actions">
-          <a [routerLink]="shiftImportUrl()" class="btn-base btn-outline action-link">
-            <mat-icon>upload_file</mat-icon>
-            <span>{{ 'SHIFT_UI.IMPORT_CSV' | translate }}</span>
-          </a>
-          <a [routerLink]="shiftPlanUrl()" class="btn-base btn-soft action-link">
-            <mat-icon>calendar_view_week</mat-icon>
-            <span>{{ 'SHIFT_UI.SHIFTS' | translate }}</span>
-          </a>
-        </div>
-      }
     </div>
 
     <div class="title-block">
-      <span class="text-eyebrow">{{ 'ENROLLED_VOLUNTEERS.EYEBROW' | translate }}</span>
       <div class="title-row">
         <h1>{{ 'ENROLLED_VOLUNTEERS.TITLE' | translate }}</h1>
         <button
@@ -43,30 +29,77 @@
 
   @if (errorMessage()) {
     <div class="alert error-alert" role="alert">
-      <mat-icon>error_outline</mat-icon>
-      <span>{{ errorMessage() }}</span>
+      <mat-icon class="alert-icon">error_outline</mat-icon>
+      <span class="alert-text">{{ errorMessage() }}</span>
+      <button
+        type="button"
+        class="alert-close"
+        (click)="dismissError()"
+        [attr.aria-label]="'MY_PROJECTS_NGO.PREVIEW_MODAL.CLOSE_ARIA' | translate"
+      >
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+  }
+
+  @if (successMessage()) {
+    <div class="alert success-alert" role="status">
+      <mat-icon class="alert-icon">check_circle</mat-icon>
+      <span class="alert-text">{{ successMessage() }}</span>
+      <button
+        type="button"
+        class="alert-close"
+        (click)="dismissSuccess()"
+        [attr.aria-label]="'MY_PROJECTS_NGO.PREVIEW_MODAL.CLOSE_ARIA' | translate"
+      >
+        <mat-icon>close</mat-icon>
+      </button>
     </div>
   }
 
   @if (coordinatorNotice()) {
     <div class="alert coord-alert" role="status">
-      <mat-icon>verified_user</mat-icon>
-      <span>{{ coordinatorNotice() }}</span>
+      <mat-icon class="alert-icon">verified_user</mat-icon>
+      <span class="alert-text">{{ coordinatorNotice() }}</span>
+      <button
+        type="button"
+        class="alert-close"
+        (click)="coordinatorNotice.set('')"
+        [attr.aria-label]="'MY_PROJECTS_NGO.PREVIEW_MODAL.CLOSE_ARIA' | translate"
+      >
+        <mat-icon>close</mat-icon>
+      </button>
     </div>
   }
 
   @if (coordinatorState() === 'no-plan') {
     <div class="alert coord-info" role="note">
-      <mat-icon>info</mat-icon>
-      <span>{{ 'COORDINATOR.PAGE.NEEDS_PLAN' | translate }}</span>
+      <mat-icon class="alert-icon">info</mat-icon>
+      <span class="alert-text">{{ 'COORDINATOR.PAGE.NEEDS_PLAN' | translate }}</span>
       <a [routerLink]="shiftPlanUrl()" class="coord-inline-link">{{ 'COORDINATOR.DASHBOARD.SHIFTS' | translate }}</a>
+      <button
+        type="button"
+        class="alert-close"
+        (click)="coordinatorState.set('idle')"
+        [attr.aria-label]="'MY_PROJECTS_NGO.PREVIEW_MODAL.CLOSE_ARIA' | translate"
+      >
+        <mat-icon>close</mat-icon>
+      </button>
     </div>
   } @else if (coordinatorState() === 'error') {
     <div class="alert coord-info" role="alert">
-      <mat-icon>error_outline</mat-icon>
-      <span>{{ 'COORDINATOR.ERROR.LOAD' | translate }}</span>
+      <mat-icon class="alert-icon">error_outline</mat-icon>
+      <span class="alert-text">{{ 'COORDINATOR.ERROR.LOAD' | translate }}</span>
       <button type="button" class="coord-inline-link" (click)="loadCoordinators()">
         {{ 'COORDINATOR.DASHBOARD.RETRY' | translate }}
+      </button>
+      <button
+        type="button"
+        class="alert-close"
+        (click)="coordinatorState.set('idle')"
+        [attr.aria-label]="'MY_PROJECTS_NGO.PREVIEW_MODAL.CLOSE_ARIA' | translate"
+      >
+        <mat-icon>close</mat-icon>
       </button>
     </div>
   }

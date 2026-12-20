@@ -32,16 +32,32 @@
   </header>
 
   @if (actionError()) {
-    <div class="alert-banner">
+    <div class="alert-banner" role="alert">
       <mat-icon>error_outline</mat-icon>
-      <span>{{ actionError()! | translate }}</span>
+      <span class="alert-text">{{ actionError()! | translate }}</span>
+      <button
+        type="button"
+        class="alert-close"
+        (click)="actionError.set(null)"
+        [attr.aria-label]="'MY_PROJECTS_NGO.PREVIEW_MODAL.CLOSE_ARIA' | translate"
+      >
+        <mat-icon>close</mat-icon>
+      </button>
     </div>
   }
 
   @if (successMessage()) {
-    <div class="alert-banner success">
+    <div class="alert-banner success" role="status">
       <mat-icon>check_circle</mat-icon>
-      <span>{{ successMessage()! | translate }}</span>
+      <span class="alert-text">{{ successMessage()! | translate }}</span>
+      <button
+        type="button"
+        class="alert-close"
+        (click)="successMessage.set(null)"
+        [attr.aria-label]="'MY_PROJECTS_NGO.PREVIEW_MODAL.CLOSE_ARIA' | translate"
+      >
+        <mat-icon>close</mat-icon>
+      </button>
     </div>
   }
 
@@ -114,7 +130,7 @@
                     type="button"
                     class="btn-reject"
                     [disabled]="isProcessing() === item.id"
-                    (click)="updateEventStatus(item, EventStatus.Rejected)"
+                    (click)="requestAction(item, 'reject')"
                   >
                     <mat-icon>close</mat-icon>
                     <span>{{ 'MODERATOR_DASHBOARD.ACTIONS.REJECT' | translate }}</span>
@@ -124,7 +140,7 @@
                     type="button"
                     class="btn-approve"
                     [disabled]="isProcessing() === item.id"
-                    (click)="updateEventStatus(item, EventStatus.Published)"
+                    (click)="requestAction(item, 'approve')"
                   >
                     @if (isProcessing() === item.id) {
                       <mat-spinner diameter="18"></mat-spinner>
@@ -134,6 +150,16 @@
                     <span>{{ 'MODERATOR_DASHBOARD.ACTIONS.APPROVE' | translate }}</span>
                   </button>
                 </div>
+
+                <button
+                  type="button"
+                  class="btn-delete-forever"
+                  [disabled]="isProcessing() === item.id"
+                  (click)="requestAction(item, 'delete')"
+                >
+                  <mat-icon>delete_forever</mat-icon>
+                  <span>{{ 'MODERATOR_DASHBOARD.ACTIONS.DELETE_FOREVER' | translate }}</span>
+                </button>
               </div>
             </article>
           }
@@ -268,24 +294,98 @@
       <footer class="modal-footer">
         <button
           type="button"
-          class="btn-reject"
+          class="btn-delete-forever modal-delete-btn"
           [disabled]="isProcessing() === selected.id"
-          (click)="updateEventStatus(selected, EventStatus.Rejected)"
+          (click)="requestAction(selected, 'delete')"
         >
-          <mat-icon>close</mat-icon>
-          <span>{{ 'MODERATOR_DASHBOARD.ACTIONS.REJECT_EVENT' | translate }}</span>
+          <mat-icon>delete_forever</mat-icon>
+          <span>{{ 'MODERATOR_DASHBOARD.ACTIONS.DELETE_FOREVER' | translate }}</span>
+        </button>
+
+        <div class="modal-footer-right">
+          <button
+            type="button"
+            class="btn-reject"
+            [disabled]="isProcessing() === selected.id"
+            (click)="requestAction(selected, 'reject')"
+          >
+            <mat-icon>close</mat-icon>
+            <span>{{ 'MODERATOR_DASHBOARD.ACTIONS.REJECT_EVENT' | translate }}</span>
+          </button>
+
+          <button
+            type="button"
+            class="btn-approve"
+            [disabled]="isProcessing() === selected.id"
+            (click)="requestAction(selected, 'approve')"
+          >
+            <mat-icon>check</mat-icon>
+            <span>{{ 'MODERATOR_DASHBOARD.ACTIONS.APPROVE_AND_PUBLISH' | translate }}</span>
+          </button>
+        </div>
+      </footer>
+    </div>
+  </div>
+}
+
+@if (confirmAction(); as pending) {
+  <div class="confirm-backdrop" (click)="cancelConfirmAction()">
+    <div class="confirm-panel" role="alertdialog" aria-modal="true" (click)="$event.stopPropagation()">
+      <div class="confirm-icon" [class.approve]="pending.type === 'approve'" [class.danger]="pending.type !== 'approve'">
+        <mat-icon>
+          @if (pending.type === 'approve') {
+            check_circle
+          } @else if (pending.type === 'delete') {
+            delete_forever
+          } @else {
+            block
+          }
+        </mat-icon>
+      </div>
+
+      <h3 class="confirm-title">
+        @if (pending.type === 'approve') {
+          {{ 'MODERATOR_DASHBOARD.CONFIRM.APPROVE_TITLE' | translate }}
+        } @else if (pending.type === 'delete') {
+          {{ 'MODERATOR_DASHBOARD.CONFIRM.DELETE_TITLE' | translate }}
+        } @else {
+          {{ 'MODERATOR_DASHBOARD.CONFIRM.REJECT_TITLE' | translate }}
+        }
+      </h3>
+
+      <p class="confirm-event-name">{{ pending.event.details.title }}</p>
+
+      <p class="confirm-desc">
+        @if (pending.type === 'approve') {
+          {{ 'MODERATOR_DASHBOARD.CONFIRM.APPROVE_DESC' | translate }}
+        } @else if (pending.type === 'delete') {
+          {{ 'MODERATOR_DASHBOARD.CONFIRM.DELETE_DESC' | translate }}
+        } @else {
+          {{ 'MODERATOR_DASHBOARD.CONFIRM.REJECT_DESC' | translate }}
+        }
+      </p>
+
+      <div class="confirm-actions">
+        <button type="button" class="confirm-cancel" (click)="cancelConfirmAction()">
+          {{ 'MODERATOR_DASHBOARD.CONFIRM.CANCEL' | translate }}
         </button>
 
         <button
           type="button"
-          class="btn-approve"
-          [disabled]="isProcessing() === selected.id"
-          (click)="updateEventStatus(selected, EventStatus.Published)"
+          class="confirm-submit"
+          [class.approve]="pending.type === 'approve'"
+          [class.danger]="pending.type !== 'approve'"
+          (click)="executeConfirmedAction()"
         >
-          <mat-icon>check</mat-icon>
-          <span>{{ 'MODERATOR_DASHBOARD.ACTIONS.APPROVE_AND_PUBLISH' | translate }}</span>
+          @if (pending.type === 'approve') {
+            {{ 'MODERATOR_DASHBOARD.ACTIONS.APPROVE' | translate }}
+          } @else if (pending.type === 'delete') {
+            {{ 'MODERATOR_DASHBOARD.ACTIONS.DELETE_FOREVER' | translate }}
+          } @else {
+            {{ 'MODERATOR_DASHBOARD.ACTIONS.REJECT' | translate }}
+          }
         </button>
-      </footer>
+      </div>
     </div>
   </div>
 }

@@ -4,7 +4,7 @@ import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
-import { finalize, firstValueFrom } from 'rxjs';
+import { finalize, firstValueFrom, Subscription, timeout } from 'rxjs';
 import {
   CoordinatorGrantDialogComponent,
   GrantTarget,
@@ -64,8 +64,11 @@ export class EnrolledVolunteersComponent {
   readonly volunteers = signal<EnrolledVolunteerView[]>([]);
   readonly loading = signal(false);
   readonly errorMessage = signal('');
+  readonly successMessage = signal('');
   readonly searchQuery = signal('');
   readonly statusFilter = signal<VolunteerStatusFilter>('ALL');
+
+  private activeLoadSub: Subscription | null = null;
 
   readonly isOrganizer = computed(
     () =>
@@ -89,6 +92,7 @@ export class EnrolledVolunteersComponent {
   readonly pausedGrants = computed(() => this.coordinators().filter((c) => c.active === false));
   readonly showRoles = computed(() => this.coordinatorState() === 'ready');
   readonly hasCsvOnly = computed(() => this.volunteers().some((v) => !v.userId));
+  readonly shiftPlanUrl = computed(() => ROUTE_HELPERS.eventShifts(this.eventId()));
   readonly hasEmailColumn = computed(() => this.volunteers().some((v) => Boolean(v.email)));
 
   readonly counts = computed(() => {
@@ -117,8 +121,6 @@ export class EnrolledVolunteersComponent {
     });
   });
 
-  readonly shiftPlanUrl = computed(() => ROUTE_HELPERS.eventShifts(this.eventId()));
-  readonly shiftImportUrl = computed(() => ROUTE_HELPERS.eventImport(this.eventId()));
   readonly backUrl = computed(() =>
     this.authService.hasRole(USER_ROLES.MODERATOR)
       ? ROUTE_HELPERS.moderation()
@@ -144,11 +146,13 @@ export class EnrolledVolunteersComponent {
     const id = this.eventId();
     if (!id) return;
 
+    this.activeLoadSub?.unsubscribe();
     this.loading.set(true);
     this.errorMessage.set('');
-    this.api
+    this.activeLoadSub = this.api
       .getEnrolledVolunteers(id)
       .pipe(
+        timeout(15000),
         takeUntilDestroyed(this.destroyRef),
         finalize(() => this.loading.set(false)),
       )
@@ -156,6 +160,14 @@ export class EnrolledVolunteersComponent {
         next: (rows) => this.volunteers.set(rows),
         error: (err: unknown) => this.errorMessage.set(this.extractErrorMessage(err)),
       });
+  }
+
+  dismissError(): void {
+    this.errorMessage.set('');
+  }
+
+  dismissSuccess(): void {
+    this.successMessage.set('');
   }
 
   /** Coordinator grants and the shift list. Organizers only; the server checks ownership again. */
@@ -270,6 +282,9 @@ export class EnrolledVolunteersComponent {
 
   private extractErrorMessage(err: unknown): string {
     if (err instanceof HttpErrorResponse) {
+      if (err.status === 0) {
+        return this.translationService.translate('ENROLLED_VOLUNTEERS.ERRORS.LOAD_FAILED');
+      }
       const body = err.error as { message?: string } | string | null | undefined;
       if (body && typeof body === 'object' && typeof body.message === 'string' && body.message.trim()) {
         return body.message.trim();
@@ -280,8 +295,8 @@ export class EnrolledVolunteersComponent {
       if (err.status === 403) {
         return this.translationService.translate('ENROLLED_VOLUNTEERS.ERRORS.FORBIDDEN');
       }
-      return err.message || this.translationService.translate('ENROLLED_VOLUNTEERS.ERRORS.LOAD_FAILED');
+      return this.translationService.translate('ENROLLED_VOLUNTEERS.ERRORS.LOAD_FAILED');
     }
-    return this.translationService.translate('ENROLLED_VOLUNTEERS.ERRORS.UNEXPECTED');
+    return this.translationService.translate('ENROLLED_VOLUNTEERS.ERRORS.LOAD_FAILED');
   }
 }
