@@ -47,6 +47,10 @@ class AiShiftAgentTests(unittest.TestCase):
         self.assertEqual(alex.source_rows, [2, 3, 4])
         self.assertEqual(sorted(alex.merged_by), ["email", "telefon"])
 
+    @unittest.skipUnless(
+        (Path(__file__).resolve().parent.parent / "fixtures/intake/hackathon-volunteers.csv").exists(),
+        "organizers' sign-up sheet is not committed",
+    )
     def test_hackathon_csv_identity_merge_count(self):
         shifts = agent.parse_shifts_csv(self.root / "fixtures/intake/hackathon-shifts.csv")
         people = agent.resolve_identities(self.root / "fixtures/intake/hackathon-volunteers.csv", shifts)

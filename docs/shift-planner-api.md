@@ -1,6 +1,6 @@
 # Shift planner API (backend)
 
-Builds on the intake import (`fixtures/intake/README.md`). Everything is REST and JSON. Errors are `{ "code", "message" }` with stable codes. Plan state is stored in the same `shiftEvents` document under `assignments`, `attendance`, `coordinators`, `links`, `publication` and `planVersion`. The intake revision, people and shifts are never written here. In the local profile the plan lives in memory, like the intake store.
+Builds on the [CSV import](csv-import.md). Everything is REST and JSON. Errors are `{ "code", "message" }` with stable codes. Plan state is stored in the same `shiftEvents` document under `assignments`, `attendance`, `coordinators`, `links`, `publication` and `planVersion`. The intake revision, people and shifts are never written here. In the local profile the plan lives in memory, like the intake store.
 
 ## Roles per event
 

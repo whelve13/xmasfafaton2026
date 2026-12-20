@@ -1,59 +1,31 @@
-# Volunteerio
+# Frontend
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.23.
+Angular 21 single-page app for Cluster, with Apollo GraphQL clients, Angular Material, a PWA manifest and a Capacitor Android build. The easiest way to run it is the full stack from the repository root with `docker compose up --build --wait` (see the [main README](../README.md)).
 
-## Development server
+## Working on the frontend alone
 
-To start a local development server, run:
+Requires Node 24 and pnpm 10. Start the Compose stack first: the dev server proxies `/api` and `/graphql` to it (`proxy.conf.json`).
 
-```bash
-ng serve
+```sh
+pnpm install --frozen-lockfile
+pnpm start            # http://localhost:4201
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+| Command | What it does |
+|---|---|
+| `pnpm codegen` | Regenerates the typed GraphQL clients from the backend schemas. Run it after any schema change; generated files are never edited by hand. |
+| `pnpm lint` | ESLint (`eslint.config.mjs`) with Prettier formatting (`.prettierrc`) |
+| `pnpm test` | Vitest unit tests |
+| `pnpm build` | Production build into `dist/volunteerio/browser` |
+| `pnpm apk:sync` | Builds the app and syncs the Capacitor Android project |
 
-## Code scaffolding
+## Layout
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+| Folder | Contents |
+|---|---|
+| `src/app/pages` | Routed screens: events, calendar, shift planning, check-in, public schedule, profile, moderation |
+| `src/app/service` | Auth, enrollment, shifts, translation and PWA services |
+| `src/app/core` | API clients, generated GraphQL code, route guards and utilities |
+| `src/app/common` | Shared components and pipes |
+| `src/app/config` | Route and role configuration |
+| `public/i18n` | Romanian, English and Russian translations |

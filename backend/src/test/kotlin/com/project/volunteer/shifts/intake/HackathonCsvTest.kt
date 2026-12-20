@@ -5,19 +5,29 @@ import com.project.volunteer.shifts.planner.Generator
 import com.project.volunteer.shifts.planner.availableFor
 import java.nio.file.Files
 import java.nio.file.Path
+import org.junit.jupiter.api.Assumptions.assumeTrue
+import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-/** The 150 sign-ups and 14 shifts handed out for the hackathon: messy dates, phones, names and wording. */
+/**
+ * The 150 sign-ups and 14 shifts handed out for the hackathon: messy dates, phones, names and wording.
+ * The sign-up sheet holds personal data, so it is not committed: put it at
+ * `fixtures/intake/hackathon-volunteers.csv` to run these tests, otherwise they are skipped.
+ */
 class HackathonCsvTest {
     private val root = Path.of("../fixtures/intake")
-    private val draft = prepare(
-        Files.readAllBytes(root.resolve("hackathon-volunteers.csv")),
-        Files.readAllBytes(root.resolve("hackathon-shifts.csv"))
-    )
+    private val signups = root.resolve("hackathon-volunteers.csv")
+    private val draft by lazy {
+        prepare(Files.readAllBytes(signups), Files.readAllBytes(root.resolve("hackathon-shifts.csv")))
+    }
+
+    @BeforeTest fun needsTheSignupSheet() {
+        assumeTrue(Files.exists(signups), "fixtures/intake/hackathon-volunteers.csv is not present")
+    }
 
     private fun person(row: Int) = draft.people.first { p -> p.sources.any { it.row == row } }
     private fun win(row: Int) = person(row).windows.joinToString { "${it.day} ${it.start}-${it.end}" }
