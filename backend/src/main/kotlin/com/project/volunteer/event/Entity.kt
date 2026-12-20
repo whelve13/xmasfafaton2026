@@ -64,6 +64,9 @@ data class EventTitle(
             LanguageApi.RU -> ru ?: ro
         }
     }
+
+    /** Romanian first, then any other language with text, so a card never falls back to the raw event id. */
+    fun display(): String? = listOf(ro, en, ru).firstOrNull { !it.isNullOrBlank() }?.trim()
 }
 
 data class EventDescription(

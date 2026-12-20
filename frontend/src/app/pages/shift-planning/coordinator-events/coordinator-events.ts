@@ -112,7 +112,7 @@ export function formatDay(iso: string | null | undefined, locale: string): strin
             <li class="coord-card">
               <div class="coord-top">
                 <div class="coord-title">
-                  <h2>{{ ev.title || ev.eventId }}</h2>
+                  <h2>{{ ev.title?.trim() || ('COORDINATOR.DASHBOARD.UNTITLED' | translate) }}</h2>
                   <p class="coord-meta">
                     @if (day(ev.startDate); as d) {
                       <span><mat-icon>event</mat-icon>{{ d }}</span>

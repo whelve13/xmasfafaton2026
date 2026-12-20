@@ -1266,7 +1266,8 @@
       "MANAGED_SHIFTS": "Управляемые смены",
       "ATTENDANCE": "Явка",
       "STAFFING_COVERAGE": "Покрытие",
-      "CHECKED_IN_OF": "{present} из {total}"
+      "CHECKED_IN_OF": "{present} из {total}",
+      "UNTITLED": "Мероприятие без названия"
     },
     "MY_SHIFTS": {
       "PERSONAL": "Мои смены",
