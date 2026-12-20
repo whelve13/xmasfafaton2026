@@ -187,7 +187,15 @@
     "LOAD_CSV": "Load & preview CSV",
     "SEARCH_ROSTER": "Search by name, email, phone, or post…",
     "SHOW_ALL": "Show all",
-    "SHOW_PAGED": "Paginate (25)"
+    "SHOW_PAGED": "Paginate (25)",
+    "WORKFLOW_ARIA": "Event shift workflow",
+    "EMPTY_SHIFTS": "No saved shifts yet.",
+    "COL_ID": "ID",
+    "COL_DAY": "Day",
+    "COL_TIME": "Time",
+    "COL_SEATS": "Seats (min–max)",
+    "DAY_SAT": "Saturday",
+    "DAY_SUN": "Sunday"
   },
   "TRASH_UI": {
     "TRASH_BTN": "Trash",
@@ -284,7 +292,16 @@
     "EXPLORE_BTN": "Explore Events",
     "SPOTS_AVAILABLE": "{count} spots available",
     "UNENROLL_BTN": "Cancel Enrollment",
-    "UNENROLLING": "Cancelling..."
+    "UNENROLLING": "Cancelling...",
+    "SHIFTS_TITLE": "My Assigned Shifts",
+    "SHIFTS_SUBTITLE": "Download your schedule to Google Calendar, Apple Calendar, or Outlook (includes a 30-min reminder).",
+    "PREPARING": "Preparing…",
+    "EXPORT_ALL_ICS": "Add all to calendar (.ics)",
+    "TOTAL_HOURS": "Total hours",
+    "EXPORT_EVENT_ICS": "Export event (.ics)",
+    "ADD_TO_CALENDAR": "Add to calendar",
+    "HIDE_QR": "Hide QR",
+    "SHOW_QR": "Check-in QR"
   },
   "MY_PROJECTS_NGO": {
     "BADGE_MODULE": "NGO Administration Module",
@@ -349,7 +366,11 @@
       "ALL_CATEGORIES": "All Categories",
       "ALL_STATUSES": "All Statuses",
       "RESET_BTN": "Reset",
-      "APPLY_BTN": "Close"
+      "APPLY_BTN": "Close",
+      "ALL": "All",
+      "ECOLOGY": "Ecology",
+      "EDUCATION": "Education",
+      "ANIMALS": "Animals"
     },
     "VIEW_PROJECT": "View project",
     "EDIT_PROJECT": "Edit event",
@@ -392,7 +413,8 @@
         "ALREADY_ENROLLED": "You are already enrolled in this event.",
         "GENERIC": "An error occurred while enrolling in the event."
       }
-    }
+    },
+    "BOOKMARK_SAVED": "Saved to favorites"
   },
   "HOME": {
     "TITLE": "Volunteer Projects in Moldova",
@@ -544,6 +566,16 @@
     "ERRORS": {
       "TITLE_REQUIRED": "Title is required (minimum 5 characters).",
       "DESC_REQUIRED": "Description is required (minimum 20 characters)."
+    },
+    "DURATION_LABEL": "Duration",
+    "DURATIONS": {
+      "1_DAY": "1 day",
+      "2_DAYS": "2 days",
+      "3_DAYS": "3 days",
+      "4_DAYS": "4 days",
+      "5_DAYS": "5 days",
+      "6_DAYS": "6 days",
+      "7_DAYS": "7 days"
     }
   },
   "SIGNUP": {
@@ -1417,5 +1449,39 @@
   },
   "COMMON": {
     "CLOSE": "Close"
+  },
+  "SHIFT_PLAN": {
+    "EYEBROW": "Shift Planning",
+    "TITLE": "Shift Assignments",
+    "PLAN_META": "plan version {version}, import revision {revision}",
+    "LOADING": "Loading...",
+    "REFRESH": "Refresh",
+    "AUTO_ASSIGN": "Auto-Assign Shifts",
+    "AUTO_ASSIGNING": "Auto-Assigning...",
+    "EXPORT_CSV": "Export hours CSV",
+    "EXPORTING": "Exporting...",
+    "MIN_COVERAGE": "Minimum coverage",
+    "SEATS_FILLED": "Seats filled",
+    "FILTER_ALL": "All"
+  },
+  "PUBLISH_PANEL": {
+    "TITLE": "Public schedule",
+    "LOADING": "Loading...",
+    "PUBLISHED": "Published",
+    "WITHDRAWN": "Withdrawn · link is offline",
+    "NOT_PUBLISHED": "Not published yet",
+    "RELOAD": "Reload",
+    "COPY_LINK": "Copy link",
+    "COPIED": "Copied!",
+    "OPEN": "Open",
+    "CHANGES_SINCE": "{count} changes since last publish",
+    "SHOW_CHANGES": "View changes ({count})",
+    "HIDE_CHANGES": "Hide",
+    "WORKING": "Working...",
+    "PUBLISH": "Publish schedule",
+    "REPUBLISH": "Republish",
+    "WITHDRAW": "Withdraw",
+    "WITHDRAW_WARN": "The public link will stop working.",
+    "CONFIRM_WITHDRAW": "Yes, withdraw"
   }
 }

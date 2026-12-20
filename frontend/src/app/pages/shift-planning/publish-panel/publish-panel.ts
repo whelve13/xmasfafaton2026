@@ -1,6 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, effect, inject, input, output, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
+import { TranslatePipe } from '../../../common/pipes/translate-pipe';
 import { Publication, PublishPanelService } from './publish-panel.service';
 
 const KIND_LABELS: Record<string, string> = {
@@ -20,6 +21,7 @@ const KIND_LABELS: Record<string, string> = {
 @Component({
   selector: 'app-publish-panel',
   standalone: true,
+  imports: [TranslatePipe],
   templateUrl: './publish-panel.html',
   styleUrl: './publish-panel.scss',
 })

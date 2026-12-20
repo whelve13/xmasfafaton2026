@@ -17,9 +17,9 @@
     <section class="my-shifts-section" aria-label="My assigned shifts">
       <div class="my-shifts-header">
         <div>
-          <h2 class="my-shifts-title">My Assigned Shifts</h2>
+          <h2 class="my-shifts-title">{{ 'MY_PROJECTS_PAGE.SHIFTS_TITLE' | translate }}</h2>
           <p class="my-shifts-subtitle">
-            Download your schedule to Google Calendar, Apple Calendar, or Outlook (includes a 30-min reminder).
+            {{ 'MY_PROJECTS_PAGE.SHIFTS_SUBTITLE' | translate }}
           </p>
         </div>
         <button
@@ -29,7 +29,7 @@
           (click)="downloadCalendar()"
         >
           <mat-icon>{{ isDownloadingCalendar('all') ? 'sync' : 'calendar_month' }}</mat-icon>
-          <span>{{ isDownloadingCalendar('all') ? 'Preparing…' : 'Add all to calendar (.ics)' }}</span>
+          <span>{{ (isDownloadingCalendar('all') ? 'MY_PROJECTS_PAGE.PREPARING' : 'MY_PROJECTS_PAGE.EXPORT_ALL_ICS') | translate }}</span>
         </button>
       </div>
 
@@ -54,7 +54,7 @@
             <div class="shift-event-top">
               <div>
                 <h3 class="shift-event-title">{{ ev.title || 'Volunteer event' }}</h3>
-                <span class="shift-event-total">Total hours: {{ ev.total }}</span>
+                <span class="shift-event-total">{{ 'MY_PROJECTS_PAGE.TOTAL_HOURS' | translate }}: {{ ev.total }}</span>
               </div>
               <button
                 type="button"
@@ -63,7 +63,7 @@
                 (click)="downloadCalendar(ev.eventId)"
               >
                 <mat-icon>{{ isDownloadingCalendar('event:' + ev.eventId) ? 'sync' : 'download' }}</mat-icon>
-                <span>Export event (.ics)</span>
+                <span>{{ 'MY_PROJECTS_PAGE.EXPORT_EVENT_ICS' | translate }}</span>
               </button>
             </div>
 
@@ -76,7 +76,7 @@
                       {{ shiftDayLabel(item.shift.day) }} · {{ item.shift.start }}–{{ item.shift.end }}
                     </span>
                     <span class="shift-status-pill" [attr.data-status]="item.status">
-                      {{ item.status }}
+                      {{ ('COORDINATOR.CHECKIN.STATUS_' + item.status) | translate }}
                     </span>
                   </div>
                   <button
@@ -88,12 +88,12 @@
                     <mat-icon>
                       {{ isDownloadingCalendar(ev.eventId + ':' + item.shift.shiftId) ? 'sync' : 'event' }}
                     </mat-icon>
-                    <span>Add to calendar</span>
+                    <span>{{ 'MY_PROJECTS_PAGE.ADD_TO_CALENDAR' | translate }}</span>
                   </button>
                   @if (item.checkInCode) {
                     <button type="button" class="ics-btn ics-btn-ghost" (click)="toggleQr(ev.eventId + ':' + item.shift.shiftId)">
                       <mat-icon>qr_code_2</mat-icon>
-                      <span>{{ qrOpenKey() === ev.eventId + ':' + item.shift.shiftId ? 'Hide QR' : 'Check-in QR' }}</span>
+                      <span>{{ (qrOpenKey() === ev.eventId + ':' + item.shift.shiftId ? 'MY_PROJECTS_PAGE.HIDE_QR' : 'MY_PROJECTS_PAGE.SHOW_QR') | translate }}</span>
                     </button>
                     @if (qrOpenKey() === ev.eventId + ':' + item.shift.shiftId) {
                       <div class="shift-qr">

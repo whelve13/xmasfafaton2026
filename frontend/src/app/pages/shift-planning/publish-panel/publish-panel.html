@@ -1,18 +1,18 @@
 <section class="publish-panel" aria-label="Public schedule publication">
   <header class="pp-head">
     <div>
-      <h3>Public schedule</h3>
+      <h3>{{ 'PUBLISH_PANEL.TITLE' | translate }}</h3>
       @if (loading() && !publication()) {
-        <span class="pp-status">Loading...</span>
+        <span class="pp-status">{{ 'PUBLISH_PANEL.LOADING' | translate }}</span>
       } @else if (isActive()) {
-        <span class="pp-status pp-live">Published · v{{ publication()?.version }} · {{ publishedLabel() }}</span>
+        <span class="pp-status pp-live">{{ 'PUBLISH_PANEL.PUBLISHED' | translate }} · v{{ publication()?.version }} · {{ publishedLabel() }}</span>
       } @else if (publication()?.published) {
-        <span class="pp-status pp-off">Withdrawn · the link is offline</span>
+        <span class="pp-status pp-off">{{ 'PUBLISH_PANEL.WITHDRAWN' | translate }}</span>
       } @else {
-        <span class="pp-status pp-off">Not published yet</span>
+        <span class="pp-status pp-off">{{ 'PUBLISH_PANEL.NOT_PUBLISHED' | translate }}</span>
       }
     </div>
-    <button type="button" class="pp-btn pp-ghost" (click)="load()" [disabled]="loading() || busy()">Reload</button>
+    <button type="button" class="pp-btn pp-ghost" (click)="load()" [disabled]="loading() || busy()">{{ 'PUBLISH_PANEL.RELOAD' | translate }}</button>
   </header>
 
   @if (error()) {
@@ -22,8 +22,8 @@
   @if (isActive()) {
     <div class="pp-link">
       <input type="text" readonly [value]="link()" aria-label="Public schedule link" (focus)="$any($event.target).select()" />
-      <button type="button" class="pp-btn" (click)="copyLink()">{{ copied() ? 'Copied!' : 'Copy link' }}</button>
-      <a class="pp-btn pp-ghost" [href]="link()" target="_blank" rel="noopener noreferrer">Open</a>
+      <button type="button" class="pp-btn" (click)="copyLink()">{{ (copied() ? 'PUBLISH_PANEL.COPIED' : 'PUBLISH_PANEL.COPY_LINK') | translate }}</button>
+      <a class="pp-btn pp-ghost" [href]="link()" target="_blank" rel="noopener noreferrer">{{ 'PUBLISH_PANEL.OPEN' | translate }}</a>
     </div>
   }
 
@@ -31,14 +31,14 @@
     @if (changes().length > 0) {
       <div class="pp-changes">
         <div class="pp-changes-bar">
-          <strong>Published v{{ publication()?.version }} • {{ changes().length }} change{{ changes().length === 1 ? '' : 's' }} since last publish</strong>
+          <strong>{{ 'PUBLISH_PANEL.PUBLISHED' | translate }} v{{ publication()?.version }} • {{ 'PUBLISH_PANEL.CHANGES_SINCE' | translate: { count: changes().length } }}</strong>
           <button
             type="button"
             class="pp-changes-toggle"
             [attr.aria-expanded]="changesExpanded()"
             (click)="changesExpanded.set(!changesExpanded())"
           >
-            {{ changesExpanded() ? 'Ascunde' : 'Vezi modificările (' + changes().length + ')' }}
+            {{ (changesExpanded() ? 'PUBLISH_PANEL.HIDE_CHANGES' : 'PUBLISH_PANEL.SHOW_CHANGES') | translate: { count: changes().length } }}
           </button>
         </div>
         @if (changesExpanded()) {
@@ -62,21 +62,21 @@
   <div class="pp-actions">
     <button type="button" class="pp-btn pp-primary" [disabled]="busy() || loading()" (click)="publish()">
       @if (busy()) {
-        Working...
+        {{ 'PUBLISH_PANEL.WORKING' | translate }}
       } @else if (isActive()) {
-        Republish{{ changes().length ? ' (' + changes().length + ')' : '' }}
+        {{ 'PUBLISH_PANEL.REPUBLISH' | translate }}{{ changes().length ? ' (' + changes().length + ')' : '' }}
       } @else {
-        Publish schedule
+        {{ 'PUBLISH_PANEL.PUBLISH' | translate }}
       }
     </button>
 
     @if (isActive()) {
       @if (confirmingWithdraw()) {
-        <span class="pp-confirm">The public link will stop working.</span>
-        <button type="button" class="pp-btn pp-danger" [disabled]="busy()" (click)="withdraw()">Yes, withdraw</button>
-        <button type="button" class="pp-btn pp-ghost" (click)="confirmingWithdraw.set(false)">Cancel</button>
+        <span class="pp-confirm">{{ 'PUBLISH_PANEL.WITHDRAW_WARN' | translate }}</span>
+        <button type="button" class="pp-btn pp-danger" [disabled]="busy()" (click)="withdraw()">{{ 'PUBLISH_PANEL.CONFIRM_WITHDRAW' | translate }}</button>
+        <button type="button" class="pp-btn pp-ghost" (click)="confirmingWithdraw.set(false)">{{ 'COORDINATOR.CHECKIN.CANCEL' | translate }}</button>
       } @else {
-        <button type="button" class="pp-btn pp-ghost" [disabled]="busy()" (click)="confirmingWithdraw.set(true)">Withdraw</button>
+        <button type="button" class="pp-btn pp-ghost" [disabled]="busy()" (click)="confirmingWithdraw.set(true)">{{ 'PUBLISH_PANEL.WITHDRAW' | translate }}</button>
       }
     }
   </div>
