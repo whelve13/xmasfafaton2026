@@ -6,6 +6,9 @@ import { MatIconModule } from '@angular/material/icon';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { QrCodeComponent } from '../../../common/components/qr-code/qr-code';
+import { CertificatePreviewModalComponent } from '../../../common/components/certificate-preview-modal/certificate-preview-modal.component';
+import { CertificateRenderInput } from '../../../core/utils/certificate-renderer';
+import { CertificateBuilderService } from '../../../service/certificate-builder.service';
 import { TranslatePipe } from '../../../common/pipes/translate-pipe';
 import { TranslationService } from '../../../service/translation.service';
 import {
@@ -37,6 +40,8 @@ export interface MyEventItem {
   shifts: MyShiftItem[];
   totalMinutes: number;
   total: string;
+  startDate?: string | null;
+  location?: string | null;
 }
 
 function formatTotalMinutes(totalMinutes: number): string {
@@ -60,6 +65,7 @@ function formatTotalMinutes(totalMinutes: number): string {
     RouterLink,
     MatIconModule,
     QrCodeComponent,
+    CertificatePreviewModalComponent,
     TranslatePipe,
     CoordinatorEventsComponent,
   ],
@@ -70,11 +76,13 @@ export class MyShiftsComponent implements OnInit {
   private readonly http = inject(HttpClient);
   private readonly platformId = inject(PLATFORM_ID);
   private readonly swapsApi = inject(SwapsService);
+  private readonly certificateBuilder = inject(CertificateBuilderService);
   private readonly i18n = inject(TranslationService);
 
   readonly loading = signal<boolean>(true);
   readonly errorMessage = signal<string | null>(null);
   readonly events = signal<MyEventItem[]>([]);
+  readonly certificateModalData = signal<CertificateRenderInput | null>(null);
   readonly copiedCode = signal<string | null>(null);
   readonly swaps = signal<Record<string, SwapItem[]>>({});
   readonly swapRequiresApproval = signal<Record<string, boolean>>({});
@@ -94,6 +102,27 @@ export class MyShiftsComponent implements OnInit {
   readonly totalHoursLabel = computed(() => formatTotalMinutes(this.totalMinutesAll()));
 
   readonly formatDuration = formatTotalMinutes;
+
+  openCertificate(ev: MyEventItem): void {
+    const hasPresent = ev.shifts.some((s) => s.status === 'PRESENT');
+    const hasLate = ev.shifts.some((s) => s.status === 'LATE');
+    const attendanceStatus = hasPresent ? 'PRESENT' : hasLate ? 'LATE' : 'PENDING';
+    const input = this.certificateBuilder.buildInput({
+      eventId: ev.eventId,
+      title: ev.title || `Event ${ev.eventId}`,
+      startTime: ev.startDate ?? null,
+      location: ev.location ?? null,
+      attendanceStatus,
+      verifiedMinutes: ev.totalMinutes,
+    });
+    if (input) {
+      this.certificateModalData.set(input);
+    }
+  }
+
+  closeCertificate(): void {
+    this.certificateModalData.set(null);
+  }
 
   ngOnInit(): void {
     void this.loadMyShifts();

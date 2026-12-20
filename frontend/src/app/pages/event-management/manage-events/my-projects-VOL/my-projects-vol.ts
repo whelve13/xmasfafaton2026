@@ -23,6 +23,9 @@ import {
 import { EventFileType, EnrollmentStatus, EventCategory } from '../../../../core/graphql/types';
 import { environment } from '../../../../../environments/environment';
 import { QrCodeComponent } from '../../../../common/components/qr-code/qr-code';
+import { CertificatePreviewModalComponent } from '../../../../common/components/certificate-preview-modal/certificate-preview-modal.component';
+import { CertificateRenderInput } from '../../../../core/utils/certificate-renderer';
+import { CertificateBuilderService } from '../../../../service/certificate-builder.service';
 
 export const PAGE_SIZE = 6;
 
@@ -44,7 +47,8 @@ type EnrolledEventItem = {
     MatIconModule,
     MatProgressSpinnerModule,
     TranslatePipe,
-    QrCodeComponent
+    QrCodeComponent,
+    CertificatePreviewModalComponent
   ],
   templateUrl: './my-projects-vol.html',
   styleUrl: './my-projects-vol.scss',
@@ -52,6 +56,7 @@ type EnrolledEventItem = {
 export class MyProjectsVolComponent implements OnInit {
   private readonly enrollmentService = inject(EnrollmentService);
   private readonly myShiftsService = inject(MyShiftsService);
+  private readonly certificateBuilder = inject(CertificateBuilderService);
   private readonly getAllEventsGQL = inject(GetAllEventsGQL);
   private readonly getEventByIdGQL = inject(GetEventByIdGQL);
   private readonly destroyRef = inject(DestroyRef);
@@ -71,6 +76,27 @@ export class MyProjectsVolComponent implements OnInit {
   );
   private readonly backendEvents = signal<VolEvent[]>([]);
   readonly selectedEvent = signal<EnrolledEventItem | null>(null);
+  readonly certificateModalData = signal<CertificateRenderInput | null>(null);
+
+  openCertificate(item: EnrolledEventItem, event?: Event): void {
+    event?.stopPropagation();
+    const shiftEvent = this.myShifts().find((s) => s.eventId === item.event.id);
+    const input = this.certificateBuilder.buildInput({
+      eventId: item.event.id,
+      title: item.event.details.title,
+      startTime: item.event.details.startTime,
+      location: item.event.details.location,
+      enrollmentStatus: String(item.enrollmentStatus),
+      verifiedMinutes: shiftEvent?.totalMinutes ?? 0,
+    });
+    if (input) {
+      this.certificateModalData.set(input);
+    }
+  }
+
+  closeCertificate(): void {
+    this.certificateModalData.set(null);
+  }
 
   readonly searchQuery = signal('');
   readonly selectedCategory = signal<EventCategory | 'ALL'>('ALL');

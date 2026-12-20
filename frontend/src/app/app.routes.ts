@@ -97,6 +97,10 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/profile/profile').then(m => m.ProfileComponent)
   },
   {
+    path: `${APP_ROUTES.PROFILE}/:userId`,
+    loadComponent: () => import('./pages/profile/profile').then(m => m.ProfileComponent)
+  },
+  {
     path: APP_ROUTES.SETTINGS,
     redirectTo: APP_ROUTES.PROFILE
   },

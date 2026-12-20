@@ -4,27 +4,175 @@
     <div class="container hero-container">
       <!-- Top Navigation -->
       <div class="top-nav-bar">
-        <a routerLink="/home-auth" class="back-link">
+        <a [routerLink]="backRoute()" class="back-link">
           <mat-icon>arrow_back</mat-icon>
           <span>{{ 'PROFILE.BACK_TO_EVENTS' | translate }}</span>
         </a>
       </div>
-      <!-- Main Profile Overview -->
-      <app-profile-overview
-        [isEditingPersonalDetails]="showPersonalDetails()"
-        [isEditingSettings]="showSettings()"
-        (editPersonalDetails)="togglePersonalDetails()"
-        (editSettings)="toggleSettings()"
-      />
 
-      <!-- Edit Personal Details -->
-      @if (showPersonalDetails()) {
-        <app-edit-personal-details (close)="togglePersonalDetails()" />
+      @if (!profileError()) {
+        <!-- Main Profile Overview -->
+        <app-profile-overview
+          [publicProfile]="publicProfile()"
+          [isOwnProfile]="isOwnProfile()"
+          [isEditingPersonalDetails]="showPersonalDetails()"
+          [isEditingSettings]="showSettings()"
+          [copiedProfileLink]="copiedProfileLink()"
+          (editPersonalDetails)="togglePersonalDetails()"
+          (editSettings)="toggleSettings()"
+          (copyProfileLink)="copyProfileLink()"
+        />
+
+        @if (isOwnProfile()) {
+          <!-- Edit Personal Details -->
+          @if (showPersonalDetails()) {
+            <app-edit-personal-details (close)="togglePersonalDetails()" />
+          }
+
+          <!-- Profile Settings (Language, 2FA, Notifications, Public Visibility) -->
+          @if (showSettings()) {
+            <app-profile-settings (close)="toggleSettings()" />
+          }
+        }
       }
+    </div>
+  </section>
 
-      <!-- Profile Settings (Language, 2FA, Notifications) -->
-      @if (showSettings()) {
-        <app-profile-settings (close)="toggleSettings()" />
+  <!-- Participation Portfolio Section (GitHub Pinned-Repos inspired) -->
+  <section class="portfolio-section">
+    <div class="container portfolio-container">
+      @if (profileLoading()) {
+        <div class="portfolio-state-card">
+          <p class="state-text">{{ 'PROFILE.PUBLIC.LOADING' | translate }}</p>
+        </div>
+      } @else if (profileError() === 'private') {
+        <div class="portfolio-state-card">
+          <mat-icon class="state-icon">lock_outline</mat-icon>
+          <h2>{{ 'PROFILE.PUBLIC.PRIVATE_TITLE' | translate }}</h2>
+          <p>{{ 'PROFILE.PUBLIC.PRIVATE_DESC' | translate }}</p>
+        </div>
+      } @else if (profileError() === 'not-found') {
+        <div class="portfolio-state-card">
+          <mat-icon class="state-icon">person_off</mat-icon>
+          <h2>{{ 'PROFILE.PUBLIC.NOT_FOUND_TITLE' | translate }}</h2>
+          <p>{{ 'PROFILE.PUBLIC.NOT_FOUND_DESC' | translate }}</p>
+        </div>
+      } @else if (profileError() === 'error') {
+        <div class="portfolio-state-card">
+          <mat-icon class="state-icon">error_outline</mat-icon>
+          <h2>{{ 'PROFILE.PUBLIC.ERROR_TITLE' | translate }}</h2>
+          <p>{{ 'PROFILE.PUBLIC.ERROR_DESC' | translate }}</p>
+        </div>
+      } @else if (publicProfile(); as profile) {
+        <div class="portfolio-header">
+          <div>
+            <h2 class="portfolio-title">{{ 'PROFILE.PUBLIC.PROJECTS_TITLE' | translate }}</h2>
+            <p class="portfolio-subtitle">{{ 'PROFILE.PUBLIC.PROJECTS_SUBTITLE' | translate }}</p>
+          </div>
+
+          <div class="portfolio-stats">
+            <div class="stat-pill">
+              <mat-icon>folder_special</mat-icon>
+              <strong>{{ profile.stats.totalProjects }}</strong>
+              <span>{{ 'PROFILE.PUBLIC.STATS_PROJECTS' | translate }}</span>
+            </div>
+            <div class="stat-pill verified">
+              <mat-icon>verified</mat-icon>
+              <strong>{{ profile.stats.verifiedAttendances }}</strong>
+              <span>{{ 'PROFILE.PUBLIC.STATS_CONFIRMED' | translate }}</span>
+            </div>
+            <div class="stat-pill hours">
+              <mat-icon>schedule</mat-icon>
+              <strong>{{ totalHoursFormatted() }}</strong>
+              <span>{{ 'PROFILE.PUBLIC.STATS_HOURS' | translate }}</span>
+            </div>
+          </div>
+        </div>
+
+        @if (profile.projects.length === 0) {
+          <div class="portfolio-state-card">
+            <mat-icon class="state-icon">volunteer_activism</mat-icon>
+            <h3>{{ 'PROFILE.PUBLIC.EMPTY_TITLE' | translate }}</h3>
+            <p>{{ 'PROFILE.PUBLIC.EMPTY_DESC' | translate }}</p>
+          </div>
+        } @else {
+          <div class="pinned-grid">
+            @for (item of profile.projects; track item.eventId) {
+              <article
+                class="pinned-card"
+                [id]="'project-card-' + item.eventId"
+                [class.highlighted]="highlightedProjectId() === item.eventId"
+                [class.expanded]="expandedProjectId() === item.eventId"
+                (click)="toggleProjectExpand(item.eventId)"
+              >
+                <div class="pinned-top">
+                  <div class="pinned-title-wrap">
+                    <mat-icon class="project-icon">event_note</mat-icon>
+                    <h3 class="pinned-title">{{ item.title }}</h3>
+                  </div>
+
+                  <span class="pinned-status" [attr.data-tone]="statusTone(item)">
+                    {{ statusKey(item) | translate }}
+                  </span>
+                </div>
+
+                @if (highlightedProjectId() === item.eventId) {
+                  <div class="qr-match-badge">
+                    <mat-icon>qr_code_2</mat-icon>
+                    <span>{{ 'PROFILE.PUBLIC.CERTIFICATE_MATCH' | translate }}</span>
+                  </div>
+                }
+
+                <p class="pinned-desc" [class.full]="expandedProjectId() === item.eventId">
+                  {{ item.description }}
+                </p>
+
+                <div class="pinned-meta">
+                  <span class="meta-chip category-chip">
+                    <span class="category-dot" [style.background-color]="categoryColor(item.category)"></span>
+                    <span>{{ 'PROFILE.TAGLINE_CATEGORY.' + item.category | translate }}</span>
+                  </span>
+
+                  @if (item.startTime) {
+                    <span class="meta-chip">
+                      <mat-icon>calendar_today</mat-icon>
+                      <span>{{ item.startTime | date: 'dd MMM yyyy' }}</span>
+                    </span>
+                  }
+
+                  @if (item.location) {
+                    <span class="meta-chip">
+                      <mat-icon>location_on</mat-icon>
+                      <span>{{ item.location }}</span>
+                    </span>
+                  }
+
+                  @if (item.verifiedMinutes > 0) {
+                    <span class="meta-chip hours-chip">
+                      <mat-icon>schedule</mat-icon>
+                      <span>{{ formatDuration(item.verifiedMinutes) }}</span>
+                    </span>
+                  }
+                </div>
+
+                @if (expandedProjectId() === item.eventId) {
+                  <div class="pinned-expanded-details">
+                    <div class="expanded-row">
+                      <span class="expanded-label">{{ 'PROFILE.PUBLIC.ENROLLED_ON' | translate }}</span>
+                      <span class="expanded-val">{{ item.enrolledAt | date: 'dd MMM yyyy' }}</span>
+                    </div>
+                    @if (item.shiftsCompleted > 0) {
+                      <div class="expanded-row">
+                        <span class="expanded-label">{{ 'PROFILE.PUBLIC.SHIFTS_COMPLETED' | translate }}</span>
+                        <span class="expanded-val">{{ item.shiftsCompleted }}</span>
+                      </div>
+                    }
+                  </div>
+                }
+              </article>
+            }
+          </div>
+        }
       }
     </div>
   </section>

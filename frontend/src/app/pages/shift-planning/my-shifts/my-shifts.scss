@@ -500,3 +500,38 @@
     padding: 0 8px;
   }
 }
+
+.event-head-right {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.cert-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  height: 36px;
+  padding: 0 0.85rem;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 103, 204, 0.25);
+  background: var(--color-primary-soft, #e5f2ff);
+  color: var(--color-blue-deep, #00398f);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+
+  mat-icon {
+    font-size: 17px;
+    width: 17px;
+    height: 17px;
+  }
+
+  &:hover {
+    background: var(--color-blue, #0067cc);
+    border-color: var(--color-blue, #0067cc);
+    color: #ffffff;
+  }
+}
