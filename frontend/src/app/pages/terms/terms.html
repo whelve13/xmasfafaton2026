@@ -64,7 +64,7 @@
         </button>
       </nav>
 
-      <button type="button" class="print-btn" (click)="printDocument()" [title]="'LEGAL.TABS.PRINT' | translate">
+      <button type="button" class="print-btn" (click)="printDocument()" [attr.aria-label]="'LEGAL.TABS.PRINT' | translate" [title]="'LEGAL.TABS.PRINT' | translate">
         <mat-icon>print</mat-icon>
         <span>{{ 'LEGAL.TABS.PRINT' | translate }}</span>
       </button>
