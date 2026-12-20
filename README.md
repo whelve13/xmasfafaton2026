@@ -9,6 +9,8 @@ Cluster is a web app for planning volunteers at events. An organizer uploads the
 ![Keycloak 26](https://img.shields.io/badge/Keycloak-26.7-4d4d4d?style=flat-square&logo=keycloak&logoColor=white)
 ![i18n RO/EN/RU](https://img.shields.io/badge/i18n-RO%20%7C%20EN%20%7C%20RU-0067cc?style=flat-square)
 
+**Live demo:** https://cluster.iustinr3.workers.dev/
+
 ## How to run it
 
 You only need one command. It starts everything: the website, the backend, the login server (Keycloak), the database (MongoDB) and a fake mail inbox (Mailpit).
