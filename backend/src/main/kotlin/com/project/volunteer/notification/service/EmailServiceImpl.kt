@@ -9,7 +9,6 @@ import com.project.volunteer.notification.ShiftNoticeKind
 import com.project.volunteer.notification.TemplateKeys
 import com.project.volunteer.notification.TemplateName
 import com.project.volunteer.notification.repository.EmailLogRepository
-import com.project.volunteer.qr.service.QrService
 import jakarta.mail.MessagingException
 import jakarta.mail.internet.MimeMessage
 import java.io.StringWriter
@@ -22,15 +21,13 @@ import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.core.io.ByteArrayResource
-import org.springframework.core.io.ClassPathResource
+import org.springframework.core.io.InputStreamSource
 import org.springframework.mail.MailException
 import org.springframework.mail.javamail.JavaMailSender
 import org.springframework.mail.javamail.MimeMessageHelper
 import org.springframework.scheduling.annotation.Async
 import org.springframework.stereotype.Service
 import org.springframework.util.MimeTypeUtils.IMAGE_PNG_VALUE
-
-private const val HEADER_LOGO_PATH = "templates/assets/favicon.ico"
 
 @Service
 class EmailServiceImpl(
@@ -40,7 +37,7 @@ class EmailServiceImpl(
     private val emailLogRepository: EmailLogRepository,
     @Value("\${spring.mail.sender}")
     private val defaultFromAddress: String,
-    private val qrService: QrService,
+    private val emailAssetService: EmailAssetService,
     @Qualifier("shiftMailExecutor")
     private val shiftMailExecutor: Executor
 ) : EmailService {
@@ -53,11 +50,16 @@ class EmailServiceImpl(
         language: LanguageApi
     ) {
         val templateName = TemplateName.ENROLLMENT_CONFIRMATION.value
-        val qrBytes = qrService.generateVolunteerPresenceConfirmationQr(enrollmentId)
+        val qrBytes = if (emailAssetService.usesPublicUrls) {
+            null
+        } else {
+            emailAssetService.generateQrBytes(enrollmentId)
+        }
 
         val content = renderContent(
             templateName = templateName,
-            language = language
+            language = language,
+            model = mapOf(TemplateKeys.QR_CODE_SRC.value to emailAssetService.qrSrc(enrollmentId))
         )
 
         dispatchEmail(
@@ -65,7 +67,7 @@ class EmailServiceImpl(
             subject = EmailSubject.ENROLLMENT_CONFIRMATION.value,
             content = content,
             templateName = templateName,
-            inlineImages = mapOf(TemplateKeys.QR_CODE.value to qrBytes)
+            inlineImages = buildInlineImages(qrBytes)
         )
     }
 
@@ -147,7 +149,11 @@ class EmailServiceImpl(
         language: LanguageApi
     ) {
         val templateName = TemplateName.EVENT_REMINDER.value
-        val qrBytes = qrService.generateVolunteerPresenceConfirmationQr(enrollmentId)
+        val qrBytes = if (emailAssetService.usesPublicUrls) {
+            null
+        } else {
+            emailAssetService.generateQrBytes(enrollmentId)
+        }
 
         val content = renderContent(
             templateName = templateName,
@@ -155,7 +161,8 @@ class EmailServiceImpl(
             model = mapOf(
                 TemplateKeys.EVENT_TITLE.value to eventTitle,
                 TemplateKeys.EVENT_LOCATION.value to eventLocation,
-                TemplateKeys.EVENT_START_TIME.value to eventStartTime
+                TemplateKeys.EVENT_START_TIME.value to eventStartTime,
+                TemplateKeys.QR_CODE_SRC.value to emailAssetService.qrSrc(enrollmentId)
             )
         )
 
@@ -164,7 +171,7 @@ class EmailServiceImpl(
             to = email,
             subject = EmailSubject.EVENT_REMINDER.value,
             content = content,
-            inlineImages = mapOf(TemplateKeys.QR_CODE.value to qrBytes)
+            inlineImages = buildInlineImages(qrBytes)
         )
     }
 
@@ -198,7 +205,7 @@ class EmailServiceImpl(
         var status = EmailStatus.SENT
         var failure: String? = null
         try {
-            sendEmail(to, subject, content)
+            sendEmail(to, subject, content, buildInlineImages())
         } catch (ex: Exception) {
             status = EmailStatus.FAILED
             failure = ex.javaClass.simpleName
@@ -219,6 +226,7 @@ class EmailServiceImpl(
         val context = VelocityContext().apply {
             put(TemplateKeys.MESSAGES.value, messageResolver)
             put(TemplateKeys.LOCALE.value, language.value)
+            put(TemplateKeys.APP_LOGO_SRC.value, emailAssetService.logoSrc())
             model?.forEach { (key, value) -> put(key, value) }
         }
 
@@ -228,16 +236,35 @@ class EmailServiceImpl(
         return writer.toString()
     }
 
+    private fun buildInlineImages(qrBytes: ByteArray? = null): Map<String, InputStreamSource> {
+        if (emailAssetService.usesPublicUrls) {
+            return emptyMap()
+        }
+        val assets = linkedMapOf<String, InputStreamSource>()
+        emailAssetService.logoResource()?.let { logo ->
+            assets[EmailAssetService.APP_LOGO_FILENAME] = logo
+        }
+        if (qrBytes != null) {
+            assets[EmailAssetService.QR_CODE_FILENAME] = ByteArrayResource(qrBytes)
+        }
+        return assets
+    }
+
     private fun sendEmail(
         to: String,
         subject: String,
         content: String,
-        inlineImages: Map<String, ByteArray> = emptyMap()
+        inlineImages: Map<String, InputStreamSource> = emptyMap()
     ) {
         val message: MimeMessage = mailSender.createMimeMessage()
+        val multipartMode = if (inlineImages.isEmpty()) {
+            MimeMessageHelper.MULTIPART_MODE_NO
+        } else {
+            MimeMessageHelper.MULTIPART_MODE_RELATED
+        }
         val helper = MimeMessageHelper(
             message,
-            MimeMessageHelper.MULTIPART_MODE_MIXED_RELATED,
+            multipartMode,
             StandardCharsets.UTF_8.name()
         )
 
@@ -246,13 +273,8 @@ class EmailServiceImpl(
         helper.setSubject(subject)
         helper.setText(content, true)
 
-        inlineImages.forEach { (contentId, bytes) ->
-            helper.addInline(contentId, ByteArrayResource(bytes), IMAGE_PNG_VALUE)
-        }
-
-        val logoResource = ClassPathResource(HEADER_LOGO_PATH)
-        if (logoResource.exists()) {
-            helper.addInline(TemplateKeys.APP_LOGO.value, logoResource, IMAGE_PNG_VALUE)
+        inlineImages.forEach { (filename, resource) ->
+            helper.addInline(filename, filename, resource, IMAGE_PNG_VALUE)
         }
 
         mailSender.send(message)
@@ -264,7 +286,7 @@ class EmailServiceImpl(
         subject: String,
         content: String,
         templateName: String,
-        inlineImages: Map<String, ByteArray> = emptyMap()
+        inlineImages: Map<String, InputStreamSource> = buildInlineImages()
     ) {
         var status = EmailStatus.SENT
         var errorMessage: String? = null

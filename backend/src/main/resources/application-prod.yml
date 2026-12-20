@@ -34,3 +34,6 @@ users:
     - username: keycloak
       password: ${KC_SERVICE_PASSWORD}
       roles: ADMIN,KEYCLOAK_SERVICE
+
+app:
+  public-url: ${APP_PUBLIC_URL:${RENDER_EXTERNAL_URL:https://cluster-backend-4fpm.onrender.com}}

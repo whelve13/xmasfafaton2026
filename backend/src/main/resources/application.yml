@@ -86,3 +86,8 @@ shifts:
     model: ${SHIFTS_AI_MODEL:qwen/qwen3-1.7b}
     api-key: ${SHIFTS_AI_API_KEY:}
     timeout-seconds: ${SHIFTS_AI_TIMEOUT_SECONDS:30}
+
+app:
+  public-url: ${APP_PUBLIC_URL:${RENDER_EXTERNAL_URL:}}
+  email:
+    qr-secret: ${EMAIL_QR_SECRET:${BREVO_SMTP_KEY:${KC_SERVICE_PASSWORD:cluster-local-qr-secret}}}
