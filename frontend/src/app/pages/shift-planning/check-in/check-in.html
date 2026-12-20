@@ -30,6 +30,10 @@
           <button type="button" class="inline-text-action scan-btn" (click)="toggleScanner()" [attr.aria-expanded]="scannerOpen()">
             {{ (scannerOpen() ? 'COORDINATOR.CHECKIN.CLOSE_SCANNER' : 'COORDINATOR.CHECKIN.SCAN_QR') | translate }}
           </button>
+          <span class="tool-sep" aria-hidden="true">|</span>
+          <button type="button" class="inline-text-action manual-btn" (click)="manualEntryOpen.set(!manualEntryOpen())" [attr.aria-expanded]="manualEntryOpen()">
+            {{ 'COORDINATOR.CHECKIN.MANUAL_CODE_LABEL' | translate }}
+          </button>
         }
         @if (capabilities()?.exportHours) {
           <span class="tool-sep" aria-hidden="true">|</span>
@@ -99,6 +103,11 @@
       @if (scannerStatus(); as st) {
         <p class="panel-note">{{ st }}</p>
       }
+    </section>
+  }
+
+  @if (manualEntryOpen() && capabilities()?.scanCodes !== false) {
+    <section class="scanner-panel manual-code-panel" [attr.aria-label]="'COORDINATOR.CHECKIN.MANUAL_CODE_LABEL' | translate">
       <form class="manual-code" (ngSubmit)="submitManualCode()">
         <label for="manual-code-input" class="late-label">{{ 'COORDINATOR.CHECKIN.MANUAL_CODE_LABEL' | translate }}</label>
         <div class="late-controls">
@@ -152,21 +161,16 @@
           <dd>{{ coverageNow() }} / {{ cov.minRequired }}</dd>
         </div>
         <div class="coverage-stat">
-          <dt>{{ 'COORDINATOR.CHECKIN.STAT_CHECKED_IN' | translate }}</dt>
-          <dd>{{ checkedInCount() }} / {{ coverageNow() }}</dd>
-        </div>
-        <div class="coverage-stat" [class.warn]="cov.absentCount > 0">
-          <dt>{{ 'COORDINATOR.CHECKIN.STAT_ABSENT' | translate }}</dt>
-          <dd>{{ cov.absentCount }}</dd>
+          <dt>{{ 'COORDINATOR.CHECKIN.STATUS_PRESENT' | translate }}</dt>
+          <dd>{{ cov.presentCount }}</dd>
         </div>
         <div class="coverage-stat">
-          <dt>{{ 'COORDINATOR.CHECKIN.STAT_REPLACEMENTS' | translate }}</dt>
-          <dd>
-            {{ cov.confirmedReplacements }}
-            @if ((cov.replacementsAwaitingCheckIn ?? 0) > 0) {
-              <small>{{ 'COORDINATOR.CHECKIN.AWAITING_CHECKIN' | translate: { count: cov.replacementsAwaitingCheckIn ?? 0 } }}</small>
-            }
-          </dd>
+          <dt>{{ 'COORDINATOR.CHECKIN.STATUS_LATE' | translate }}</dt>
+          <dd>{{ cov.lateCount }}</dd>
+        </div>
+        <div class="coverage-stat" [class.warn]="cov.absentCount > 0">
+          <dt>{{ 'COORDINATOR.CHECKIN.STATUS_ABSENT' | translate }}</dt>
+          <dd>{{ cov.absentCount }}</dd>
         </div>
         <div class="coverage-stat">
           <dt>{{ 'COORDINATOR.CHECKIN.STAT_PENDING' | translate }}</dt>

@@ -30,12 +30,29 @@
   @if (isActive()) {
     @if (changes().length > 0) {
       <div class="pp-changes">
-        <strong>{{ changes().length }} change{{ changes().length === 1 ? '' : 's' }} since last publish</strong>
-        <ul>
-          @for (c of changes(); track $index) {
-            <li><span class="pp-kind">{{ kindLabel(c.kind) }}</span> {{ c.detail }}</li>
-          }
-        </ul>
+        <div class="pp-changes-bar">
+          <strong>Published v{{ publication()?.version }} • {{ changes().length }} change{{ changes().length === 1 ? '' : 's' }} since last publish</strong>
+          <button
+            type="button"
+            class="pp-changes-toggle"
+            [attr.aria-expanded]="changesExpanded()"
+            (click)="changesExpanded.set(!changesExpanded())"
+          >
+            {{ changesExpanded() ? 'Ascunde' : 'Vezi modificările (' + changes().length + ')' }}
+          </button>
+        </div>
+        @if (changesExpanded()) {
+          <ul class="pp-changes-list">
+            @for (c of changes(); track $index) {
+              <li>
+                @if (c.shiftId) {
+                  <span class="pp-shift-id">{{ c.shiftId }}</span>
+                }
+                <span class="pp-kind">{{ kindLabel(c.kind) }}</span> {{ c.detail }}
+              </li>
+            }
+          </ul>
+        }
       </div>
     } @else {
       <p class="pp-note">The public schedule is up to date.</p>

@@ -37,9 +37,10 @@ export class TranslationService {
         this.translations.set(data);
         this.currentLang.set(lang);
 
-        // Safely persist to localStorage in browser (SSR-safe)
+        // Safely persist to localStorage and update document lang in browser (SSR-safe)
         if (isPlatformBrowser(this.platformId)) {
           localStorage.setItem(this.storageKey, lang);
+          document.documentElement.lang = lang;
         }
       },
       error: (err) => {

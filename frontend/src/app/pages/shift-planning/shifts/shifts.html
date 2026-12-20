@@ -6,11 +6,14 @@
       <h1>Shift Assignments</h1>
       @if (plan(); as current) {
         <p class="subtitle">
-          Event <strong>{{ eventTitle() || current.eventId || eventId() }}</strong>, plan version {{ current.version }}, import revision {{ current.revision }}
+          @if (eventTitle()) {
+            <strong>{{ eventTitle() }}</strong> ·
+          }
+          plan version {{ current.version }}, import revision {{ current.revision }}
         </p>
-      } @else if (eventId()) {
+      } @else if (eventTitle()) {
         <p class="subtitle">
-          Event <strong>{{ eventTitle() || eventId() }}</strong>
+          <strong>{{ eventTitle() }}</strong>
         </p>
       }
     </div>
@@ -129,8 +132,13 @@
       </article>
 
       <article class="stat-card">
-        <span class="stat-label">Seats filled</span>
-        <strong class="stat-value">{{ assignedSeatsCount() }} / {{ requiredSeatsCount() }}</strong>
+        <span class="stat-label">Acoperire minimă</span>
+        <strong class="stat-value">{{ requiredFilledCount() }} / {{ minSeatsCount() }}</strong>
+      </article>
+
+      <article class="stat-card">
+        <span class="stat-label">Locuri ocupate</span>
+        <strong class="stat-value">{{ totalAssignedCount() }} / {{ maxSeatsCount() }}</strong>
       </article>
 
       @if (preferenceMatch(); as pref) {
@@ -184,6 +192,28 @@
 
     <section class="toolbar" aria-label="Planner options and filters">
       <div class="filter-group" role="group" aria-label="Filter shifts">
+        @if (availableDays().length > 1) {
+          <button
+            type="button"
+            class="filter-pill"
+            [class.active]="dayFilter() === 'all'"
+            [attr.aria-pressed]="dayFilter() === 'all'"
+            (click)="dayFilter.set('all')"
+          >
+            Toate
+          </button>
+          @for (d of availableDays(); track d) {
+            <button
+              type="button"
+              class="filter-pill"
+              [class.active]="dayFilter() === d"
+              [attr.aria-pressed]="dayFilter() === d"
+              (click)="dayFilter.set(d)"
+            >
+              {{ d === 'SAT' ? 'Sâmbătă' : d === 'SUN' ? 'Duminică' : d }}
+            </button>
+          }
+        }
         <button
           type="button"
           class="filter-pill"

@@ -362,22 +362,32 @@
   } @else {
     <section>
       <div class="files">
-        <label>
+        <label class="file-drop-card">
           01. Voluntari
           <small>Nume complet, email sau telefon și disponibilitate</small>
+          <span class="file-picker-row">
+            <span class="file-picker-btn">{{ 'SHIFT_UI.CHOOSE_FILE' | translate }}</span>
+            <span class="file-picker-name">{{ files().volunteers?.name || ('SHIFT_UI.NO_FILE' | translate) }}</span>
+          </span>
           <input
             #vol
+            class="sr-only"
             type="file"
             accept=".csv,text/csv"
             [disabled]="busy()"
             (change)="pick('volunteers', vol)"
           />
         </label>
-        <label>
+        <label class="file-drop-card">
           02. Ture
           <small>ID, zi, început, sfârșit, post, minim și maxim</small>
+          <span class="file-picker-row">
+            <span class="file-picker-btn">{{ 'SHIFT_UI.CHOOSE_FILE' | translate }}</span>
+            <span class="file-picker-name">{{ files().shifts?.name || ('SHIFT_UI.NO_FILE' | translate) }}</span>
+          </span>
           <input
             #sh
+            class="sr-only"
             type="file"
             accept=".csv,text/csv"
             [disabled]="busy()"
@@ -391,11 +401,11 @@
       }
       <button
         type="button"
-        class="btn-cluster-primary"
+        class="btn-cluster-outline"
         [disabled]="busy() || !files().volunteers || !files().shifts"
         (click)="load()"
       >
-        {{ busy() ? ('SHIFT_UI.SAVING' | translate) : ('SHIFT_UI.UPDATE_BTN' | translate) }}
+        {{ busy() ? ('SHIFT_UI.SAVING' | translate) : ('SHIFT_UI.LOAD_CSV' | translate) }}
       </button>
     </section>
 
@@ -429,13 +439,29 @@
       } @else if (savedRoster().length === 0) {
         <p class="roster-empty">{{ 'SHIFT_UI.EMPTY_ROSTER' | translate }}</p>
       } @else {
+        <div class="roster-toolbar">
+          <input
+            type="search"
+            class="roster-search"
+            [placeholder]="'SHIFT_UI.SEARCH_ROSTER' | translate"
+            [attr.aria-label]="'SHIFT_UI.SEARCH_ROSTER' | translate"
+            [value]="rosterSearch()"
+            (input)="setRosterSearch($any($event.target).value)"
+          />
+          <div class="roster-page-meta">
+            <span>{{ filteredRosterRows().length }} / {{ savedRoster().length }}</span>
+            <button type="button" class="btn-row-remove" (click)="toggleRosterShowAll()">
+              {{ rosterShowAll() ? ('SHIFT_UI.SHOW_PAGED' | translate) : ('SHIFT_UI.SHOW_ALL' | translate) }}
+            </button>
+          </div>
+        </div>
         <div class="roster-table-wrap">
           <table class="roster-table">
             <thead>
               <tr>
                 <th class="col-index">#</th>
                 <th>{{ 'SHIFT_UI.COL_NAME' | translate }}</th>
-                <th>{{ 'SHIFT_UI.COL_EMAIL' | translate }}</th>
+                <th class="col-email">{{ 'SHIFT_UI.COL_EMAIL' | translate }}</th>
                 <th>{{ 'SHIFT_UI.COL_PHONE' | translate }}</th>
                 <th>{{ 'SHIFT_UI.COL_POST' | translate }}</th>
                 <th>{{ 'SHIFT_UI.COL_SHIRT' | translate }}</th>
@@ -444,46 +470,46 @@
               </tr>
             </thead>
             <tbody>
-              @for (row of savedRoster(); track $index) {
+              @for (item of pagedRosterRows(); track item.originalIndex) {
                 <tr>
-                  <td class="col-index">{{ $index + 1 }}</td>
+                  <td class="col-index">{{ item.originalIndex + 1 }}</td>
                   <td>
                     <input
                       type="text"
                       class="cell-input"
-                      [ngModel]="row.displayName"
-                      (ngModelChange)="updateRosterField($index, 'displayName', $event)"
+                      [ngModel]="item.row.displayName"
+                      (ngModelChange)="updateRosterField(item.originalIndex, 'displayName', $event)"
                     />
                   </td>
-                  <td>
+                  <td class="col-email">
                     <input
                       type="email"
-                      class="cell-input"
-                      [ngModel]="row.email"
-                      (ngModelChange)="updateRosterField($index, 'email', $event)"
+                      class="cell-input cell-email"
+                      [ngModel]="item.row.email"
+                      (ngModelChange)="updateRosterField(item.originalIndex, 'email', $event)"
                     />
                   </td>
                   <td>
                     <input
                       type="text"
                       class="cell-input"
-                      [ngModel]="row.phone"
-                      (ngModelChange)="updateRosterField($index, 'phone', $event)"
+                      [ngModel]="item.row.phone"
+                      (ngModelChange)="updateRosterField(item.originalIndex, 'phone', $event)"
                     />
                   </td>
                   <td>
                     <input
                       type="text"
                       class="cell-input"
-                      [ngModel]="row.preferredPost"
-                      (ngModelChange)="updateRosterField($index, 'preferredPost', $event)"
+                      [ngModel]="item.row.preferredPost"
+                      (ngModelChange)="updateRosterField(item.originalIndex, 'preferredPost', $event)"
                     />
                   </td>
                   <td>
                     <select
                       class="cell-input cell-select"
-                      [ngModel]="row.shirtSize"
-                      (ngModelChange)="updateRosterField($index, 'shirtSize', $event)"
+                      [ngModel]="item.row.shirtSize"
+                      (ngModelChange)="updateRosterField(item.originalIndex, 'shirtSize', $event)"
                     >
                       <option value="">-</option>
                       <option value="XS">XS</option>
@@ -498,15 +524,15 @@
                     <input
                       type="text"
                       class="cell-input"
-                      [ngModel]="row.notes"
-                      (ngModelChange)="updateRosterField($index, 'notes', $event)"
+                      [ngModel]="item.row.notes"
+                      (ngModelChange)="updateRosterField(item.originalIndex, 'notes', $event)"
                     />
                   </td>
                   <td>
                     <button
                       type="button"
                       class="btn-row-remove"
-                      (click)="removeManualVolunteer($index)"
+                      (click)="removeManualVolunteer(item.originalIndex)"
                     >
                       {{ 'SHIFT_UI.REMOVE' | translate }}
                     </button>
@@ -516,6 +542,22 @@
             </tbody>
           </table>
         </div>
+        @if (!rosterShowAll() && rosterTotalPages() > 1) {
+          <div class="roster-pagination">
+            <button type="button" class="btn-row-remove" [disabled]="rosterPage() === 0" (click)="prevRosterPage()">
+              {{ 'MODERATOR_DASHBOARD.PAGINATION.PREV' | translate }}
+            </button>
+            <span class="roster-page-info">{{ rosterPage() + 1 }} / {{ rosterTotalPages() }}</span>
+            <button
+              type="button"
+              class="btn-row-remove"
+              [disabled]="rosterPage() + 1 >= rosterTotalPages()"
+              (click)="nextRosterPage()"
+            >
+              {{ 'MODERATOR_DASHBOARD.PAGINATION.NEXT' | translate }}
+            </button>
+          </div>
+        }
       }
     </section>
   }

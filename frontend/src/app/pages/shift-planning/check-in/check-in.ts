@@ -142,6 +142,7 @@ export class CheckInComponent implements OnInit, OnDestroy {
   readonly departureInput = signal<string>('');
 
   readonly scannerOpen = signal<boolean>(false);
+  readonly manualEntryOpen = signal<boolean>(false);
   readonly scannerStatus = signal<string | null>(null);
   readonly manualCode = signal<string>('');
   readonly scanBusy = signal<boolean>(false);
@@ -717,10 +718,18 @@ export class CheckInComponent implements OnInit, OnDestroy {
 
   private applyRosterUpdate(view: RosterView): void {
     this.roster.set(view);
+    const cov = this.coverage();
     this.shifts.update((entries) =>
       entries.map((entry) =>
         entry.shift.shiftId === view.shift.shiftId
-          ? { ...entry, assigned: view.rows.length, counts: view.counts }
+          ? {
+              ...entry,
+              assigned: view.rows.length,
+              counts: view.counts,
+              expectedStaffing: cov?.expectedEffectiveStaffing ?? entry.expectedStaffing,
+              replacements: cov?.confirmedReplacements ?? entry.replacements,
+              remainingNeed: cov?.remainingReplacementNeed ?? entry.remainingNeed,
+            }
           : entry
       )
     );

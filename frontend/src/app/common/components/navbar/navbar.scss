@@ -142,7 +142,26 @@
     gap: 4px;
   }
 
-  .btn-outline,
+  .btn-outline {
+    height: 46px;
+    padding: 12px 18px;
+    font-family: var(--font-family-base);
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 18px;
+    border-radius: 6px !important;
+    border: 1px solid #cbcbcd !important;
+    background-color: #ffffff !important;
+    color: #0b1641 !important;
+    transition: all 0.2s ease-out;
+
+    &:hover {
+      background-color: #f5f7fa !important;
+      border-color: #0b1641 !important;
+      color: #0b1641 !important;
+    }
+  }
+
   .btn-primary,
   .add-event-pill {
     height: 46px;
@@ -151,7 +170,7 @@
     font-size: 16px;
     font-weight: 500;
     line-height: 18px;
-    border-radius: 8px !important;
+    border-radius: 6px !important;
     border: 2px solid transparent !important;
     background-color: #0067cc !important;
     color: #ffffff !important;

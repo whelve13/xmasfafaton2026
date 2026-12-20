@@ -273,15 +273,15 @@ app-publish-panel {
 }
 
 .banner-conflict {
-  background: #f5f7fa;
-  border-color: #e0e0e1;
-  color: #0b1641;
+  background: var(--cl-warning-soft, #fffbeb);
+  border-color: var(--color-warning-border, #fcd34d);
+  color: var(--cl-warning, #b45309);
 }
 
 .banner-error {
-  background: #f5f7fa;
-  border-color: #e0e0e1;
-  color: #0b1641;
+  background: var(--cl-danger-soft, #fef2f2);
+  border-color: var(--color-danger-border, #fecaca);
+  color: var(--cl-danger, #dc2626);
 }
 
 .banner-success {
@@ -366,11 +366,12 @@ app-publish-panel {
 }
 
 .stat-shortage {
-  background: #ffffff;
+  background: var(--cl-warning-soft, #fffbeb);
+  border-color: var(--color-warning-border, #fcd34d);
 
   .stat-value,
   .stat-label {
-    color: var(--color-ink, #0b1641);
+    color: var(--cl-warning, #b45309);
   }
 }
 
@@ -498,13 +499,13 @@ app-publish-panel {
   }
 }
 
-.tag-teal { background: #f5f7fa; color: #0b1641; border-color: #e0e0e1; }
-.tag-green { background: #f5f7fa; color: #0b1641; border-color: #e0e0e1; }
-.tag-amber { background: #f5f7fa; color: #0b1641; border-color: #e0e0e1; }
-.tag-red { background: #f5f7fa; color: #0b1641; border-color: #e0e0e1; }
-.tag-blue { background: #f2f7fd; color: #00398f; border-color: #cfe0f5; }
-.tag-purple { background: #f5f7fa; color: #0b1641; border-color: #e0e0e1; }
-.tag-slate { background: #f5f7fa; color: #0b1641; border-color: #e0e0e1; }
+.tag-teal { background: var(--cl-info-soft, #f0f9ff); color: var(--cl-info, #0284c7); border-color: var(--color-info-border, #bae6fd); }
+.tag-green { background: var(--cl-success-soft, #ecfdf5); color: var(--cl-success, #15803d); border-color: var(--color-success-border, #a7f3d0); }
+.tag-amber { background: var(--cl-warning-soft, #fffbeb); color: var(--cl-warning, #b45309); border-color: var(--color-warning-border, #fcd34d); }
+.tag-red { background: var(--cl-danger-soft, #fef2f2); color: var(--cl-danger, #dc2626); border-color: var(--color-danger-border, #fecaca); }
+.tag-blue { background: #e5f2ff; color: #00398f; border-color: #bfdbfe; }
+.tag-purple { background: #f5f3ff; color: #6d28d9; border-color: #ddd6fe; }
+.tag-slate { background: #f5f7fa; color: #4b4c52; border-color: #e0e0e1; }
 
 .tag-clear {
   background: transparent;
@@ -728,15 +729,15 @@ app-publish-panel {
 }
 
 .coverage-shortage {
-  background: #f5f7fa;
-  border-color: #cbd5e1;
-  color: var(--color-ink, #0b1641);
+  background: var(--cl-danger-soft, #fef2f2);
+  border-color: var(--color-danger-border, #fecaca);
+  color: var(--cl-danger, #dc2626);
 }
 
 .coverage-covered {
-  background: #f2f7fd;
-  border-color: #cfe0f5;
-  color: #00398f;
+  background: var(--cl-success-soft, #ecfdf5);
+  border-color: var(--color-success-border, #a7f3d0);
+  color: var(--cl-success, #15803d);
 }
 
 .coverage-full {
@@ -750,10 +751,10 @@ app-publish-panel {
   flex-direction: column;
   gap: 0.2rem;
   padding: 0.65rem 0.85rem;
-  border-radius: 4px;
-  background: #f5f7fa;
-  border: 1px solid #e0e0e1;
-  color: #0b1641;
+  border-radius: 6px;
+  background: var(--cl-danger-soft, #fef2f2);
+  border: 1px solid var(--color-danger-border, #fecaca);
+  color: var(--cl-danger, #dc2626);
   font-size: 0.85rem;
   line-height: 1.4;
 }
@@ -839,28 +840,39 @@ app-publish-panel {
 
 .volunteer-row {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
   padding: 0.55rem 0.75rem;
-  border-radius: 4px;
+  border-radius: 6px;
   background: var(--color-warm-canvas, #f5f7fa);
   border: 1px solid var(--color-subtle-edge, #e0e0e1);
 }
 
 .volunteer-info {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   gap: 0.4rem;
+  min-width: 0;
+  flex: 1;
 }
 
 .volunteer-name {
   font-weight: 600;
   font-size: 0.9rem;
   color: var(--color-ink, #0b1641);
-  overflow-wrap: anywhere;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.volunteer-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-shrink: 0;
 }
 
 .source-badge,

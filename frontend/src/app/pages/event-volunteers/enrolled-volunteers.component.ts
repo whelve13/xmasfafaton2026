@@ -122,12 +122,16 @@ export class EnrolledVolunteersComponent {
   });
 
   readonly backUrl = computed(() =>
-    this.authService.hasRole(USER_ROLES.MODERATOR)
+    this.fromModeration()
       ? ROUTE_HELPERS.moderation()
       : ROUTE_HELPERS.adminEvent(),
   );
+  readonly fromModeration = signal(false);
 
   constructor() {
+    this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((qp) => {
+      this.fromModeration.set(qp.get('from') === 'moderation');
+    });
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       const id = params.get('id')?.trim() ?? '';
       if (!id) {

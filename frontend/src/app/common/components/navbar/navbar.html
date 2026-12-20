@@ -73,7 +73,7 @@
               <mat-icon>calendar_month</mat-icon>
               <span>{{ 'NAV.CALENDAR' | translate }}</span>
             </button>
-            @if (authService.hasRole(USER_ROLES.MODERATOR)) {
+            @if (authService.hasRole(USER_ROLES.MODERATOR) || authService.hasRole(USER_ROLES.ADMIN)) {
               <button mat-menu-item routerLink="/moderare">
                 <mat-icon>shield</mat-icon>
                 <span>{{ 'NAV.MODERATOR_DASHBOARD' | translate }}</span>
@@ -177,6 +177,12 @@
       <span>{{ 'NAV.BECOME_VOLUNTEER' | translate }}</span>
     </a>
   } @else {
+    @if (authService.hasRole(USER_ROLES.MODERATOR) || authService.hasRole(USER_ROLES.ADMIN)) {
+      <a mat-menu-item routerLink="/moderare">
+        <mat-icon>shield</mat-icon>
+        <span>{{ 'NAV.MODERATOR_DASHBOARD' | translate }}</span>
+      </a>
+    }
     @if (authService.canManageEvents()) {
       <a mat-menu-item routerLink="/adauga-eveniment">
         <mat-icon>add_circle</mat-icon>
