@@ -779,3 +779,15 @@ input[type='file']:disabled {
     color: #b42318;
   }
 }
+
+.ai-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 14px;
+}
+
+.ai-bar .callout {
+  margin: 0;
+}

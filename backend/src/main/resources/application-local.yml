@@ -24,3 +24,9 @@ users:
     - username: keycloak
       password: ${KC_SERVICE_PASSWORD}
       roles: ADMIN,KEYCLOAK_SERVICE
+
+shifts:
+  ai:
+    enabled: ${SHIFTS_AI_ENABLED:true}
+    base-url: ${SHIFTS_AI_BASE_URL:http://host.docker.internal:1234/v1}
+    model: ${SHIFTS_AI_MODEL:qwen/qwen3-1.7b}

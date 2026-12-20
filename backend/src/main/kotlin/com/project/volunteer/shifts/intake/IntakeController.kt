@@ -58,6 +58,14 @@ class IntakeController(private val service: ImportService) {
     ) = ResponseEntity.ok().cacheControl(CacheControl.noStore())
         .body(service.updateRoster(eventId, actor(principal), request))
 
+    @PostMapping("/preview/{previewId}/ai-suggest")
+    fun suggestWithAi(
+        @PathVariable eventId: String,
+        @PathVariable previewId: String,
+        principal: java.security.Principal?
+    ): ResponseEntity<AiSuggestResponse> = ResponseEntity.ok().cacheControl(CacheControl.noStore())
+        .body(service.suggestAvailability(eventId, actor(principal), previewId))
+
     // Problems found in this organizer's own preview. Contains no names, contacts, ages, notes or raw answers.
     @GetMapping("/preview/{previewId}/issues.csv")
     fun issues(@PathVariable eventId: String, @PathVariable previewId: String,
