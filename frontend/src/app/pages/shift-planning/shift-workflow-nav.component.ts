@@ -53,9 +53,6 @@ export type ShiftWorkflowStep = 'volunteers' | 'import' | 'shifts' | 'check-in';
   `,
   styles: `
     .workflow-bar {
-      position: sticky;
-      top: calc(80px + var(--safe-area-top, 0px));
-      z-index: 20;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -63,8 +60,7 @@ export type ShiftWorkflowStep = 'volunteers' | 'import' | 'shifts' | 'check-in';
       gap: 0.75rem;
       padding: 0.55rem 0.75rem;
       margin-bottom: 1.25rem;
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(8px);
+      background: var(--surface-bg, #ffffff);
       border: 1px solid var(--border-color, #e0e0e1);
       border-radius: 8px;
     }

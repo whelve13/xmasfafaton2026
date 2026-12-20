@@ -44,13 +44,6 @@
 .moderator-topbar {
   background-color: var(--color-white);
   border-bottom: 1px solid rgba(0, 0, 0, 0.08);
-  position: sticky;
-  top: 72px;
-
-  @media (max-width: 768px) {
-    top: 64px;
-  } // Sits right below the navbar
-  z-index: 10;
   width: 100%; // Spans the full length of the screen
 
   .topbar-container {
