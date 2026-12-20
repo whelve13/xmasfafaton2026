@@ -304,6 +304,14 @@
                 <button type="button" class="btn-view-details">
                   {{ 'HOME_AUTH.VIEW_PROJECT' | translate }}
                 </button>
+                <button
+                  type="button"
+                  class="btn-certificate"
+                  (click)="openCertificate(item, $event)"
+                >
+                  <mat-icon>workspace_premium</mat-icon>
+                  <span>{{ 'CERTIFICATE.BTN' | translate }}</span>
+                </button>
               </div>
             </div>
           </article>
@@ -507,4 +515,8 @@
       </div>
     </div>
   }
+  <app-certificate-preview-modal
+    [data]="certificateModalData()"
+    (close)="closeCertificate()"
+  />
 </main>

@@ -35,7 +35,8 @@ data class User(
     val forceResetPassword: Boolean = false,
     val language: LanguageApi = LanguageApi.RO,
     val notificationsEnabled: Boolean = true,
-    val twoFactorEnabled: Boolean = false
+    val twoFactorEnabled: Boolean = false,
+    val publicProfileVisible: Boolean = true
 )
 
 enum class UserRole {

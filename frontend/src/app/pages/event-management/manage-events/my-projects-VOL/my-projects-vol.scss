@@ -1348,3 +1348,39 @@
     color: var(--color-medium-grey);
   }
 }
+
+.project-card .card-footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-certificate {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 42px;
+  padding: 0 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(0, 103, 204, 0.25);
+  background: var(--color-primary-soft, #e5f2ff);
+  color: var(--color-blue-deep, #00398f);
+  font-size: 0.84rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+
+  mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+  }
+
+  &:hover {
+    background: var(--color-blue, #0067cc);
+    border-color: var(--color-blue, #0067cc);
+    color: #ffffff;
+  }
+}

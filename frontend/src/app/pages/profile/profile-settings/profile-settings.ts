@@ -17,11 +17,13 @@ import {
 import { TranslatePipe } from '../../../common/pipes/translate-pipe';
 import { AuthService } from '../../../service/auth.service';
 import { CurrentUserLoaderService } from '../../../service/current-user-loader.service';
+import { PublicProfileService } from '../../../service/public-profile.service';
 import { SupportedLanguage, TranslationService } from '../../../service/translation.service';
 
 export interface SettingsForm {
   language: FormControl<Language>;
   notificationsEnabled: FormControl<boolean>;
+  publicProfileVisible: FormControl<boolean>;
   twoFactorEnabled: FormControl<boolean>;
   otp: FormControl<string>;
 }
@@ -39,6 +41,7 @@ export class ProfileSettingsComponent implements OnInit {
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly authService = inject(AuthService);
   private readonly currentUserLoader = inject(CurrentUserLoaderService);
+  private readonly publicProfileService = inject(PublicProfileService);
   private readonly translationService = inject(TranslationService);
   private readonly updatePrefsGQL = inject(UpdateUserPreferencesGQL);
   private readonly init2faGQL = inject(InitiateTwoFactorGQL);
@@ -65,9 +68,18 @@ export class ProfileSettingsComponent implements OnInit {
     this.form = this.fb.group<SettingsForm>({
       language: this.fb.control(user?.language ?? Language.Ro),
       notificationsEnabled: this.fb.control(user?.notificationsEnabled ?? true),
+      publicProfileVisible: this.fb.control(true),
       twoFactorEnabled: this.fb.control(user?.twoFactorEnabled ?? false),
       otp: this.fb.control(''),
     });
+
+    firstValueFrom(this.publicProfileService.getVisibility())
+      .then((res) => {
+        this.form.controls.publicProfileVisible.setValue(res.publicProfileVisible);
+      })
+      .catch(() => {
+        // Default remains true if endpoint is unavailable
+      });
   }
 
   async onToggle2Fa(): Promise<void> {
@@ -89,7 +101,7 @@ export class ProfileSettingsComponent implements OnInit {
     this.loading.set(true);
     this.error.set(null);
 
-    const { language, notificationsEnabled, twoFactorEnabled, otp } = this.form.getRawValue();
+    const { language, notificationsEnabled, publicProfileVisible, twoFactorEnabled, otp } = this.form.getRawValue();
     const cleanOtp = otp.trim();
 
     try {
@@ -110,6 +122,8 @@ export class ProfileSettingsComponent implements OnInit {
 
       const res = await firstValueFrom(this.updatePrefsGQL.mutate({ variables: { input } }));
       const updated = res.data?.updateUserPreferences;
+
+      await firstValueFrom(this.publicProfileService.updateVisibility(publicProfileVisible));
 
       if (this.user && updated) {
         await this.currentUserLoader.refresh();

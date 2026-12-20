@@ -99,9 +99,15 @@
               <h2>{{ ev.title || 'Event ' + ev.eventId }}</h2>
               <span class="event-sub">{{ shiftCountLabel(ev.shifts.length) }}</span>
             </div>
-            <div class="event-hours">
-              <span class="hours-lbl">{{ 'COORDINATOR.MY_SHIFTS.EVENT_TOTAL' | translate }}</span>
-              <strong>{{ ev.total }}</strong>
+            <div class="event-head-right">
+              <button type="button" class="cert-pill-btn" (click)="openCertificate(ev)">
+                <mat-icon>workspace_premium</mat-icon>
+                <span>{{ 'CERTIFICATE.BTN' | translate }}</span>
+              </button>
+              <div class="event-hours">
+                <span class="hours-lbl">{{ 'COORDINATOR.MY_SHIFTS.EVENT_TOTAL' | translate }}</span>
+                <strong>{{ ev.total }}</strong>
+              </div>
             </div>
           </div>
 
@@ -185,4 +191,8 @@
   }
   </section>
   }
+  <app-certificate-preview-modal
+    [data]="certificateModalData()"
+    (close)="closeCertificate()"
+  />
 </main>
