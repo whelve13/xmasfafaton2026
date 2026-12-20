@@ -7,7 +7,7 @@ import { SupportedLanguage, TranslationService } from '../../../service/translat
 import { NavbarComponent } from './navbar';
 
 describe('NavbarComponent', () => {
-  function setup(initialLang: SupportedLanguage = 'en', authenticated = false) {
+  function setup(initialLang: SupportedLanguage = 'en', authenticated = false, isManager = false) {
     const currentLang = signal<SupportedLanguage>(initialLang);
     const translationMock = {
       currentLang,
@@ -19,8 +19,8 @@ describe('NavbarComponent', () => {
 
     const authMock = {
       isAuthenticated: signal(authenticated),
-      canManageEvents: () => false,
-      hasRole: () => false,
+      canManageEvents: () => isManager,
+      hasRole: () => isManager,
       getUserInitials: () => 'AB',
       getName: () => 'Alex',
       currentUser: signal(null),
@@ -118,5 +118,42 @@ describe('NavbarComponent', () => {
     closeBtn.click();
     fixture.detectChanges();
     expect(root.querySelector('.auth-notice-toast')).toBeNull();
+  });
+
+  it('keeps mobile nav menu and profile menu free of duplicate items when authenticated', () => {
+    const readMenuLabels = (triggerSelector: string): string[] => {
+      TestBed.resetTestingModule();
+      document.querySelectorAll('.cdk-overlay-container .cdk-overlay-pane').forEach((el) => el.remove());
+      const { fixture } = setup('en', true, true);
+      const root: HTMLElement = fixture.nativeElement;
+      const trigger = root.querySelector(triggerSelector) as HTMLButtonElement;
+      trigger.click();
+      fixture.detectChanges();
+      const panes = Array.from(document.querySelectorAll('.cdk-overlay-pane'));
+      const latestPane = panes[panes.length - 1];
+      return Array.from(latestPane?.querySelectorAll('[mat-menu-item]') ?? []).map((el) =>
+        (el.textContent ?? '').trim(),
+      );
+    };
+
+    const mobileItems = readMenuLabels('.mobile-menu-btn');
+    const profileItems = readMenuLabels('.profile-pill-btn');
+
+    expect(mobileItems).toEqual([
+      'exploreNAV.PROJECTS',
+      'calendar_monthNAV.CALENDAR',
+      'scheduleNAV.SHIFTS',
+      'add_circleNAV.ADD_EVENT',
+    ]);
+    expect(profileItems).toEqual([
+      'personNAV.MY_PROFILE',
+      'shieldNAV.MODERATOR_DASHBOARD',
+      'dashboard_customizeNAV.MANAGE_PROJECTS_NGO',
+      'qr_code_scannerNAV.SCAN_PRESENCE',
+      'logoutNAV.LOGOUT',
+    ]);
+
+    const overlap = mobileItems.filter((item) => profileItems.includes(item));
+    expect(overlap).toEqual([]);
   });
 });
