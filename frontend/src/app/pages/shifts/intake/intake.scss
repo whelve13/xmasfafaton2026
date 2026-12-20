@@ -537,7 +537,7 @@ fieldset {
 
 footer {
   position: sticky;
-  bottom: 8px;
+  bottom: calc(0.5rem + var(--safe-area-bottom));
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -578,6 +578,9 @@ footer {
   footer,
   section {
     padding: 12px;
+  }
+  footer {
+    bottom: calc(4.5rem + var(--safe-area-bottom));
   }
   .footer-actions {
     width: 100%;

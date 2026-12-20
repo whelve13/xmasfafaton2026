@@ -119,6 +119,7 @@ describe('ShiftsComponent', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideRouter([]),
+        // The access panel's coordinator labels are translated; keys are enough here.
         { provide: TranslationService, useValue: { translate: (key: string) => key } },
         {
           provide: ActivatedRoute,

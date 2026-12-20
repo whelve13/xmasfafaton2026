@@ -73,6 +73,23 @@ export type ShiftWorkflowStep = 'import' | 'shifts' | 'check-in';
         color: #ffffff;
       }
     }
+
+    @media (max-width: 480px) {
+      .workflow-nav {
+        display: flex;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        gap: 0.2rem;
+      }
+
+      .workflow-tab {
+        flex: 1 0 auto;
+        justify-content: center;
+        padding: 0.45rem 0.6rem;
+        font-size: 0.8rem;
+        white-space: nowrap;
+      }
+    }
   `,
 })
 export class ShiftWorkflowNavComponent {

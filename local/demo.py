@@ -156,7 +156,8 @@ def leaks(value):
 # ---------------------------------------------------------------- the judged story
 
 def story(tokens):
-    ngo, moderator, volunteer = tokens["ngo"], tokens["moderator"], tokens["volunteer"]
+    ngo, moderator = tokens["ngo"], tokens["moderator"]
+    vol_a, vol_b = tokens["volunteer"], tokens["volunteer2"]
     signup = (FIXTURES / "signup.csv").read_bytes()
     shifts = (FIXTURES / "intake" / "demo.csv").read_bytes()
     stamp = time.strftime("%H:%M:%S")
@@ -211,28 +212,56 @@ def story(tokens):
     check(status == 200 and plan["summary"]["missingSeats"] == 0, "removing S3 restores full coverage")
     note("a shift can also be edited in place with PUT /shift/{id}; assignments are re-checked")
 
-    step(5, "Roles: grant a coordinator, link a volunteer account to Sam")
-    status, grant = call("PUT", base + "/coordinators", ngo, {"email": "moderator@example.test", "allShifts": True})
-    check(status == 200, "moderator@example.test is now a coordinator for this event only", str(grant))
+    step(5, "Roles: an ordinary enrolled volunteer becomes coordinator, a second volunteer is checked in")
+    status, initial_denied = call("GET", base + "/roster", vol_a)
+    check(status == 403, "volunteer@example.test cannot access coordinator operations before promotion")
+    graphql("mutation($e: String!) { enroll(input: {eventId: $e}) { id userId } }", moderator, {"e": event})
+    status, mod_refused = call("PUT", base + "/coordinators", ngo, {"email": "moderator@example.test", "allShifts": True})
+    check(status == 409 and mod_refused.get("code") == "NOT_VOLUNTEER",
+          "moderator@example.test cannot be promoted to volunteer coordinator", str(mod_refused))
+    status, refused = call("PUT", base + "/coordinators", ngo, {"email": "volunteer@example.test", "allShifts": True})
+    check(status == 409 and refused.get("code") == "NOT_ENROLLED",
+          "a volunteer who is not enrolled in this event cannot be made coordinator", str(refused))
+    enrolled = graphql("mutation($e: String!) { enroll(input: {eventId: $e}) { id userId } }", vol_a, {"e": event})
+    coordinator_id = enrolled["enroll"]["userId"]
     _, people = call("GET", base + "/people", ngo)
     ids = {p["displayName"]: p["personId"] for p in people}
-    status, link = call("PUT", base + f"/people/{ids['Sam']}/account", ngo, {"email": "volunteer@example.test"})
-    check(status == 200, "volunteer@example.test is linked to Sam", str(link))
+    status, link_b = call("PUT", base + f"/people/{ids['Sam']}/account", ngo, {"email": "volunteer2@example.test"})
+    check(status == 200, "volunteer2@example.test (Volunteer B) is linked to Sam on S1", str(link_b))
+    status, link_a = call("PUT", base + f"/people/{ids['Alex']}/account", ngo, {"email": "volunteer@example.test"})
+    check(status == 200, "volunteer@example.test (Volunteer A) is linked to Alex on S2", str(link_a))
+    status, grant = call("PUT", base + "/coordinators", ngo, {"userId": coordinator_id, "shiftIds": ["S1"]})
+    check(status == 200 and grant.get("state") == "ACTIVE",
+          "volunteer@example.test enrolls and is promoted to coordinator for S1 only", str(grant))
+    status, s2_denied = call("GET", base + "/roster/S2", vol_a)
+    check(status == 403, "Volunteer A cannot access S2 while scoped to S1")
+    status, caps = call("GET", base + "/access/me", vol_a)
+    check(status == 200 and caps["role"] == "COORDINATOR" and caps["recordAttendance"]
+          and not caps["exportHours"] and not caps["manageAccess"] and caps["shiftIds"] == ["S1"],
+          "the coordinator may record attendance on S1 only, not export hours or manage access", str(caps))
 
-    step(6, "Coordinator checks people in: present (by QR), late, absent")
-    status, mine = call("GET", "/api/v1/shifts/mine", volunteer)
-    here = next((e for e in mine if e["eventId"] == event), {"shifts": [{"shift": {}}]})
-    own = here["shifts"][0]
-    check(status == 200 and len(here["shifts"]) == 1 and own["shift"].get("shiftId") == "S1", "Sam sees only his own shift, with a QR check-in code")
-    status, row = call("POST", base + "/roster/S1/scan", moderator, {"code": own["checkInCode"]})
+    step(6, "Coordinator (Volunteer A) checks Volunteer B in by QR, keeps personal shift + QR, then covers S2")
+    status, mine_a = call("GET", "/api/v1/shifts/mine", vol_a)
+    here_a = next((e for e in mine_a if e["eventId"] == event), {"shifts": []})
+    check(status == 200 and len(here_a["shifts"]) == 1 and here_a["shifts"][0]["shift"]["shiftId"] == "S2"
+          and bool(here_a["shifts"][0].get("checkInCode")),
+          "Volunteer A retains personal shift S2 and personal QR code after becoming coordinator")
+    status, mine_b = call("GET", "/api/v1/shifts/mine", vol_b)
+    here_b = next((e for e in mine_b if e["eventId"] == event), {"shifts": [{"shift": {}}]})
+    own = here_b["shifts"][0]
+    check(status == 200 and len(here_b["shifts"]) == 1 and own["shift"].get("shiftId") == "S1",
+          "Volunteer B (Sam) sees only his own shift, with a QR check-in code")
+    status, row = call("POST", base + "/roster/S1/scan", vol_a, {"code": own["checkInCode"]})
     check(status == 200 and row["status"] == "PRESENT" and row["minutes"] == 60,
-          "scanning Sam's code marks him present: 60 min", str(row))
-    status, row = call("POST", base + "/roster/S1/scan", moderator, {"code": own["checkInCode"]})
+          "Volunteer A scanning Volunteer B's code marks Sam present: 60 min", str(row))
+    status, row = call("POST", base + "/roster/S1/scan", vol_a, {"code": own["checkInCode"]})
     check(status == 200 and row["minutes"] == 60 and row["rev"] == 1, "scanning again changes nothing")
-    status, row = call("POST", base + "/attendance", moderator,
+    status, _ = call("PUT", base + "/coordinators", ngo, {"userId": coordinator_id, "allShifts": True})
+    check(status == 200, "organizer expands Volunteer A scope to all shifts")
+    status, row = call("POST", base + "/attendance", vol_a,
                        {"shiftId": "S2", "personId": ids["Alex"], "status": "LATE", "arrival": "09:15"})
     check(status == 200 and row["minutes"] == 165, "Alex late at 09:15: 165 min", str(row))
-    status, row = call("POST", base + "/attendance", moderator,
+    status, row = call("POST", base + "/attendance", vol_a,
                        {"shiftId": "S2", "personId": ids["Rae"], "status": "ABSENT"})
     check(status == 200 and row["minutes"] == 0, "Rae absent: 0 min", str(row))
     status, hours = call("GET", base + "/hours", ngo)
@@ -273,21 +302,29 @@ def story(tokens):
         "anonymous": [("GET", public)],
     }
     for who, calls in probes.items():
-        token = None if who == "anonymous" else tokens["moderator" if who == "coordinator" else "volunteer"]
+        token = None if who == "anonymous" else tokens["volunteer" if who == "coordinator" else "volunteer2"]
         texts = [call(m, p, token) for m, p in calls]
         ok = all(s == 200 for s, _ in texts) and not any(leaks(t) for _, t in texts)
         check(ok, f"{who} gets {len(calls)} permitted response(s) with no email, phone or age")
-    denied = [("coordinator", "GET", base + "/plan", "moderator"), ("coordinator", "GET", base + "/access", "moderator"),
-              ("coordinator", "GET", base + "/hours.csv", "moderator"),
-              ("coordinator", "POST", base + "/publication", "moderator"),
-              ("coordinator", "PUT", base + "/shift/S9", "moderator"),
-              ("coordinator on another event", "GET", f"/api/v1/events/{other}/shifts/roster", "moderator"),
-              ("volunteer", "GET", base + "/people", "volunteer"), ("volunteer", "GET", base + "/roster", "volunteer"),
-              ("volunteer", "POST", base + "/attendance", "volunteer"), ("volunteer", "GET", base + "/hours", "volunteer"),
+    denied = [("coordinator", "GET", base + "/plan", "volunteer"), ("coordinator", "GET", base + "/access", "volunteer"),
+              ("coordinator", "GET", base + "/hours.csv", "volunteer"),
+              ("coordinator", "POST", base + "/publication", "volunteer"),
+              ("coordinator", "PUT", base + "/shift/S9", "volunteer"),
+              ("coordinator on another event", "GET", f"/api/v1/events/{other}/shifts/roster", "volunteer"),
+              ("volunteer", "GET", base + "/people", "volunteer2"), ("volunteer", "GET", base + "/roster", "volunteer2"),
+              ("volunteer", "POST", base + "/attendance", "volunteer2"), ("volunteer", "GET", base + "/hours", "volunteer2"),
               ("anonymous", "GET", base + "/people", None), ("anonymous", "GET", base + "/plan", None)]
     for who, method, path, role in denied:
         status, reply = call(method, path, tokens.get(role), {} if method != "GET" else None)
         check(status in (401, 403), f"{who} {method} {path.split('/shifts')[-1] or path} is refused ({status})")
+    status, _ = call("DELETE", base + f"/coordinators/{coordinator_id}", ngo)
+    check(status == 200, "organizer revokes Volunteer A coordinator access")
+    status, _ = call("GET", base + "/roster", vol_a)
+    check(status == 403, "revoked Volunteer A immediately loses coordinator roster access (403)")
+    status, mine_after = call("GET", "/api/v1/shifts/mine", vol_a)
+    here_after = next((e for e in mine_after if e["eventId"] == event), {"shifts": []})
+    check(status == 200 and len(here_after["shifts"]) == 1 and bool(here_after["shifts"][0].get("checkInCode")),
+          "revoked Volunteer A retains personal shift and QR code")
     other_ngo_story = call("GET", base + "/plan", tokens["admin"])[0]
     check(other_ngo_story in (401, 403), f"an unrelated account (admin) cannot read the plan ({other_ngo_story})")
 
@@ -421,12 +458,12 @@ def main():
     say("\033[1mVolunteer shift planner demo\033[0m  " + APP)
     try:
         status = call("GET", "/")[0]
-        tokens = {role: login(role) for role in ("ngo", "moderator", "volunteer", "admin")}
+        tokens = {role: login(role) for role in ("ngo", "moderator", "volunteer", "volunteer2", "admin")}
     except (URLError, OSError, AssertionError) as error:
         say(f"Cannot reach or log in to the stack at {APP} ({error}).\n"
             "Start it with: docker compose up --build --wait")
         return 2
-    note("logged in with Keycloak as ngo (organizer), moderator (coordinator), volunteer and admin")
+    note("logged in with Keycloak as ngo (organizer), moderator (approver), volunteer (A->coordinator), volunteer2 (B) and admin")
     if options.only != "messy":
         story(tokens)
     if options.only != "story":

@@ -6,10 +6,8 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { TranslatePipe } from '../../common/pipes/translate-pipe';
-import { ROUTE_HELPERS } from '../../config/routes.config';
 import {
   GetAllEventsGQL,
-  GetAllEventsQuery,
   GetEventByIdGQL,
   GetEventsCreatedByCurrentUserGQL,
 } from '../../core/graphql/services.private';
@@ -23,119 +21,63 @@ import {
   saveBlobFile,
 } from '../../service/my-shifts.service';
 import { TranslationService } from '../../service/translation.service';
+import {
+  AgendaGroup,
+  buildCalendarItems,
+  buildMonthDates,
+  CalendarCell,
+  CalendarCoordinatorMeta,
+  CalendarFilter,
+  CalendarItem,
+  CalendarItemKind,
+  CalendarViewMode,
+  EVENT_TIME_ZONE,
+  extractDateKey,
+  FormattedSchedule,
+  formatEventSchedule,
+  formatTimeFromIso,
+  GraphQlEvent,
+  parseLocalDateFromKey,
+  resolveClientShiftDate,
+  scopeShortTranslation,
+  scopeTranslation,
+  statusTranslationKey,
+  toLocalDateKey,
+} from './calendar-model';
 
-type GraphQlEvent = GetAllEventsQuery['getAllEvents'][number];
+export {
+  buildCalendarItems,
+  buildMonthDates,
+  EVENT_TIME_ZONE,
+  extractDateKey,
+  formatEventSchedule,
+  formatTimeFromIso,
+  parseLocalDateFromKey,
+  resolveClientShiftDate,
+  scopeShortTranslation,
+  scopeTranslation,
+  statusTranslationKey,
+  toLocalDateKey,
+};
+export type {
+  AgendaGroup,
+  CalendarCell,
+  CalendarCoordinatorMeta,
+  CalendarFilter,
+  CalendarItem,
+  CalendarItemKind,
+  CalendarViewMode,
+  FormattedSchedule,
+};
 
-export type CalendarItemKind = 'enrolled' | 'shift' | 'coordinated' | 'organized';
-export type CalendarFilter = 'all' | CalendarItemKind;
-export type CalendarViewMode = 'month' | 'agenda';
-
-export interface CalendarItem {
-  id: string;
-  kind: CalendarItemKind;
-  eventId: string;
-  shiftId?: string;
-  dateKey: string | null;
-  sortTime: string;
-  title: string;
-  subtitle?: string;
-  subtitleKey?: string;
-  timeRange?: string;
-  location?: string | null;
-  description?: string | null;
-  statusLabel: string;
-  checkInCode?: string | null;
-  canDownloadIcs: boolean;
-  routeLink?: string;
-}
-
-export interface CalendarCell {
-  date: Date;
-  dateKey: string;
-  dayNumber: number;
-  inCurrentMonth: boolean;
-  isToday: boolean;
-  items: CalendarItem[];
-}
-
-export interface AgendaGroup {
-  dateKey: string;
-  label: string;
-  isToday: boolean;
-  items: CalendarItem[];
-}
-
-const ISO_DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
-
-export function toLocalDateKey(date: Date): string {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, '0');
-  const d = String(date.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
-}
-
-export function parseLocalDateFromKey(dateKey: string): Date | null {
-  const match = ISO_DATE_RE.exec(dateKey.trim());
-  if (!match) return null;
-  const year = Number(match[1]);
-  const month = Number(match[2]) - 1;
-  const day = Number(match[3]);
-  const d = new Date(year, month, day);
-  if (d.getFullYear() !== year || d.getMonth() !== month || d.getDate() !== day) {
-    return null;
-  }
-  return d;
-}
-
-export function extractDateKey(raw?: string | null): string | null {
-  if (!raw) return null;
-  const trimmed = raw.trim();
-  if (!trimmed) return null;
-  if (ISO_DATE_RE.test(trimmed)) {
-    return parseLocalDateFromKey(trimmed) ? trimmed : null;
-  }
-  const parsed = new Date(trimmed);
-  if (Number.isNaN(parsed.getTime())) return null;
-  return toLocalDateKey(parsed);
-}
-
-export function resolveClientShiftDate(day: string, baseDateRaw?: string | null): string | null {
-  const trimmed = day.trim();
-  const upper = trimmed.toUpperCase();
-  if (upper === 'SAT' || upper === 'SUN') {
-    const baseKey = extractDateKey(baseDateRaw);
-    if (!baseKey) return null;
-    const baseDate = parseLocalDateFromKey(baseKey);
-    if (!baseDate) return null;
-    const targetDow = upper === 'SAT' ? 6 : 0;
-    const diff = (targetDow - baseDate.getDay() + 7) % 7;
-    const resolved = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate() + diff);
-    return toLocalDateKey(resolved);
-  }
-  return extractDateKey(trimmed);
-}
-
-export function formatTimeFromIso(raw?: string | null, locale = 'ro-RO'): string | null {
-  if (!raw) return null;
-  const trimmed = raw.trim();
-  if (!trimmed || ISO_DATE_RE.test(trimmed)) return null;
-  const parsed = new Date(trimmed);
-  if (Number.isNaN(parsed.getTime())) return null;
-  return parsed.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit', hour12: false });
-}
-
-export function buildMonthDates(year: number, monthIndex: number): Date[] {
-  const firstOfMonth = new Date(year, monthIndex, 1);
-  const lastOfMonth = new Date(year, monthIndex + 1, 0);
-  // Monday-first week: Mon=0 ... Sun=6
-  const startOffset = (firstOfMonth.getDay() + 6) % 7;
-  const endOffset = (6 - ((lastOfMonth.getDay() + 6) % 7) + 7) % 7;
-  const totalCells = startOffset + lastOfMonth.getDate() + endOffset;
-  const dates: Date[] = [];
-  for (let i = -startOffset; i < totalCells - startOffset; i++) {
-    dates.push(new Date(year, monthIndex, 1 + i));
-  }
-  return dates;
+export interface CoordinatorQuickStats {
+  nextShiftPost: string | null;
+  nextShiftTime: string | null;
+  nextShiftDate: string | null;
+  plannedAssigned: number;
+  plannedRequired: number;
+  confirmedArrived: number;
+  missingPeople: number;
 }
 
 @Component({
@@ -154,36 +96,54 @@ export class CalendarComponent implements OnInit {
   private readonly getEventsCreatedByCurrentUserGQL = inject(GetEventsCreatedByCurrentUserGQL);
   readonly translationService = inject(TranslationService);
 
-  readonly todayKey = toLocalDateKey(new Date());
+  readonly todayKey = extractDateKey(new Date().toISOString())!;
 
   readonly isLoading = signal(false);
-  readonly loadError = signal<string | null>(null);
+  private readonly errorKey = signal<string | null>(null);
+  readonly loadError = computed(() => {
+    const key = this.errorKey();
+    return key ? this.translationService.translate(key) : null;
+  });
+  private loadVersion = 0;
   readonly icsError = signal<string | null>(null);
   readonly downloadingKey = signal<string | null>(null);
 
   readonly viewMode = signal<CalendarViewMode>('month');
   readonly activeFilter = signal<CalendarFilter>('all');
 
-  private readonly now = new Date();
+  private readonly now = parseLocalDateFromKey(this.todayKey)!;
   readonly viewYear = signal(this.now.getFullYear());
   readonly viewMonth = signal(this.now.getMonth());
   readonly selectedDateKey = signal(this.todayKey);
   readonly selectedItemId = signal<string | null>(null);
 
   readonly allItems = signal<CalendarItem[]>([]);
-  readonly hasShifts = computed(() => this.allItems().some((i) => i.kind === 'shift'));
-  readonly hasCoordinated = computed(() => this.allItems().some((i) => i.kind === 'coordinated'));
-  readonly hasOrganized = computed(() => this.allItems().some((i) => i.kind === 'organized'));
+
+  readonly filterCounts = computed(() => {
+    const items = this.allItems();
+    return {
+      all: items.length,
+      enrolled: items.filter((i) => i.roles.includes('enrolled')).length,
+      shift: items.filter((i) => i.roles.includes('shift')).length,
+      coordinated: items.filter((i) => i.roles.includes('coordinated')).length,
+      organized: items.filter((i) => i.roles.includes('organized')).length,
+    };
+  });
+
+  readonly hasEnrolled = computed(() => this.filterCounts().enrolled > 0);
+  readonly hasShifts = computed(() => this.filterCounts().shift > 0);
+  readonly hasCoordinated = computed(() => this.filterCounts().coordinated > 0);
+  readonly hasOrganized = computed(() => this.filterCounts().organized > 0);
 
   readonly filteredItems = computed(() => {
     const filter = this.activeFilter();
     const items = this.allItems();
-    const subset = filter === 'all' ? items : items.filter((item) => item.kind === filter);
+    const subset = filter === 'all' ? items : items.filter((item) => item.roles.includes(filter));
     return [...subset].sort(
       (a, b) =>
         (a.dateKey ?? '9999-99-99').localeCompare(b.dateKey ?? '9999-99-99') ||
         a.sortTime.localeCompare(b.sortTime) ||
-        a.title.localeCompare(b.title),
+        this.displayTitle(a).localeCompare(this.displayTitle(b)),
     );
   });
 
@@ -296,10 +256,10 @@ export class CalendarComponent implements OnInit {
 
   async loadCalendar(): Promise<void> {
     this.isLoading.set(true);
-    this.loadError.set(null);
+    const version = ++this.loadVersion;
+    this.errorKey.set(null);
 
     try {
-      const locale = this.translationService.currentLocale();
       const eventsById = new Map<string, GraphQlEvent>();
 
       const [enrollmentsResult, allEventsResult, shiftsResult, coordResult, orgEventsResult] =
@@ -314,6 +274,18 @@ export class CalendarComponent implements OnInit {
             ? firstValueFrom(this.getEventsCreatedByCurrentUserGQL.fetch({ fetchPolicy: 'network-only' }))
             : Promise.resolve(null),
         ]);
+
+      if (version !== this.loadVersion) return;
+      if (
+        allEventsResult.status === 'rejected' &&
+        shiftsResult.status === 'rejected' &&
+        coordResult.status === 'rejected'
+      ) {
+        this.errorKey.set('CALENDAR_PAGE.ERRORS.LOAD_FAILED');
+      } else if ([enrollmentsResult, allEventsResult, shiftsResult, coordResult, orgEventsResult]
+        .some(result => result.status === 'rejected')) {
+        this.errorKey.set('CALENDAR_PAGE.ERRORS.PARTIAL');
+      }
 
       if (allEventsResult.status === 'fulfilled') {
         for (const ev of allEventsResult.value.data?.getAllEvents ?? []) {
@@ -336,7 +308,6 @@ export class CalendarComponent implements OnInit {
       const coordinated: CoordinatedEvent[] =
         coordResult.status === 'fulfilled' ? coordResult.value : [];
 
-      // Fetch missing event details for enrolled or coordinated events not in getAllEvents.
       const neededIds = new Set<string>();
       for (const enr of enrollments) {
         if (enr.eventId && !eventsById.has(enr.eventId)) neededIds.add(enr.eventId);
@@ -351,9 +322,10 @@ export class CalendarComponent implements OnInit {
       if (neededIds.size > 0) {
         const fetched = await Promise.allSettled(
           [...neededIds].map((id) =>
-            firstValueFrom(this.getEventByIdGQL.fetch({ variables: { id }, fetchPolicy: 'cache-first' })),
+            firstValueFrom(this.getEventByIdGQL.fetch({ variables: { id }, fetchPolicy: 'network-only' })),
           ),
         );
+        if (version !== this.loadVersion) return;
         for (const res of fetched) {
           if (res.status === 'fulfilled') {
             const ev = res.value.data?.getEventById as GraphQlEvent | undefined;
@@ -362,122 +334,32 @@ export class CalendarComponent implements OnInit {
         }
       }
 
-      const items: CalendarItem[] = [];
+      const items = buildCalendarItems({
+        enrollments,
+        myShifts,
+        coordinated,
+        orgEvents,
+        eventsById,
+      });
 
-      // 1. Volunteer assigned shifts
-      for (const ev of myShifts) {
-        const gqlEvent = eventsById.get(ev.eventId);
-        const baseDateRaw = ev.startDate || gqlEvent?.details.startTime || null;
-        const eventTitle = ev.title || gqlEvent?.details.title || 'Volunteer event';
-        const location = ev.location || gqlEvent?.details.location || null;
-
-        for (const s of ev.shifts) {
-          const dateKey = s.date ? extractDateKey(s.date) : resolveClientShiftDate(s.shift.day, baseDateRaw);
-          items.push({
-            id: `shift:${ev.eventId}:${s.shift.shiftId}`,
-            kind: 'shift',
-            eventId: ev.eventId,
-            shiftId: s.shift.shiftId,
-            dateKey,
-            sortTime: s.shift.start,
-            title: eventTitle,
-            subtitle: s.shift.post,
-            timeRange: `${s.shift.start}–${s.shift.end}`,
-            location,
-            description: gqlEvent?.details.description ?? null,
-            statusLabel: s.status,
-            checkInCode: s.checkInCode ?? null,
-            canDownloadIcs: true,
-          });
-        }
-      }
-
-      // 2. Volunteer enrolled events
-      const seenEnrolled = new Set<string>();
-      for (const enr of enrollments) {
-        if (!enr.eventId || seenEnrolled.has(enr.eventId)) continue;
-        seenEnrolled.add(enr.eventId);
-        const ev = eventsById.get(enr.eventId);
-        if (!ev) continue;
-        const dateKey = extractDateKey(ev.details.startTime);
-        const startClock = formatTimeFromIso(ev.details.startTime, locale);
-        const endClock = formatTimeFromIso(ev.details.endTime, locale);
-        const timeRange = startClock ? (endClock ? `${startClock}–${endClock}` : startClock) : undefined;
-        items.push({
-          id: `enrolled:${ev.id}`,
-          kind: 'enrolled',
-          eventId: ev.id,
-          dateKey,
-          sortTime: startClock ?? '00:00',
-          title: ev.details.title,
-          subtitleKey: `PROFILE.TAGLINE_CATEGORY.${ev.category}`,
-          timeRange,
-          location: ev.details.location ?? null,
-          description: ev.details.description ?? null,
-          statusLabel: enr.status,
-          canDownloadIcs: myShifts.some((m) => m.eventId === ev.id && m.shifts.length > 0),
-          routeLink: ROUTE_HELPERS.projects(),
-        });
-      }
-
-      // 3. Coordinated events
-      for (const coord of coordinated) {
-        const ev = eventsById.get(coord.eventId);
-        const startRaw = coord.startDate || ev?.details.startTime || null;
-        const dateKey = extractDateKey(startRaw);
-        const startClock = formatTimeFromIso(ev?.details.startTime, locale);
-        items.push({
-          id: `coord:${coord.eventId}`,
-          kind: 'coordinated',
-          eventId: coord.eventId,
-          dateKey,
-          sortTime: startClock ?? '00:00',
-          title: coord.title || ev?.details.title || 'Coordinated event',
-          subtitle:
-            coord.allShifts
-              ? 'All shifts'
-              : coord.shiftIds.length > 0
-                ? `${coord.shiftIds.length} shift${coord.shiftIds.length === 1 ? '' : 's'}`
-                : undefined,
-          timeRange: startClock ?? undefined,
-          location: coord.location || ev?.details.location || null,
-          description: ev?.details.description ?? null,
-          statusLabel: 'COORDINATOR',
-          canDownloadIcs: false,
-          routeLink: ROUTE_HELPERS.eventCheckIn(coord.eventId),
-        });
-      }
-
-      // 4. Organized events (NGO / Moderator)
-      for (const ev of orgEvents) {
-        if (!ev?.id) continue;
-        const dateKey = extractDateKey(ev.details.startTime);
-        const startClock = formatTimeFromIso(ev.details.startTime, locale);
-        const endClock = formatTimeFromIso(ev.details.endTime, locale);
-        const timeRange = startClock ? (endClock ? `${startClock}–${endClock}` : startClock) : undefined;
-        items.push({
-          id: `org:${ev.id}`,
-          kind: 'organized',
-          eventId: ev.id,
-          dateKey,
-          sortTime: startClock ?? '00:00',
-          title: ev.details.title,
-          subtitleKey: `PROFILE.TAGLINE_CATEGORY.${ev.category}`,
-          timeRange,
-          location: ev.details.location ?? null,
-          description: ev.details.description ?? null,
-          statusLabel: ev.status,
-          canDownloadIcs: false,
-          routeLink: ROUTE_HELPERS.eventShifts(ev.id),
-        });
-      }
-
+      const firstLoad = !this.allItems().length;
       this.allItems.set(items);
-      this.focusRelevantDate(items);
+      this.ensureValidFilter(items);
+      if (firstLoad) this.focusRelevantDate(this.filteredItems());
     } catch {
-      this.loadError.set(this.translationService.translate('CALENDAR_PAGE.ERRORS.LOAD_FAILED'));
+      if (version !== this.loadVersion) return;
+      this.allItems.set([]);
+      this.errorKey.set('CALENDAR_PAGE.ERRORS.LOAD_FAILED');
     } finally {
-      this.isLoading.set(false);
+      if (version === this.loadVersion) this.isLoading.set(false);
+    }
+  }
+
+  private ensureValidFilter(items: CalendarItem[]): void {
+    const active = this.activeFilter();
+    if (active === 'all') return;
+    if (!items.some((i) => i.roles.includes(active))) {
+      this.activeFilter.set('all');
     }
   }
 
@@ -503,6 +385,131 @@ export class CalendarComponent implements OnInit {
 
     const nextUpcoming = dated.find((i) => i.dateKey >= this.todayKey);
     this.jumpToDate((nextUpcoming ?? dated[dated.length - 1]).dateKey);
+  }
+
+  displayTitle(item: CalendarItem): string {
+    return item.title || (item.titleFallbackKey ? this.translationService.translate(item.titleFallbackKey) : '');
+  }
+
+  roleBadgeKey(role: CalendarItemKind): string {
+    switch (role) {
+      case 'enrolled': return 'CALENDAR_PAGE.ROLES.ENROLLED';
+      case 'coordinated': return 'CALENDAR_PAGE.ROLES.COORDINATOR';
+      case 'organized': return 'CALENDAR_PAGE.ROLES.ORGANIZED';
+      case 'shift': return 'CALENDAR_PAGE.ROLES.SHIFT';
+    }
+  }
+
+  roleIcon(role: CalendarItemKind): string {
+    switch (role) {
+      case 'enrolled': return 'how_to_reg';
+      case 'coordinated': return 'assignment_ind';
+      case 'organized': return 'manage_accounts';
+      case 'shift': return 'schedule';
+    }
+  }
+
+  cardAccentKind(item: CalendarItem): string {
+    if (item.roles.includes('enrolled') && item.roles.includes('coordinated')) {
+      return 'dual';
+    }
+    return item.kind;
+  }
+
+  scheduleOf(item: CalendarItem): FormattedSchedule {
+    if (item.kind === 'shift') {
+      const dateStr = this.formatFullDate(item.dateKey);
+      const label = item.shiftTimeRange
+        ? `${dateStr} · ${item.shiftTimeRange}`
+        : dateStr;
+      return {
+        label,
+        compactLabel: item.shiftTimeRange
+          ? `${this.formatShortDate(item.dateKey)} · ${item.shiftTimeRange}`
+          : this.formatShortDate(item.dateKey),
+        startClock: item.sortTime || null,
+        isMultiDay: false,
+        hasInvalidEndDate: false,
+        hasMissingEndDate: false,
+      };
+    }
+    return formatEventSchedule(
+      item.startTimeRaw,
+      item.endTimeRaw,
+      this.translationService.currentLocale(),
+      EVENT_TIME_ZONE,
+      item.eventId,
+    );
+  }
+
+  scopeText(coord: CalendarCoordinatorMeta): string {
+    const t = scopeTranslation(coord);
+    return this.translationService.translate(t.key, t.params);
+  }
+
+  scopeShortText(coord: CalendarCoordinatorMeta): string {
+    const t = scopeShortTranslation(coord);
+    return this.translationService.translate(t.key, t.params);
+  }
+
+  categoryText(category?: string | null): string | null {
+    if (!category) return null;
+    const key = `PROFILE.TAGLINE_CATEGORY.${category}`;
+    const translated = this.translationService.translate(key);
+    return translated === key ? category : translated;
+  }
+
+  statusText(raw?: string | null): string | null {
+    const key = statusTranslationKey(raw);
+    if (!key) return null;
+    const translated = this.translationService.translate(key);
+    return translated === key ? null : translated;
+  }
+
+  quickStats(item: CalendarItem): CoordinatorQuickStats | null {
+    const coord = item.coordinator;
+    if (!coord || !coord.hasValidScope || !coord.planReady || !coord.coverage) return null;
+    const cov = coord.coverage;
+    const plannedAssigned = cov.expectedStaffing ?? cov.assigned;
+    const plannedRequired = plannedAssigned + cov.missingPeople;
+    const confirmedArrived = cov.present + cov.late;
+    const next = coord.nextShift;
+    return {
+      nextShiftPost: next?.shift.post ?? null,
+      nextShiftTime: next ? `${next.shift.start}–${next.shift.end}` : null,
+      nextShiftDate: next?.date ? this.formatShortDate(next.date) : null,
+      plannedAssigned,
+      plannedRequired,
+      confirmedArrived,
+      missingPeople: cov.missingPeople,
+    };
+  }
+
+  missingVolunteersText(count: number): string {
+    return count === 1
+      ? this.translationService.translate('CALENDAR_PAGE.COORD_INFO.MISSING_ONE')
+      : this.translationService.translate('CALENDAR_PAGE.COORD_INFO.MISSING_MANY', { count });
+  }
+
+  upcomingMeta(item: CalendarItem): string {
+    const parts: string[] = [];
+    const sched = this.scheduleOf(item);
+    if (sched.compactLabel) parts.push(sched.compactLabel);
+    if (item.kind === 'shift' && item.subtitle) {
+      parts.push(item.subtitle);
+    } else {
+      const cat = this.categoryText(item.category);
+      if (cat) parts.push(cat);
+      if (item.coordinator) parts.push(this.scopeShortText(item.coordinator));
+    }
+    return parts.join(' · ');
+  }
+
+  chipTitle(item: CalendarItem): string {
+    const title = this.displayTitle(item);
+    if (item.kind === 'shift' && item.subtitle) return `${title} — ${item.subtitle}`;
+    const roles = item.roles.map((r) => this.translationService.translate(this.roleBadgeKey(r))).join(', ');
+    return `${title} (${roles})`;
   }
 
   prevMonth(): void {
@@ -560,6 +567,7 @@ export class CalendarComponent implements OnInit {
 
   setFilter(filter: CalendarFilter): void {
     this.activeFilter.set(filter);
+    if (!this.itemsByDate().has(this.selectedDateKey())) this.focusRelevantDate(this.filteredItems());
   }
 
   setViewMode(mode: CalendarViewMode): void {
@@ -573,6 +581,17 @@ export class CalendarComponent implements OnInit {
     return new Intl.DateTimeFormat(this.translationService.currentLocale(), {
       day: 'numeric',
       month: 'short',
+    }).format(parsed);
+  }
+
+  formatFullDate(dateKey: string | null): string {
+    if (!dateKey) return '';
+    const parsed = parseLocalDateFromKey(dateKey);
+    if (!parsed) return dateKey;
+    return new Intl.DateTimeFormat(this.translationService.currentLocale(), {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
     }).format(parsed);
   }
 
@@ -596,7 +615,7 @@ export class CalendarComponent implements OnInit {
       const response = await firstValueFrom(this.myShiftsService.downloadIcs(eventId, shiftId));
       const blob = response.body;
       if (!blob) {
-        this.icsError.set('The calendar file was empty. Please try again.');
+        this.icsError.set(this.translationService.translate('CALENDAR_PAGE.ERRORS.ICS_EMPTY'));
         return;
       }
       const fileName = extractIcsFileName(response.headers.get('Content-Disposition'), fallback);
@@ -617,16 +636,16 @@ export class CalendarComponent implements OnInit {
             return parsed.message.trim();
           }
         } catch {
-          // Fall through to generic message.
+          // Fall through to localized fallback.
         }
       }
       if (err.status === 409) {
-        return 'This event is missing a start date for calendar export.';
+        return this.translationService.translate('CALENDAR_PAGE.ERRORS.ICS_MISSING_DATE');
       }
       if (err.status === 404) {
-        return 'No scheduled shifts were found to export.';
+        return this.translationService.translate('CALENDAR_PAGE.ERRORS.ICS_NO_SHIFTS');
       }
     }
-    return 'Could not download the calendar file. Please try again.';
+    return this.translationService.translate('CALENDAR_PAGE.ERRORS.ICS_FAILED');
   }
 }

@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { TranslationService } from '../../../service/translation.service';
 import { PlanView, Shift } from '../shifts/shift-plan.service';
 import { AccessPanelComponent } from './access-panel';
 import { ShiftEditorComponent } from './shift-editor';
@@ -18,7 +19,13 @@ describe('organizer console', () => {
   let http: HttpTestingController;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: TranslationService, useValue: { translate: (key: string) => key } },
+      ],
+    });
     http = TestBed.inject(HttpTestingController);
   });
   afterEach(() => http.verify());
@@ -91,16 +98,18 @@ describe('organizer console', () => {
     await opening;
 
     cmp.coordinatorEmail.set('coord@example.com');
-    const granting = cmp.grant();
-    const grant = http.expectOne(`${base}/coordinators`);
-    expect(grant.request.body).toEqual({ email: 'coord@example.com', allShifts: true });
-    grant.flush({ userId: 'u1', name: 'Coord', allShifts: true, shiftIds: [] });
-    await settle();
+    cmp.grant();
+    // Scope is chosen in the shared grant dialog; the panel only names who it is for.
+    expect(cmp.dialog()?.target).toEqual({ name: 'coord@example.com', email: 'coord@example.com' });
+    http.expectNone(`${base}/coordinators`);
+    const saving = cmp.onSaved({ userId: 'u1', name: 'Coord', allShifts: true, shiftIds: [] });
     http.expectOne(`${base}/access`).flush({
-      coordinators: [{ userId: 'u1', name: 'Coord', allShifts: true, shiftIds: [] }],
+      coordinators: [{ userId: 'u1', name: 'Coord', allShifts: true, shiftIds: [], active: true }],
       links: [],
     });
-    await granting;
+    await saving;
+    expect(cmp.dialog()).toBeNull();
+    expect(cmp.coordinatorEmail()).toBe('');
     expect(cmp.access().coordinators).toHaveLength(1);
 
     cmp.linkPersonId.set('p1');
@@ -118,14 +127,26 @@ describe('organizer console', () => {
     expect(cmp.unlinkedPeople()).toHaveLength(0);
   });
 
-  it('refuses a coordinator limited to no shifts', async () => {
+  it('asks for an email before opening the grant dialog', () => {
     const fixture = TestBed.createComponent(AccessPanelComponent);
     fixture.componentRef.setInput('eventId', eventId);
     fixture.componentRef.setInput('shifts', [shift]);
     const cmp = fixture.componentInstance;
-    cmp.coordinatorEmail.set('c@example.com');
-    cmp.setAllShifts(false);
-    await cmp.grant();
-    expect(cmp.error()).toContain('Choose at least one shift');
+    cmp.grant();
+    expect(cmp.error()).toContain('COORDINATOR.ACCESS.ERR_EMAIL');
+    expect(cmp.dialog()).toBeNull();
+  });
+
+  it('lists paused grants after active ones and opens revoke confirmation', () => {
+    const fixture = TestBed.createComponent(AccessPanelComponent);
+    fixture.componentRef.setInput('eventId', eventId);
+    fixture.componentRef.setInput('shifts', [shift]);
+    const cmp = fixture.componentInstance;
+    const paused = { userId: 'u2', name: 'Old', allShifts: true, shiftIds: [], state: 'NOT_ENROLLED' as const, active: false };
+    const active = { userId: 'u1', name: 'Coord', allShifts: false, shiftIds: ['S1'], state: 'ACTIVE' as const, active: true };
+    cmp.access.set({ coordinators: [paused, active], links: [] });
+    expect(cmp.coordinators().map((c) => c.userId)).toEqual(['u1', 'u2']);
+    cmp.manage(paused, true);
+    expect(cmp.dialog()).toEqual({ target: { name: 'Old', userId: 'u2' }, existing: paused, revoke: true });
   });
 });

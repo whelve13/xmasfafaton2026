@@ -26,7 +26,8 @@
     text-transform: uppercase;
     padding: 0.25rem 0.65rem;
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.18);
+    color: #ffffff;
     margin-bottom: 0.6rem;
   }
 
@@ -34,13 +35,14 @@
     margin: 0;
     font-size: clamp(1.5rem, 3vw, 2rem);
     font-weight: 800;
+    color: #ffffff;
   }
 
   .subtitle {
     margin: 0.4rem 0 0;
     max-width: 560px;
-    font-size: 0.92rem;
-    opacity: 0.9;
+    font-size: 0.94rem;
+    color: rgba(255, 255, 255, 0.92);
     line-height: 1.5;
   }
 }
@@ -49,6 +51,48 @@
   display: flex;
   gap: 0.6rem;
   flex-wrap: wrap;
+}
+
+.hero-btn-primary,
+.hero-btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 1.15rem;
+  border-radius: 10px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+
+  &:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 2px;
+  }
+}
+
+.hero-btn-primary {
+  background: #ffffff;
+  color: #0b1641;
+  border: 1.5px solid #ffffff;
+
+  &:hover {
+    background: #dcecfa;
+    border-color: #dcecfa;
+  }
+}
+
+.hero-btn-outline {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  border: 1.5px solid rgba(255, 255, 255, 0.78);
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.24);
+    border-color: #ffffff;
+  }
 }
 
 .btn-primary,
@@ -397,4 +441,57 @@
 .code-qr {
   display: block;
   margin: 0.2rem 0 0.5rem;
+}
+
+.role-tabs {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 20px;
+  border: 1px solid var(--color-subtle-edge, #e0e0e1);
+  background: var(--color-warm-canvas, #f5f7fa);
+  max-width: 100%;
+}
+
+.role-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  background: transparent;
+  color: var(--color-muted, #4b4c52);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+
+  &.active {
+    background: #fff;
+    color: var(--color-ink, #0b1641);
+    box-shadow: 0 1px 3px rgba(11, 22, 65, 0.12);
+  }
+}
+
+.role-tab-count {
+  min-width: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--color-blue, #0067cc);
+  color: #fff;
+  font-size: 0.75rem;
+  line-height: 22px;
+  text-align: center;
+}
+
+@media (max-width: 599px) {
+  .role-tabs {
+    display: flex;
+  }
+
+  .role-tab {
+    flex: 1 1 0;
+    justify-content: center;
+    padding: 0 8px;
+  }
 }
