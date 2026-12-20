@@ -113,7 +113,7 @@
       </div>
     </div>
 
-    @for (p of shown(); track p.personId) {
+    @for (p of shown(); track p.personId; let idx = $index) {
       @let st = statusOf(p);
       @let blocks = blockingIssues(p);
       @let infos = infoWarnings(p);
@@ -128,6 +128,7 @@
       >
         <summary>
           <div class="summary-top">
+            <span class="person-index">{{ idx + 1 }}</span>
             <strong class="person-name">{{ p.displayName || 'Fără nume' }}</strong>
             <div class="badges">
               @if (st === 'skipped') {
@@ -402,6 +403,7 @@
           <table class="roster-table">
             <thead>
               <tr>
+                <th class="col-index">#</th>
                 <th>{{ 'SHIFT_UI.COL_NAME' | translate }}</th>
                 <th>{{ 'SHIFT_UI.COL_EMAIL' | translate }}</th>
                 <th>{{ 'SHIFT_UI.COL_PHONE' | translate }}</th>
@@ -414,6 +416,7 @@
             <tbody>
               @for (row of savedRoster(); track $index) {
                 <tr>
+                  <td class="col-index">{{ $index + 1 }}</td>
                   <td>
                     <input
                       type="text"
