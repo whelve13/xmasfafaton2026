@@ -490,7 +490,7 @@ describe('IntakePage', () => {
     expect(dan.edited).toBe(false);
     expect(dan.aiNote).toBe('Vineri este în afara zilelor evenimentului.');
     expect(page.ready()).toBe(3);
-    expect(page.aiMessage()).toContain('qwen/qwen3-1.7b');
+    expect(page.aiMessage()).toContain('AI a analizat 2 voluntari');
 
     page.save();
     const commitReq = http.expectOne(path + '/import');

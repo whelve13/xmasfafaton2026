@@ -1327,8 +1327,8 @@
   },
   "frontend/.vscode/mcp.json": {
     "mtime": 1797682191.3222234,
-    "seen": 1797715188.9934428,
-    "ast_hash": "",
+    "seen": 1797733947.2604558,
+    "ast_hash": "a73020575e74990ecd722ccc5122bb0c",
     "semantic_hash": ""
   },
   "keycloak/themes/volunteer/login/resources/css/volunteer.css": {
@@ -1662,15 +1662,15 @@
     "semantic_hash": ""
   },
   "frontend/src/app/pages/shifts/intake/intake.spec.ts": {
-    "mtime": 1797732999.6037977,
-    "seen": 1797733202.4464226,
-    "ast_hash": "408c90351aeca41f5de238c205a73dc6",
+    "mtime": 1797735222.2281935,
+    "seen": 1797735337.7658684,
+    "ast_hash": "37e98b1411f19c5b1e7b5a898455d523",
     "semantic_hash": ""
   },
   "frontend/src/app/pages/shifts/intake/intake.ts": {
-    "mtime": 1797728900.7016015,
-    "seen": 1797733202.4464226,
-    "ast_hash": "46c4de55341a822932d7b0f3ed9c1d6f",
+    "mtime": 1797735222.169642,
+    "seen": 1797735337.7658684,
+    "ast_hash": "95b1009daff212b497bf0d2cf8747a5b",
     "semantic_hash": ""
   },
   "frontend/src/app/pages/shifts/intake/labels.ro.ts": {
@@ -2382,9 +2382,9 @@
     "semantic_hash": ""
   },
   "backend/src/main/kotlin/com/project/volunteer/shifts/intake/AiAvailability.kt": {
-    "mtime": 1797730544.7703767,
-    "seen": 1797733202.4151778,
-    "ast_hash": "6167f5b2cbd1583eb75e941246ba970d",
+    "mtime": 1797735235.1995468,
+    "seen": 1797735337.7653344,
+    "ast_hash": "9e244c87c16816b630f70fba1d0bb422",
     "semantic_hash": ""
   },
   "backend/src/main/kotlin/com/project/volunteer/shifts/intake/AiRuntimeConfig.kt": {
@@ -2400,9 +2400,9 @@
     "semantic_hash": ""
   },
   "backend/src/test/kotlin/com/project/volunteer/shifts/intake/AiAvailabilityTest.kt": {
-    "mtime": 1797730544.8566194,
-    "seen": 1797733202.4305453,
-    "ast_hash": "49f2b6932692a30e65dea5766d2e788a",
+    "mtime": 1797735222.5397303,
+    "seen": 1797735337.7658684,
+    "ast_hash": "079186a7649f627950cd1a2b6b07bd63",
     "semantic_hash": ""
   },
   "backend/src/test/kotlin/com/project/volunteer/shifts/planner/CoordinatorWorkflowTest.kt": {
