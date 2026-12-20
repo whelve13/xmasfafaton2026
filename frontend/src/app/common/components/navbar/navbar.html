@@ -17,9 +17,20 @@
       <!-- Navigation Links (Desktop Centered) -->
       <nav class="nav-links">
         <a [routerLink]="projectsRoute()" class="nav-link">{{ 'NAV.PROJECTS' | translate }}</a>
-        @if (authService.isAuthenticated()) {
-          <a routerLink="/calendar" class="nav-link">{{ 'NAV.CALENDAR' | translate }}</a>
-        }
+        <a
+          href="/calendar"
+          class="nav-link"
+          (click)="onProtectedNavClick($event, '/calendar')"
+        >
+          {{ 'NAV.CALENDAR' | translate }}
+        </a>
+        <a
+          [href]="shiftsRoute()"
+          class="nav-link"
+          (click)="onProtectedNavClick($event, shiftsRoute())"
+        >
+          {{ 'NAV.SHIFTS' | translate }}
+        </a>
       </nav>
 
       <!-- Action Buttons & Language Switcher -->
@@ -145,10 +156,14 @@
     <mat-icon>explore</mat-icon>
     <span>{{ 'NAV.PROJECTS' | translate }}</span>
   </a>
-  <a mat-menu-item routerLink="/calendar">
+  <button mat-menu-item type="button" (click)="onProtectedNavClick($event, '/calendar')">
     <mat-icon>calendar_month</mat-icon>
     <span>{{ 'NAV.CALENDAR' | translate }}</span>
-  </a>
+  </button>
+  <button mat-menu-item type="button" (click)="onProtectedNavClick($event, shiftsRoute())">
+    <mat-icon>schedule</mat-icon>
+    <span>{{ 'NAV.SHIFTS' | translate }}</span>
+  </button>
 
   <mat-divider></mat-divider>
 
@@ -200,3 +215,21 @@
     </button>
   }
 </mat-menu>
+
+@if (authNoticeVisible()) {
+  <div class="auth-notice-toast" role="alert" aria-live="polite">
+    <mat-icon class="auth-notice-icon">lock_outline</mat-icon>
+    <span class="auth-notice-text">{{ 'NAV.SIGN_IN_REQUIRED' | translate }}</span>
+    <button type="button" class="auth-notice-login" (click)="login()">
+      {{ 'NAV.LOGIN' | translate }}
+    </button>
+    <button
+      type="button"
+      class="auth-notice-close"
+      (click)="dismissAuthNotice()"
+      [attr.aria-label]="'MY_PROJECTS_NGO.PREVIEW_MODAL.CLOSE_ARIA' | translate"
+    >
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+}

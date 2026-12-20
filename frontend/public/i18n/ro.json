@@ -46,6 +46,8 @@
   "NAV": {
     "PROJECTS": "Proiecte",
     "CALENDAR": "Calendar",
+    "SHIFTS": "Ture",
+    "SIGN_IN_REQUIRED": "Trebuie să fii autentificat pentru a accesa această secțiune.",
     "MY_SHIFTS": "Turele mele",
     "COORDINATOR": "Check-in coordonator",
     "ORGANIZATIONS": "Organizații",

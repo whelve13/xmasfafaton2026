@@ -46,6 +46,8 @@
   "NAV": {
     "PROJECTS": "Projects",
     "CALENDAR": "Calendar",
+    "SHIFTS": "Shifts",
+    "SIGN_IN_REQUIRED": "You need to be signed in to access this section.",
     "MY_SHIFTS": "My shifts",
     "COORDINATOR": "Coordinator check-in",
     "ORGANIZATIONS": "Organizations",

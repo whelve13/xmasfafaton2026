@@ -96,4 +96,27 @@ describe('NavbarComponent', () => {
     fixture.detectChanges();
     expect(langEl.classList.contains('active')).toBe(false);
   });
+
+  it('shows all nav links when signed out and opens sign-in notice for Calendar and Shifts', () => {
+    const { fixture } = setup('en', false);
+    const root: HTMLElement = fixture.nativeElement;
+
+    const links = Array.from(root.querySelectorAll('.nav-links .nav-link')) as HTMLAnchorElement[];
+    expect(links.map((el) => el.textContent?.trim())).toEqual([
+      'NAV.PROJECTS',
+      'NAV.CALENDAR',
+      'NAV.SHIFTS',
+    ]);
+
+    expect(root.querySelector('.auth-notice-toast')).toBeNull();
+
+    links[2].click();
+    fixture.detectChanges();
+    expect(root.querySelector('.auth-notice-toast')).not.toBeNull();
+
+    const closeBtn = root.querySelector('.auth-notice-close') as HTMLButtonElement;
+    closeBtn.click();
+    fixture.detectChanges();
+    expect(root.querySelector('.auth-notice-toast')).toBeNull();
+  });
 });
