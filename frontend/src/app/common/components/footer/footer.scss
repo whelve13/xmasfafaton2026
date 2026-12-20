@@ -19,7 +19,7 @@
 .footer-container {
   max-width: var(--layout-max-width, 1480px);
   margin: 0 auto;
-  padding: 24px clamp(1.25rem, 3.5vw, 3rem) 16px;
+  padding: 24px max(clamp(1.25rem, 3.5vw, 3rem), var(--safe-area-left)) calc(16px + var(--safe-area-bottom)) max(clamp(1.25rem, 3.5vw, 3rem), var(--safe-area-right));
 }
 
 .footer-grid {
@@ -283,10 +283,10 @@
   }
 
   @media (max-width: 640px) {
-    bottom: 20px;
-    right: 20px;
-    width: 42px;
-    height: 42px;
+    bottom: calc(20px + var(--safe-area-bottom));
+    right: calc(20px + var(--safe-area-right));
+    width: 44px;
+    height: 44px;
 
     .scroll-icon {
       font-size: 20px;

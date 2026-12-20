@@ -1,7 +1,8 @@
 .profile-page {
   min-height: 100vh;
+  min-height: 100dvh;
   background-color: var(--color-light-grey, #f5f7fa);
-  padding-bottom: 72px;
+  padding-bottom: calc(72px + var(--safe-area-bottom, 0px));
 }
 
 .profile-hero-banner {
