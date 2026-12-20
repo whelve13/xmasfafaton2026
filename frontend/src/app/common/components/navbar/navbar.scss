@@ -1,3 +1,9 @@
+// <app-navbar> is an inline custom element: without this the sticky header is
+// confined to its own 80px box and scrolls away with the page.
+:host {
+  display: contents;
+}
+
 .app-header {
   position: sticky;
   top: 0;
