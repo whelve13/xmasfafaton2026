@@ -153,7 +153,3 @@ GraphQL schemas in `backend/src/main/resources/graphql` are the source of truth 
 | Sign-up email not received | Look in Mailpit at http://localhost:8025; the local stack never sends real email. |
 
 > The local stack uses plain HTTP and known demo passwords. It is meant for local development and demos only.
-
-## Credits
-
-The event and enrollment portal started from the Volunteer Portocale projects ([backend](https://github.com/VolunteerPortocale/Volunteer_BE), [frontend](https://github.com/VolunteerPortocale/Volunteer_FE), [Keycloak](https://github.com/VolunteerPortocale/Volunteer_KC)). The CSV import, shift planner, check-in, public schedule, replacements and notifications were built during xmasfafaton 2026.
