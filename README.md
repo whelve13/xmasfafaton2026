@@ -1,126 +1,226 @@
-# xmasfafaton2026 · Volunteer · local development
+# Cluster
 
-Install Docker Desktop or Docker Engine with Compose v2 and BuildKit. Start Docker, open a terminal in this directory and run.
+Volunteering marketplace and end-to-end event-operations platform.
 
-```sh
-docker compose up --build --wait
-```
+![Angular 21](https://img.shields.io/badge/Angular-21-dd0031?style=flat-square&logo=angular&logoColor=white)
+![Spring Boot 4](https://img.shields.io/badge/Spring%20Boot-4.1.1-6db33f?style=flat-square&logo=springboot&logoColor=white)
+![Kotlin 2.3](https://img.shields.io/badge/Kotlin-2.3.21-7f52ff?style=flat-square&logo=kotlin&logoColor=white)
+![MongoDB 7](https://img.shields.io/badge/MongoDB-7.0-47a248?style=flat-square&logo=mongodb&logoColor=white)
+![Keycloak 26](https://img.shields.io/badge/Keycloak-26.7.3-4d4d4d?style=flat-square&logo=keycloak&logoColor=white)
+![i18n RO/EN/RU](https://img.shields.io/badge/i18n-RO%20%7C%20EN%20%7C%20RU-0067cc?style=flat-square)
 
-Open **[Volunteer](http://localhost:4200)** and sign in. Use `localhost` consistently because Keycloak checks the redirect origin. The first build downloads JVM and Node dependencies and can take several minutes. Subsequent starts reuse Docker layers. No host JDK, Node, database, cloud account or .env file required.
+Cluster connects volunteers with civic and NGO events while giving organizers a single operational pipeline from Portal and CSV volunteer intake to automated shift scheduling, published schedules, live QR check-in, and verified hours export. Built as the **xmasfafaton2026** monorepo.
 
-| Local login | Existing application role |
+---
+
+## Key Capabilities
+
+| Role | Capabilities |
 |---|---|
-| ngo@example.test | NGO, create and edit events |
-| moderator@example.test | Moderator, review events |
-| volunteer@example.test | Volunteer, browse and enroll |
-| admin@example.test | Backend administrator |
+| **Volunteers** | Browse events (`Proiecte`, `Calendar`), enroll in one click, view personal shift assignments (`/my-shifts`), present QR attendance passes, export shifts as `.ics`, and switch UI language (`RO` / `EN` / `RU`). |
+| **Organizers (NGOs)** | Create and manage events, unify Portal enrollments with CSV imports (email/phone deduplication, weekday/weekend availability parsing for `MON`–`SUN` in RO/EN/RU), run automated or manual shift assignment (`Alocare ture`), publish read-only public schedules with change tracking, handle absences and replacements, and export verified hours CSV. |
+| **Shift Coordinators** | Event-scoped live check-in (`/events/:id/check-in`), dual-format QR scanning (signed Shift HMAC QR and Portal `Base64(enrollmentId)` QR plus camera-free manual entry), attendance corrections with undo, and rapid replacement assignment. |
+| **Moderators & Admins** | Review, approve, reject, or delete pending event submissions in `/moderare`. |
 
-All four synthetic users start with the development password `Volunteer123!`. Use **NGO** to try creating an event. New sign-ups and password resets send mail to [Mailpit](http://localhost:8025). This inbox is local and ephemeral. Use synthetic data only. This stack binds to loopback, uses HTTP and known demo credentials, and is unsuitable for public deployment.
+---
 
-## Verify and operate
+## System Architecture
 
-```sh
-docker compose ps
-python3 local/smoke.py
-docker compose logs --tail=100 backend keycloak
-docker compose down
+```mermaid
+flowchart LR
+    Browser["Browser / Mobile PWA\n(Angular 21 SPA)"]
+    Nginx["Nginx Reverse Proxy\n:4200 -> :80"]
+    KC["Keycloak 26.7.3\n:8080 (OIDC PKCE)"]
+    API["Spring Boot 4.1.1 / Kotlin\nREST /api/v1/** & GraphQL\n(/graphql, /graphql/public)"]
+    Mongo[("MongoDB 7.0\n+ GridFS")]
+    Mail["Mailpit SMTP\n:8025"]
+
+    Browser -->|"HTTP / Bearer JWT"| Nginx
+    Browser -.->|"OIDC Authorization Code + PKCE"| KC
+    Nginx -->|"/api, /graphql"| API
+    KC -->|"UserStorageProvider"| API
+    API -->|"Validate JWT"| KC
+    API --> Mongo
+    API --> Mail
 ```
 
-The optional smoke test uses Python 3's standard library. It checks the Angular shell, Mailpit, public GraphQL, anonymous rejection and the Keycloak authorization code flow with PKCE for all four accounts. It checks each identity through the private GraphQL API. If you change a demo password the corresponding test will fail.
+### Tech Stack
 
-MongoDB (including uploaded files, which live in GridFS) persists in a named volume after `down`. The local Spring profile seeds missing accounts only. Keycloak imports `local/volunteer-realm.json` on fresh container creation and delegates credentials to Spring. After editing the realm run `docker compose up -d --force-recreate --wait keycloak frontend`. Existing sessions will expire. To stop without removing containers use `docker compose stop`.
+| Layer | Technology | Version |
+|---|---|---|
+| Frontend | Angular, Apollo Angular, Angular Material, Capacitor Android | Angular `21.2`, Apollo Client `4.2.12`, Capacitor `7.0` |
+| Backend | Spring Boot, Kotlin, Spring Security OAuth2 Resource Server, Spring GraphQL, ZXing | Spring Boot `4.1.1`, Kotlin `2.3.21`, ZXing `3.5.3` |
+| Auth | Keycloak with custom Kotlin UserStorageProvider and login theme | `26.7.3` |
+| Database | MongoDB with GridFS for uploaded event files | `7.0` |
+| Proxy & Dev | Nginx, Mailpit (ephemeral local SMTP), Docker Compose | Compose v2 |
+| Tooling | pnpm, Node, Gradle, detekt, ESLint, Prettier, Vitest | Node `24`, pnpm `10`, JDK `21`, detekt `2.0.0-alpha.3` |
 
-## How the services connect
+---
 
-- Nginx serves Angular on port 4200 and forwards /graphql, /graphql/public and /api to Spring on the Compose network. Only bearer credentials pass through the browser proxy.
-- Keycloak on port 8080 uses the custom provider, login theme and flow. Spring validates the browser issuer and fetches signing keys over the internal network. No admin console account is required.
-- Spring uses MongoDB 7.0, MongoDB GridFS for uploaded files and Mailpit SMTP. MongoDB 8 refused to start on the Docker Desktop Linux kernel used for development. MongoDB, SMTP and Spring ports stay internal.
-- To override the internal provider password set VOLUNTEER_SERVICE_PASSWORD before startup. Compose supplies the same value to both services.
-- For frontend live reload with the stack running, install Node 24 and pnpm 10, then run `pnpm install --frozen-lockfile`, `pnpm codegen` and `pnpm start` in frontend. Open http://localhost:4201. The dev server proxies requests to the Compose frontend. Production and test environment files still reference hosted systems.
+## Repository Structure
 
-## Source snapshots
+```text
+.
+├── backend/       Spring Boot 4 / Kotlin API (GraphQL public & private, REST shifts/intake, MongoDB)
+├── frontend/      Angular 21 SPA, generated GraphQL clients, Capacitor Android, Cloudflare Wrangler config
+├── keycloak/      Keycloak 26 Kotlin user storage provider, authenticators, and login theme
+├── fixtures/      Synthetic CSV rehearsal data for intake, duplicate merging, and shift shortages
+├── local/         Local Keycloak realm, Python verification scripts (smoke, demo, backlog check)
+└── compose.yaml   Full local stack definition (MongoDB, Mailpit, backend, Keycloak, Nginx + frontend)
+```
+
+### Upstream Snapshots
 
 | Directory | Upstream snapshot | Responsibility |
 |---|---|---|
-| backend | [Volunteer_BE](https://github.com/VolunteerPortocale/Volunteer_BE/tree/3ed53b12ea84e46ccbf90d3458713c62dacefa5a) | Spring Boot 4, Kotlin, GraphQL, MongoDB |
-| frontend | [Volunteer_FE](https://github.com/VolunteerPortocale/Volunteer_FE/tree/7beeb6a6f843247596e36ddbd64fa104f5071838) | Angular 21, Apollo, QR scanner |
-| keycloak | [Volunteer_KC](https://github.com/VolunteerPortocale/Volunteer_KC/tree/1a85861086389ad74d89aa5423d009d2b51c6978) | Keycloak 26.7.3, Kotlin provider and theme |
+| `backend/` | [Volunteer_BE](https://github.com/VolunteerPortocale/Volunteer_BE/tree/3ed53b12ea84e46ccbf90d3458713c62dacefa5a) | Spring Boot 4, Kotlin, GraphQL, MongoDB |
+| `frontend/` | [Volunteer_FE](https://github.com/VolunteerPortocale/Volunteer_FE/tree/7beeb6a6f843247596e36ddbd64fa104f5071838) | Angular 21, Apollo, QR scanner |
+| `keycloak/` | [Volunteer_KC](https://github.com/VolunteerPortocale/Volunteer_KC/tree/1a85861086389ad74d89aa5423d009d2b51c6978) | Keycloak 26.7.3, Kotlin provider and theme |
 
-The monorepo began with fresh history. Google credential files and stored tokens were excluded. Rotate any exposed upstream credentials before release. Angular code generation reads the backend schemas directly and keeps operations in frontend. The Docker build regenerates the clients before compiling. The nested backend CI workflow still needs adapting for a repository-wide pipeline.
+---
 
-## Hackathon scope
+## Local Development & Quick Start
 
-The app handles events and enrollment plus the shift workflow: CSV import, assignment, attendance and check-in, a public schedule, replacements and volunteer shift swaps. Event drafts, pending and rejected events are visible only to their owner, moderators and admins. Everyone else sees published events, and public event queries leave out organizer contacts. Only the event's own NGO or an admin may upload or delete its files.
+### Prerequisites
 
-## Technical acceptance plan
+- **Option A (recommended):** Docker Desktop or Docker Engine with Compose v2 and BuildKit. No host JDK, Node, database, or `.env` file is required.
+- **Option B (host tooling):** JDK `21`, Node `24`, and pnpm `10`.
 
-The supplied deck gives 50 technical points and uses these points to break ties. Mentors bring their own CSV. Confirm headers, time windows, language, time zone and hour rules with them.
-
-| Points | What to implement and demonstrate |
-|---|---|
-| 10 import | Preview quoted CSV, BOM, blanks and row errors. Normalize nonempty email and phone keys with a stated country rule. Union rows sharing either key transitively. Retain conflicting fields for review. Parse day names and explicit ranges into event-local intervals. Preview ambiguous phrases and support corrections. Reimport without adding people. |
-| 10 assignment | Give each shift start, end, minimum and maximum. Require full availability and no overlap. Fill minima across shifts before optional places. Try scarce candidates first and backtrack to repair dead ends. Enforce capacity on manual edits too. Show missing seats and eligible replacements. |
-| 8 check-in | Store one record per assignment with status and actual arrival. Present defaults to start, late requires a time, absent earns zero. For finished shifts clamp worked minutes to the shift bounds, use actual departure if collected and sum before rounding. For live shifts cap at now. Unmarked stays pending. Corrections replace the previous contribution. |
-| 8 permissions | Organizer manages event and private data. Assigned coordinator reads a minimal roster and edits attendance. Volunteer sees own assignments. Check membership per event on every resolver. Restrict getUserById and review getCurrentUser and public event contacts. Test forbidden fields directly in responses, including nested queries, errors and other events. |
-| 6 publication | Publish an explicit snapshot of shifts and safe display names. Show assigned/min/max, shortage and actual hours. Keep attendance statuses private. Track scheduled coverage separately from turnout. |
-| 4 mobile and startup | Test clean boot and a narrow phone viewport. Use searchable rows, large labeled buttons, undo and pending/error states. |
-| 4 stability and code | Test malformed imports, duplicate retries, overlapping assignments, simultaneous last-seat edits and repeated taps. Put expected results and reset instructions in the final README. |
-
-## Rehearsal with fixtures/signup.csv
-
-This is synthetic. Assume Saturday morning means 09:00–12:00. Seven rows should yield three schedulable people, one unknown availability and one missing identity for review. Alex spans three rows via two different keys. Sam and Rae have blank phones and must remain separate.
-
-Create registration 09:00–10:00 min 1 max 1 and hall 09:00–12:00 min 2 max 2. Sam must take registration so Alex and Rae can cover hall. Add a third overlapping shift min 1 max 1 to show a real shortage, then remove it. For completed shifts mark Sam present, Alex late at 09:15 and Rae absent. Expect 60 + 165 + 0 = 225 minutes (3 h 45 min). Correct Rae to present and expect 6 h 45 min even after a retry.
-
-## Run the whole demo with one command
-
-With the stack running (`docker compose up --build --wait`), this runs the judged story against the real backend with real Keycloak logins for all four roles. It uses only Python 3's standard library and creates new events every time, so it can be repeated and never erases other data.
+### Option A — Full Stack via Docker Compose
 
 ```sh
-python3 local/demo.py
-```
-
-| Option | Effect |
-|---|---|
-| `--only story` or `--only messy` | Run one half |
-| `--pause` | Wait for Enter between steps, for a live presentation |
-| `DEMO_APP`, `DEMO_KEYCLOAK` | Environment variables for a stack on other ports (defaults `http://localhost:4200`, `http://localhost:8080`) |
-
-The output is a narrated list of ticks. It exits with 0 when every check passes. It covers:
-
-1. The NGO creates an event and the moderator approves it.
-2. Import of `fixtures/signup.csv` with `fixtures/intake/demo.csv`: seven rows, Alex's three rows merged on email and phone, Sam and Rae kept apart, availability parsed, Kim and Pat flagged for review, and a second import that adds nobody.
-3. Plan generation: Sam on Registration, Alex and Rae on the Hall, nothing missing.
-4. A third concurrent shift shows one uncovered shift with the reason. Removing it restores coverage.
-5. The NGO makes `moderator@example.test` coordinator of this event and links `volunteer@example.test` to Sam.
-6. The coordinator checks in: Sam present by scanning his QR code (60 min), Alex late at 09:15 (165 min), Rae absent (0 min). Total 3 h 45 min.
-7. The organizer publishes. The signed-out public schedule shows coverage per shift and the total hours.
-8. Rae is corrected to present, twice (a retry changes nothing). The public total becomes 6 h 45 min.
-9. The hours CSV export.
-10. Permissions: only the organizer sees email, phone and age. The coordinator and the volunteer receive no contact fields. Writes and reads outside their rights, other events and anonymous calls are refused with 401 or 403.
-
-**Messy data.** The second half first saves a good roster, then sends a BOM file with CRLF and blank rows, Windows-1252 bytes, odd availability text, broken and unterminated rows, formula cells, an empty file, header-only and wrong-header files, binary noise, an oversized file, bad shift files and a non-upload request. Every answer must be below 500 with a readable `{code, message}`. The good roster must be unchanged afterwards. It ends with a deterministic synthetic sheet of 150 rows with duplicates, blanks and mixed availability. Importer messages are in Romanian and the planner's in English. Files that are not valid UTF-8 are refused with a clear message instead of being guessed.
-
-Run it on a second stack without touching the one on port 4200 by giving Compose another project name and ports, then set `DEMO_APP` and `DEMO_KEYCLOAK`. The Keycloak address must also be set in `KC_HOSTNAME` and `SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI`, and the app port must be 4200 or 4201 because of the realm's redirect list.
-
-## Reset between rehearsals
-
-`python3 local/demo.py` creates new events each run, so it never needs a reset. To go back to a clean stack with only the four demo accounts:
-
-```sh
-docker compose down -v
 docker compose up --build --wait
-python3 local/smoke.py
 ```
 
-`down -v` also deletes the database and uploaded files, so use it only on the local stack. To keep your data and only restart the services use `docker compose restart backend`. Expected results for the rehearsal sheet are above (3 h 45 min, then 6 h 45 min after correcting Rae).
+Open **http://localhost:4200** (use `localhost`, not `127.0.0.1`, because Keycloak validates the redirect origin). The first build downloads JVM and Node dependencies; subsequent starts reuse cached layers.
 
-## Five-minute demo
+#### Local Services & Ports
 
-- 0:00–1:00 Import and explain the three-row merge and flagged rows.
-- 1:00–2:00 Assign shifts and show why a gap remains.
-- 2:00–3:15 Check in on a phone and correct a mistake.
-- 3:15–4:15 Open the public schedule and reconcile hours. Show a coordinator response without private fields.
-- 4:15–5:00 Show one useful extra, ideally a conflict-free replacement after an absence. Leave three minutes for questions.
+| Service | Host URL | Notes |
+|---|---|---|
+| Frontend (Nginx + Angular) | `http://localhost:4200` | Proxies `/api` and `/graphql` to `backend:8081` (bearer auth only) |
+| Keycloak | `http://localhost:8080` | Imports `local/volunteer-realm.json` on fresh container creation |
+| Mailpit UI | `http://localhost:8025` | Local ephemeral inbox for sign-ups and password resets |
+| Backend API | Internal (`backend:8081`) | Reached via Nginx proxy; health check at `/actuator/health` |
+| MongoDB 7.0 | Internal | Persists in the named Docker volume `database` |
 
-Usefulness and ease carry 24 jury points, presentation 10, mobile design 8 and extras 8. Rehearse manual check-in before adding QR. The existing scanner confirms event enrollment only.
+#### Local Demo Accounts
+
+All four synthetic accounts share the development password `Volunteer123!`:
+
+| Email | Role | Purpose |
+|---|---|---|
+| `ngo@example.test` | `NGO` | Create and manage events, shifts, CSV imports, check-in |
+| `moderator@example.test` | `MODERATOR` | Review and approve events in `/moderare` |
+| `volunteer@example.test` | `VOLUNTEER` | Browse events, enroll, view personal shifts and QR pass |
+| `admin@example.test` | `ADMIN` | Backend administrator |
+
+> **Warning:** Local Compose binds to loopback over HTTP with known synthetic credentials and is intended strictly for local development.
+
+#### Common Compose Commands
+
+```sh
+docker compose ps
+docker compose logs --tail=100 backend keycloak
+docker compose restart backend
+docker compose up -d --force-recreate --wait keycloak frontend   # after editing local/volunteer-realm.json
+docker compose stop                                              # stop without removing containers
+docker compose down                                              # stop and remove containers (keeps DB volume)
+docker compose down -v                                           # full reset (deletes DB and GridFS files)
+```
+
+### Option B — Running Frontend / Backend Locally
+
+**Frontend (`frontend/`):**
+
+```sh
+cd frontend
+pnpm install --frozen-lockfile
+pnpm codegen          # regenerate GraphQL clients after backend schema changes
+pnpm start            # Angular dev server on http://localhost:4201
+pnpm lint             # ESLint
+pnpm build            # production build (dist/volunteerio/browser)
+pnpm test             # Vitest unit tests
+```
+
+**Backend (`backend/`):**
+
+```sh
+cd backend
+./gradlew test detekt
+./gradlew bootRun
+./gradlew bootJar
+```
+
+**Keycloak (`keycloak/`):**
+
+```sh
+cd keycloak
+./gradlew shadowJar
+```
+
+### Environment Variables
+
+| Variable | Where used | Default / Description |
+|---|---|---|
+| `VOLUNTEER_SERVICE_PASSWORD` | `compose.yaml` | Optional override for internal Keycloak → backend service password (`compose-local-only` locally) |
+| `DEMO_APP` | `local/demo.py` | Optional app base URL (default `http://localhost:4200`) |
+| `DEMO_KEYCLOAK` | `local/demo.py` | Optional Keycloak base URL (default `http://localhost:8080`) |
+
+---
+
+## Demo Data, Fixtures & Verification Scripts
+
+Synthetic CSV fixtures are stored under `fixtures/`:
+
+| File | Description |
+|---|---|
+| `fixtures/signup.csv` | Rehearsal volunteer sheet (7 rows → 3 schedulable, transitive duplicate merge for Alex, flagged review rows) |
+| `fixtures/intake/hackathon-volunteers.csv` | Full synthetic volunteer intake fixture for local testing |
+| `fixtures/intake/hackathon-shifts.csv` | Matching synthetic shift schedule fixture |
+| `fixtures/intake/demo.csv` | Demo shift definitions used by `local/demo.py` |
+| `fixtures/intake/shortage.csv` | Overlapping shift fixture used to verify shortage detection |
+
+All verification scripts use only Python 3's standard library against the running Compose stack:
+
+```sh
+python3 local/smoke.py             # checks Angular shell, Mailpit, GraphQL, PKCE login for all 4 demo roles
+python3 local/demo.py              # runs the end-to-end event, import, assignment, QR check-in, publish, and permission suite
+python3 local/demo.py --only story # runs only the happy-path workflow
+python3 local/demo.py --only messy # runs malformed/BOM/UTF-8/oversized/150-row CSV stress tests
+python3 local/demo.py --pause      # waits for Enter between steps for live presentations
+python3 local/backlog_check.py     # verifies backlog endpoints and planner edge cases
+```
+
+### Rehearsal Story & Expected Results (`fixtures/signup.csv`)
+
+1. Seven rows yield 3 schedulable people (`Alex`, `Sam`, `Rae`), 1 unknown availability, and 1 missing identity for review.
+2. Shifts: Registration `09:00–10:00` (min 1, max 1) and Hall `09:00–12:00` (min 2, max 2). `Sam` takes Registration; `Alex` and `Rae` cover Hall.
+3. Attendance: `Sam` present (`60 min`), `Alex` late at `09:15` (`165 min`), `Rae` absent (`0 min`) → total **3 h 45 min**.
+4. Correcting `Rae` to present (including retries) yields **6 h 45 min**.
+
+---
+
+## Localization & Deployment
+
+### Trilingual i18n (`RO` / `EN` / `RU`)
+
+Dictionaries live in `frontend/public/i18n/{ro,en,ru}.json`. Verify 3-way key parity from `frontend/`:
+
+```sh
+node -e '
+const fs = require("fs");
+const flat = (o, p = "") => Object.entries(o).flatMap(([k, v]) => v && typeof v === "object" && !Array.isArray(v) ? flat(v, p ? `${p}.${k}` : k) : [[p ? `${p}.${k}` : k, v]]);
+const langs = ["ro", "en", "ru"].map(l => [l, new Map(flat(JSON.parse(fs.readFileSync(`public/i18n/${l}.json`, "utf8"))))]);
+const all = new Set(langs.flatMap(([, m]) => [...m.keys()]));
+for (const [l, m] of langs) {
+  const missing = [...all].filter(k => !m.has(k));
+  const empty = [...m.entries()].filter(([, v]) => String(v).trim() === "").map(([k]) => k);
+  console.log(l, { total: m.size, missing: missing.length, empty: empty.length });
+}'
+```
+
+### Deployment
+
+- **Frontend:** Static Angular SPA output (`frontend/dist/volunteerio/browser`) configured for Cloudflare Workers via `frontend/wrangler.toml` with SPA fallback routing (`not_found_handling = "single-page-application"`). Dynamic parameterized routes (`editeaza-eveniment/:id`, `administrare-eveniment/:id`, `events/:id/**`, `schedule/:publicId`, `program/:publicId`, `profil/:userId`, `eveniment/:id`) use `RenderMode.Client` in `frontend/src/app/app.routes.server.ts`.
+- **Backend & Keycloak:** Containerized builds defined in `backend/` and `keycloak/`. In local Compose, `backend` uses `SPRING_PROFILES_ACTIVE=local` and `keycloak` runs `start-dev --import-realm`.
