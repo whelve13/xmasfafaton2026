@@ -386,4 +386,60 @@ describe('ShiftsComponent', () => {
     component.search.set('cara');
     expect(component.filteredShifts().map((s) => s.shift.shiftId)).toEqual(['S2']);
   });
+
+  it('allows AI planner to create shifts and arrange people even from NO_PLAN state', () => {
+    const fixture = TestBed.createComponent(ShiftsComponent);
+    fixture.detectChanges();
+
+    http.expectOne(`${baseUrl}/plan`).flush(
+      { code: 'NO_PLAN', message: 'Import volunteers and shifts for this event first.' },
+      { status: 404, statusText: 'Not Found' },
+    );
+    fixture.detectChanges();
+    expect(fixture.componentInstance.noPlan()).toBe(true);
+
+    fixture.componentInstance.useAiPreset('Create Saturday Registration and arrange everyone.');
+    fixture.componentInstance.runAiPlanner();
+
+    const aiReq = http.expectOne(`${baseUrl}/plan/ai-assist`);
+    expect(aiReq.request.method).toBe('POST');
+    expect(aiReq.request.body).toEqual({
+      prompt: 'Create Saturday Registration and arrange everyone.',
+      expectedVersion: undefined,
+    });
+    aiReq.flush({
+      model: 'qwen/qwen3-1.7b',
+      summary: 'Created 2 shifts and arranged 2 people.',
+      actions: [
+        { type: 'CREATE_SHIFT', detail: 'AI-SAT-REGISTRATION-1: SAT 09:00-12:00 Registration (2..3)' },
+        { type: 'AUTO_ARRANGE', detail: 'Arranged 2 assignment(s) across 2 shift(s)' },
+      ],
+      warnings: [],
+      plan: makePlan({ version: 1 }),
+    });
+
+    http.expectOne(`${baseUrl}/people`).flush(samplePeople);
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.noPlan()).toBe(false);
+    expect(fixture.componentInstance.plan()?.version).toBe(1);
+    expect(fixture.componentInstance.aiResult()?.actions.length).toBe(2);
+    expect(fixture.nativeElement.textContent).toContain('Created 2 shifts and arranged 2 people.');
+  });
+
+  it('surfaces 503 AI_UNAVAILABLE error cleanly inside AI planner card', () => {
+    const fixture = createAndLoad();
+    const component = fixture.componentInstance;
+
+    component.aiPrompt.set('Add a Medic shift');
+    component.runAiPlanner();
+
+    http.expectOne(`${baseUrl}/plan/ai-assist`).flush(
+      { code: 'AI_UNAVAILABLE', message: 'Local AI assistant is not enabled on this environment.' },
+      { status: 503, statusText: 'Service Unavailable' },
+    );
+    fixture.detectChanges();
+
+    expect(component.aiError()).toContain('Local AI assistant is not enabled');
+  });
 });

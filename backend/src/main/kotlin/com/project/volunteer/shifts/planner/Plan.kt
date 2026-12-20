@@ -87,9 +87,15 @@ class PlanKit(
         return Plan(event, snapshot, store.read(event))
     }
 
-    internal fun <T> update(event: String, block: (Plan) -> Change<T>): T {
+    internal fun loadAllowingEmpty(event: String): Plan = Plan(event, intake.read(event), store.read(event))
+
+    internal fun <T> update(event: String, block: (Plan) -> Change<T>): T = updateWith(event, false, block)
+
+    internal fun <T> updateAllowingEmpty(event: String, block: (Plan) -> Change<T>): T = updateWith(event, true, block)
+
+    private fun <T> updateWith(event: String, allowEmpty: Boolean, block: (Plan) -> Change<T>): T {
         repeat(MAX_TRIES) {
-            val plan = load(event)
+            val plan = if (allowEmpty) loadAllowingEmpty(event) else load(event)
             val change = block(plan)
             val unchanged = change.state == plan.state
             val saved = unchanged || trySave(event, plan.state.version, plan.snapshot.revision, change.state)

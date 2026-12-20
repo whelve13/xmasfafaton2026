@@ -1478,7 +1478,17 @@
     "EXPORTING": "Se exportă...",
     "MIN_COVERAGE": "Acoperire minimă",
     "SEATS_FILLED": "Locuri ocupate",
-    "FILTER_ALL": "Toate"
+    "FILTER_ALL": "Toate",
+    "AI_BADGE": "AI local",
+    "AI_TITLE": "Creator și aranjor de ture cu AI",
+    "AI_SUBTITLE": "Descrie turele pe care vrei să le creezi sau modifici și cum să fie repartizați voluntarii.",
+    "AI_PROMPT_LABEL": "Instrucțiune pentru planificatorul AI",
+    "AI_PLACEHOLDER": "ex: Creează 2 ture de Înregistrare sâmbătă (09:00-13:00, min 2, max 4) și aranjează voluntarii.",
+    "AI_RUN": "Aplică cu AI",
+    "AI_RUNNING": "Se aplică...",
+    "AI_PRESET_MAKE": "Creează ture de weekend și aranjează",
+    "AI_PRESET_ARRANGE": "Aranjează voluntarii nealocați",
+    "AI_PRESET_REBALANCE": "Acoperă golurile și rebalansează"
   },
   "PUBLISH_PANEL": {
     "TITLE": "Orar public",

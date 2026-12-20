@@ -165,6 +165,28 @@ export class ShiftPlanService {
   withdrawPublication(eventId: string): Observable<PublicationView> {
     return this.http.delete<PublicationView>(`${this.baseUrl(eventId)}/publication`);
   }
+
+  aiAssist(eventId: string, request: AiPlanRequest): Observable<AiPlanResult> {
+    return this.http.post<AiPlanResult>(`${this.baseUrl(eventId)}/plan/ai-assist`, request);
+  }
+}
+
+export interface AiPlanRequest {
+  prompt: string;
+  expectedVersion?: number;
+}
+
+export interface AiAppliedAction {
+  type: string;
+  detail: string;
+}
+
+export interface AiPlanResult {
+  model: string;
+  summary: string;
+  actions: AiAppliedAction[];
+  warnings: string[];
+  plan: PlanView;
 }
 
 export interface PublicationView {
