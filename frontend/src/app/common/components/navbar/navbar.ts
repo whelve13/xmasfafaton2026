@@ -45,6 +45,10 @@ export class NavbarComponent {
     SUPPORTED_LANGUAGES.filter((lang) => lang !== this.translationService.currentLang())
   );
 
+  addEventMenuLabel(): string {
+    return this.translationService.translate('NAV.ADD_EVENT').replace(/^\+\s*/, '');
+  }
+
   private readonly langContainer = viewChild<ElementRef<HTMLElement>>('langContainer');
   private authNoticeTimer: ReturnType<typeof setTimeout> | null = null;
 

@@ -156,4 +156,15 @@ describe('NavbarComponent', () => {
     const overlap = mobileItems.filter((item) => profileItems.includes(item));
     expect(overlap).toEqual([]);
   });
+
+  it('strips leading plus sign from the mobile Add Event menu label', () => {
+    TestBed.resetTestingModule();
+    const { fixture, translationMock } = setup('ro', true, true);
+    translationMock.translate.mockImplementation((key: string) =>
+      key === 'NAV.ADD_EVENT' ? '+ Adaugă eveniment' : key,
+    );
+
+    const component = fixture.componentInstance;
+    expect(component.addEventMenuLabel()).toBe('Adaugă eveniment');
+  });
 });
