@@ -150,6 +150,7 @@ describe('NavbarComponent', () => {
       'shieldNAV.MODERATOR_DASHBOARD',
       'dashboard_customizeNAV.MANAGE_PROJECTS_NGO',
       'qr_code_scannerNAV.SCAN_PRESENCE',
+      'add_to_home_screenNAV.INSTALL_APP',
       'logoutNAV.LOGOUT',
     ]);
 

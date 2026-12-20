@@ -98,6 +98,12 @@
                 <span>{{ 'NAV.COORDINATOR' | translate }}</span>
               </button>
             }
+            @if (!pwaInstall.isInstalled()) {
+              <button mat-menu-item (click)="installApp()">
+                <mat-icon>add_to_home_screen</mat-icon>
+                <span>{{ 'NAV.INSTALL_APP' | translate }}</span>
+              </button>
+            }
             <mat-divider></mat-divider>
             <button mat-menu-item (click)="logout()" class="logout-menu-item">
               <mat-icon color="warn">logout</mat-icon>
@@ -171,6 +177,13 @@
       <mat-icon>person_add</mat-icon>
       <span>{{ 'NAV.BECOME_VOLUNTEER' | translate }}</span>
     </a>
+    @if (!pwaInstall.isInstalled()) {
+      <mat-divider></mat-divider>
+      <button mat-menu-item (click)="installApp()">
+        <mat-icon>add_to_home_screen</mat-icon>
+        <span>{{ 'NAV.INSTALL_APP' | translate }}</span>
+      </button>
+    }
   } @else if (authService.canManageEvents()) {
     <mat-divider></mat-divider>
     <a mat-menu-item routerLink="/adauga-eveniment">
@@ -195,5 +208,83 @@
     >
       <mat-icon>close</mat-icon>
     </button>
+  </div>
+}
+
+@if (pwaInstall.showGuide()) {
+  <div class="install-guide-backdrop" role="presentation" (click)="pwaInstall.closeGuide()">
+    <div
+      class="install-guide-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="install-guide-title"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="install-guide-header">
+        <div class="install-guide-badge">
+          <mat-icon>add_to_home_screen</mat-icon>
+        </div>
+        <button
+          type="button"
+          class="install-guide-close"
+          (click)="pwaInstall.closeGuide()"
+          [attr.aria-label]="'MY_PROJECTS_NGO.PREVIEW_MODAL.CLOSE_ARIA' | translate"
+        >
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+
+      <h2 id="install-guide-title">{{ 'PWA_INSTALL.TITLE' | translate }}</h2>
+
+      @if (pwaInstall.platform() === 'ios') {
+        <p class="install-guide-sub">{{ 'PWA_INSTALL.SUBTITLE_IOS' | translate }}</p>
+        <ol class="install-guide-steps">
+          <li>
+            <mat-icon>share</mat-icon>
+            <span>{{ 'PWA_INSTALL.IOS_STEP_1' | translate }}</span>
+          </li>
+          <li>
+            <mat-icon>add_box</mat-icon>
+            <span>{{ 'PWA_INSTALL.IOS_STEP_2' | translate }}</span>
+          </li>
+          <li>
+            <mat-icon>check_circle</mat-icon>
+            <span>{{ 'PWA_INSTALL.IOS_STEP_3' | translate }}</span>
+          </li>
+        </ol>
+      } @else if (pwaInstall.platform() === 'android') {
+        <p class="install-guide-sub">{{ 'PWA_INSTALL.SUBTITLE_ANDROID' | translate }}</p>
+        <ol class="install-guide-steps">
+          <li>
+            <mat-icon>more_vert</mat-icon>
+            <span>{{ 'PWA_INSTALL.ANDROID_STEP_1' | translate }}</span>
+          </li>
+          <li>
+            <mat-icon>add_to_home_screen</mat-icon>
+            <span>{{ 'PWA_INSTALL.ANDROID_STEP_2' | translate }}</span>
+          </li>
+          <li>
+            <mat-icon>check_circle</mat-icon>
+            <span>{{ 'PWA_INSTALL.ANDROID_STEP_3' | translate }}</span>
+          </li>
+        </ol>
+      } @else {
+        <p class="install-guide-sub">{{ 'PWA_INSTALL.SUBTITLE_DESKTOP' | translate }}</p>
+        <ol class="install-guide-steps">
+          <li>
+            <mat-icon>add_to_home_screen</mat-icon>
+            <span>{{ 'PWA_INSTALL.DESKTOP_STEP_1' | translate }}</span>
+          </li>
+          <li>
+            <mat-icon>check_circle</mat-icon>
+            <span>{{ 'PWA_INSTALL.DESKTOP_STEP_2' | translate }}</span>
+          </li>
+        </ol>
+      }
+
+      <button type="button" class="install-guide-done" (click)="pwaInstall.closeGuide()">
+        {{ 'PWA_INSTALL.GOT_IT' | translate }}
+      </button>
+    </div>
   </div>
 }

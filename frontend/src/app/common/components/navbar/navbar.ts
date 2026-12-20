@@ -8,6 +8,7 @@ import { MatMenuModule } from '@angular/material/menu';
 import { MatDividerModule } from '@angular/material/divider';
 import { TranslationService, SupportedLanguage } from "../../../service/translation.service";
 import { AuthService } from '../../../service/auth.service';
+import { PwaInstallService } from '../../../service/pwa-install.service';
 import { TranslatePipe } from '../../pipes/translate-pipe';
 import { USER_ROLES } from '../../../config/roles.config';
 
@@ -31,6 +32,7 @@ const SUPPORTED_LANGUAGES: readonly SupportedLanguage[] = ['ro', 'en', 'ru'];
 export class NavbarComponent {
   readonly translationService = inject(TranslationService);
   readonly authService = inject(AuthService);
+  readonly pwaInstall = inject(PwaInstallService);
   private readonly router = inject(Router);
   readonly USER_ROLES = USER_ROLES;
 
@@ -74,6 +76,7 @@ export class NavbarComponent {
   onEscapeKey(): void {
     this.isLangMenuOpen.set(false);
     this.dismissAuthNotice();
+    this.pwaInstall.closeGuide();
   }
 
   onProtectedNavClick(event: Event, route: string): void {
@@ -108,5 +111,9 @@ export class NavbarComponent {
 
   logout(): void {
     this.authService.logout();
+  }
+
+  installApp(): void {
+    void this.pwaInstall.install();
   }
 }
