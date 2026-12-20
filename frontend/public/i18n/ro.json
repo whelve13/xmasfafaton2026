@@ -61,7 +61,23 @@
     "SCAN_PRESENCE": "Scanare prezență",
     "SETTINGS": "Setări",
     "LOGOUT": "Deconectare",
-    "MODERATOR_DASHBOARD": "Panou Moderator"
+    "MODERATOR_DASHBOARD": "Panou Moderator",
+    "INSTALL_APP": "Instalează aplicația"
+  },
+  "PWA_INSTALL": {
+    "TITLE": "Instalează aplicația Cluster",
+    "SUBTITLE_IOS": "Adaugă aplicația pe ecranul principal al iPhone-ului sau iPad-ului tău pentru acces rapid în mod aplicație.",
+    "SUBTITLE_ANDROID": "Instalează aplicația pe dispozitivul tău Android direct din browser.",
+    "SUBTITLE_DESKTOP": "Instalează aplicația pe dispozitiv din bara de adrese a browserului.",
+    "IOS_STEP_1": "Deschide acest site în Safari și apasă pictograma Partajare (Share) din bara de jos.",
+    "IOS_STEP_2": "Derulează în jos și selectează „Adaugă pe ecranul principal” (Add to Home Screen).",
+    "IOS_STEP_3": "Apasă „Adaugă” în colțul din dreapta sus.",
+    "ANDROID_STEP_1": "Apasă meniul browserului (⋮) din colțul din dreapta sus.",
+    "ANDROID_STEP_2": "Selectează „Instalează aplicația” sau „Adaugă pe ecranul principal”.",
+    "ANDROID_STEP_3": "Confirmă instalarea pentru a o deschide ca aplicație.",
+    "DESKTOP_STEP_1": "Apasă pictograma de instalare din bara de adrese sau din meniul browserului (⋮).",
+    "DESKTOP_STEP_2": "Selectează „Instalează Cluster” pentru a o deschide în fereastră separată.",
+    "GOT_IT": "Am înțeles"
   },
   "CALENDAR_PAGE": {
     "TITLE": "Calendarul meu de evenimente",

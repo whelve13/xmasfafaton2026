@@ -61,7 +61,23 @@
     "SCAN_PRESENCE": "Scan Attendance",
     "SETTINGS": "Settings",
     "LOGOUT": "Log out",
-    "MODERATOR_DASHBOARD": "Moderator Panel"
+    "MODERATOR_DASHBOARD": "Moderator Panel",
+    "INSTALL_APP": "Install app"
+  },
+  "PWA_INSTALL": {
+    "TITLE": "Install Cluster app",
+    "SUBTITLE_IOS": "Add Cluster to your iPhone or iPad Home Screen for fast standalone access.",
+    "SUBTITLE_ANDROID": "Install Cluster directly onto your Android device from the browser.",
+    "SUBTITLE_DESKTOP": "Install Cluster on your computer from the browser address bar.",
+    "IOS_STEP_1": "Open this site in Safari and tap the Share icon in the toolbar.",
+    "IOS_STEP_2": "Scroll down and tap “Add to Home Screen”.",
+    "IOS_STEP_3": "Tap “Add” in the top-right corner.",
+    "ANDROID_STEP_1": "Tap the browser menu (⋮) in the top-right corner.",
+    "ANDROID_STEP_2": "Tap “Install app” or “Add to Home screen”.",
+    "ANDROID_STEP_3": "Confirm to add Cluster to your home screen and app drawer.",
+    "DESKTOP_STEP_1": "Click the install icon in the address bar or open the browser menu (⋮).",
+    "DESKTOP_STEP_2": "Select “Install Cluster” to run it in its own window.",
+    "GOT_IT": "Got it"
   },
   "CALENDAR_PAGE": {
     "TITLE": "My Event Calendar",
