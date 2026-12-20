@@ -42,35 +42,36 @@ export type ShiftWorkflowStep = 'import' | 'shifts' | 'check-in';
     .workflow-nav {
       display: inline-flex;
       flex-wrap: wrap;
-      gap: 0.35rem;
-      padding: 0.35rem;
+      gap: 0.25rem;
+      padding: 0.25rem;
       margin-bottom: 1.5rem;
-      background: var(--color-warm-canvas, #f5f7fa);
+      background: var(--color-white, #ffffff);
       border: 1px solid var(--color-subtle-edge, #e0e0e1);
-      border-radius: 12px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(11, 22, 65, 0.03);
     }
 
     .workflow-tab {
       display: inline-flex;
       align-items: center;
-      min-height: 40px;
-      padding: 0.45rem 1.05rem;
-      border-radius: 9px;
-      font-size: 0.88rem;
-      font-weight: 700;
+      min-height: 38px;
+      padding: 0 1rem;
+      border-radius: 6px;
+      font-family: var(--font-family-base, 'Inter', sans-serif);
+      font-size: 0.85rem;
+      font-weight: 600;
       color: var(--color-muted, #4b4c52);
       text-decoration: none;
-      transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+      transition: background-color 0.15s ease, color 0.15s ease;
 
       &:hover {
         color: var(--color-ink, #0b1641);
-        background: rgba(255, 255, 255, 0.85);
+        background: var(--color-selector-wash, #f2f6fa);
       }
 
       &.active {
-        background: var(--color-blue, #0067cc);
+        background: var(--color-ink, #0b1641);
         color: #ffffff;
-        box-shadow: 0 3px 10px rgba(0, 103, 204, 0.24);
       }
     }
   `,

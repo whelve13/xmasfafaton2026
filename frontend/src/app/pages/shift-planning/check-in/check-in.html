@@ -7,17 +7,19 @@
         <p class="page-subtitle">Tap Present, Late, or Absent to record attendance and hours.</p>
       </div>
       <div class="header-right-tools">
-        <div class="hours-pill" aria-live="polite">
-          <span class="hours-label">Shift hours</span>
+        <span class="hours-inline" aria-live="polite">
+          <span class="hours-label">Shift hours:</span>
           <strong class="hours-value">{{ shiftTotalLabel() }}</strong>
           @if (eventHours(); as eh) {
-            <span class="hours-event-total">Event total: {{ eh.totalLabel }}</span>
+            <span class="hours-event-total">({{ eh.totalLabel }} total)</span>
           }
-        </div>
-        <button type="button" class="scan-btn" (click)="toggleScanner()" [attr.aria-expanded]="scannerOpen()">
+        </span>
+        <span class="tool-sep" aria-hidden="true">|</span>
+        <button type="button" class="inline-text-action" (click)="toggleScanner()" [attr.aria-expanded]="scannerOpen()">
           {{ scannerOpen() ? 'Close scanner' : 'Scan QR' }}
         </button>
-        <button type="button" class="export-csv-btn" (click)="downloadHoursCsv()">
+        <span class="tool-sep" aria-hidden="true">|</span>
+        <button type="button" class="inline-text-action" (click)="downloadHoursCsv()">
           Export Hours CSV
         </button>
       </div>
@@ -139,49 +141,51 @@
               </div>
             </div>
 
-            @if (row.status !== 'PENDING') {
-              <button
-                type="button"
-                class="reset-btn"
-                [disabled]="isSaving(row.personId)"
-                (click)="markStatus(row, 'PENDING')"
-                title="Reset to pending"
-              >
-                Reset
-              </button>
-            }
-          </div>
+            <div class="row-actions">
+              <div class="action-grid">
+                <button
+                  type="button"
+                  class="action-btn btn-present"
+                  [class.selected]="row.status === 'PRESENT'"
+                  [disabled]="isSaving(row.personId)"
+                  (click)="markStatus(row, 'PRESENT')"
+                >
+                  Present
+                </button>
 
-          <div class="action-grid">
-            <button
-              type="button"
-              class="action-btn btn-present"
-              [class.selected]="row.status === 'PRESENT'"
-              [disabled]="isSaving(row.personId)"
-              (click)="markStatus(row, 'PRESENT')"
-            >
-              Present
-            </button>
+                <button
+                  type="button"
+                  class="action-btn btn-late"
+                  [class.selected]="row.status === 'LATE' || latePickerPersonId() === row.personId"
+                  [disabled]="isSaving(row.personId)"
+                  (click)="openLatePicker(row)"
+                >
+                  Late
+                </button>
 
-            <button
-              type="button"
-              class="action-btn btn-late"
-              [class.selected]="row.status === 'LATE' || latePickerPersonId() === row.personId"
-              [disabled]="isSaving(row.personId)"
-              (click)="openLatePicker(row)"
-            >
-              Late
-            </button>
+                <button
+                  type="button"
+                  class="action-btn btn-absent"
+                  [class.selected]="row.status === 'ABSENT'"
+                  [disabled]="isSaving(row.personId)"
+                  (click)="markStatus(row, 'ABSENT')"
+                >
+                  Absent
+                </button>
+              </div>
 
-            <button
-              type="button"
-              class="action-btn btn-absent"
-              [class.selected]="row.status === 'ABSENT'"
-              [disabled]="isSaving(row.personId)"
-              (click)="markStatus(row, 'ABSENT')"
-            >
-              Absent
-            </button>
+              @if (row.status !== 'PENDING') {
+                <button
+                  type="button"
+                  class="reset-btn"
+                  [disabled]="isSaving(row.personId)"
+                  (click)="markStatus(row, 'PENDING')"
+                  title="Reset to pending"
+                >
+                  Reset
+                </button>
+              }
+            </div>
           </div>
 
           @if (latePickerPersonId() === row.personId) {
