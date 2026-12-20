@@ -1,5 +1,6 @@
 package com.project.volunteer.shifts.intake
 
+import java.net.HttpURLConnection
 import java.time.Clock
 import java.util.UUID
 
@@ -116,7 +117,11 @@ private fun rebase(saved: PersonReview, fresh: PersonReview, manualWindows: Bool
             fresh.warnings.filterNot { it in BLOCKING_WARNINGS })
 }
 
-class ImportService(private val store: IntakeStore, private val clock: Clock = Clock.systemUTC()) {
+class ImportService(
+    private val store: IntakeStore,
+    private val clock: Clock = Clock.systemUTC(),
+    private val aiClient: AiAvailabilityClient? = null
+) {
     private data class Pending(
         val event: String, val actor: String, val preview: IntakePreview, val manualWindows: Set<String>
     )
@@ -192,6 +197,18 @@ class ImportService(private val store: IntakeStore, private val clock: Clock = C
     fun issuesReport(event: String, actor: String, previewId: String): ByteArray {
         store.requireOrganizer(event, actor)
         return issuesCsv(activePreview(event, actor, previewId).preview)
+    }
+
+    // Read-only preview helper: runs AI analysis on unclear availability texts without persisting changes.
+    fun suggestAvailability(event: String, actor: String, previewId: String): AiSuggestResponse {
+        store.requireOrganizer(event, actor)
+        val preview = activePreview(event, actor, previewId).preview
+        val client = aiClient ?: throw IntakeError(
+            "AI_UNAVAILABLE",
+            "Asistentul AI nu este activat pe acest mediu.",
+            HttpURLConnection.HTTP_UNAVAILABLE
+        )
+        return suggestForPreview(preview.people, preview.shifts, client)
     }
 
     private fun activePreview(event: String, actor: String, previewId: String): Pending {

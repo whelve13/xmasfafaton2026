@@ -78,3 +78,11 @@ users:
     - username: ngo
       password: ${LOCAL_ACCOUNT_4_PASSWORD}
       roles: NGO
+
+shifts:
+  ai:
+    enabled: ${SHIFTS_AI_ENABLED:false}
+    base-url: ${SHIFTS_AI_BASE_URL:http://localhost:1234/v1}
+    model: ${SHIFTS_AI_MODEL:qwen/qwen3-1.7b}
+    api-key: ${SHIFTS_AI_API_KEY:}
+    timeout-seconds: ${SHIFTS_AI_TIMEOUT_SECONDS:30}

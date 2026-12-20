@@ -1,18 +1,17 @@
-# Graph Report - xmasfafaton2026  (2026-12-19)
+# Graph Report - xmasfafaton2026  (2026-12-20)
 
 ## Corpus Check
-- 343 files · ~182,186 words
+- 360 files · ~218,133 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 103 file(s) not represented in the graph (top: .scss 35, (none) 15, .vm 13)
-- WARNING: 103 of 502 files seen (21%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
 
 ## Summary
-- 5210 nodes · 11776 edges · 407 communities (197 shown, 210 thin omitted)
-- Extraction: 93% EXTRACTED · 7% INFERRED · 0% AMBIGUOUS · INFERRED: 800 edges (avg confidence: 0.85)
+- 5748 nodes · 13342 edges · 399 communities (218 shown, 181 thin omitted)
+- Extraction: 93% EXTRACTED · 7% INFERRED · 0% AMBIGUOUS · INFERRED: 873 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `d8e29201`
+- Built from commit: `24a08921`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -35,7 +34,7 @@
 - EventFilterApi
 - package.json
 - IntakePage
-- UserStatusApi
+- start_ai_tunnel.py
 - ForgotPasswordAuthenticator.kt
 - PrivateGraphQlConfig.kt
 - SecurityConfig.kt
@@ -43,7 +42,7 @@
 - MyProjectsVolComponent
 - UserGraphQlController.kt
 - demo.py
-- CalendarExport.kt
+- LinkRequest
 - VolunteerUserAdapter
 - EventCategory
 - EditEvent
@@ -54,9 +53,9 @@
 - empty-blocks
 - FormAttributes
 - mail
-- Principal
+- EnrollmentServiceImpl
 - EnrollmentGraphQlController.kt
-- ProfileSettingsComponent
+- ai_shift_agent.py
 - Rig
 - VolunteerUserStorageProvider
 - TwoFactoryAuthenticator.kt
@@ -70,15 +69,14 @@
 - CalendarComponent
 - MyProjectsNgoComponent
 - .operator
-- UserServiceImpl.kt
 - EnrollmentService
-- ImportService
-- Application.kt
+- .commit
+- EventTrashController.kt
 - with
 - ResetCredentialsAuthenticator.kt
-- rxjs
+- AuthService
 - SwaggerConfig.kt
-- EventStatus
+- calendar.spec.ts
 - IntakeController.kt
 - Plan
 - production
@@ -92,7 +90,7 @@
 - NgoFilterToolbarComponent
 - ReplacementHarness
 - VolunteerUserStorageProviderFactory
-- .personId
+- code
 - Person
 - GridFsStorageService.kt
 - IssuesExportTest
@@ -100,31 +98,31 @@
 - PlanAccess
 - Extensions.kt
 - ShiftsComponent
-- LiveCoverage.kt
+- .mark
 - QrScannerComponent
 - OtpConfirmationComponent
 - local
-- TestClock
+- ImportService
 - ShiftReminders.kt
 - TermsComponent
 - serve
-- .isolatedMongoRoundTrip
+- IntakeSnapshot
 - LanguageApi
 - ci.yml
 - event/Extension.kt
-- GenerateRequest
+- calendar.ts
 - EventFileType
 - ProfileComponent
 - TwoFactorServiceImpl
 - User
 - ErrorCode
 - Local development (Windows)
-- EmailServiceImpl.kt
-- compose.yaml
+- LanguageApi
+- EventStatusApi
 - check-in.ts
 - Person
 - ReplacementService.kt
-- RecommendationReasonCode
+- safeLabels
 - style
 - Keycloak migration report — Volunteer Shift Planner
 - instant
@@ -134,16 +132,16 @@
 - Frontend requirements for the shift backlog
 - naming
 - detekt.yml
-- calendar.ts
-- my-shifts.ts
+- my-shifts.service.ts
+- my-projects-vol.ts
 - spring
-- environment
+- backend
 - ModeratorDashboardComponent
 - HackathonCsvTest
 - CyclomaticComplexMethod
 - xmasfafaton2026 · Volunteer · local development
 - public-schedule.ts
-- swap-panel.ts
+- SwapPanelComponent
 - MyShiftsComponent
 - Rules.kt
 - LongParameterList
@@ -172,7 +170,7 @@
 - PlanState
 - credentials
 - resourceserver
-- mongodb
+- AiAvailability.kt
 - mail
 - MongoIntegrationTest
 - BracesOnIfStatements
@@ -192,9 +190,9 @@
 - MatchingDeclarationName
 - Csv.kt
 - multipart
-- AvoidReferentialEquality
+- PublicProfileController.kt
 - CascadingCallWrapping
-- CastNullableToNonNullableType
+- assertequals
 - LabeledExpression
 - MethodOverloading
 - NestedBlockDepth
@@ -205,68 +203,73 @@
 - prepare
 - MissingPackageDeclaration
 - MissingSuperCall
-- MissingUseCall
+- ShiftNotifyTest.kt
 - TemplateKeys
-- ShiftsExceptionHandler.kt
+- EmailServiceImpl.kt
 - UnsafeCallOnNullableType
 - UnsafeCast
 - mongodb
 - AbstractClassCanBeInterface
 - AlsoCouldBeApply
 - CanBeNonNullable
-- CastToNullableType
+- UserRole
 - DoubleNegativeExpression
 - EqualsNullCall
 - EqualsOnSignatureLine
-- EqualsWithHashCodeExist
+- NotifyConfiguration.kt
 - ExplicitCollectionElementAccessMethod
-- HasPlatformType
-- InvalidRange
-- IteratorNotThrowingNoSuchElementException
-- MapGetWithNotNullAssertionOperator
-- NullCheckOnMutableProperty
-- PropertyUsedBeforeDeclaration
-- UnconditionalJumpStatementInLoop
-- UnnecessaryNotNullCheck
-- UnnecessarySafeCall
-- UnreachableCode
-- UnusedUnaryOperator
-- UselessPostfixExpression
-- WrongEqualsTypeParameter
+- EnrollmentServiceImpl.kt
+- EnrollmentRestController.kt
+- Availability
+- UserController.kt
+- Path
+- instant
+- AiAvailabilityTest.kt
+- fold
+- CommitRequest
+- EnrollmentRepository
+- schedule_shifts
+- EnrollmentFeatureTest
+- test_ai_shift_agent.py
 - COORDINATION.md
-- PlanService
-- .intakeStore
+- NavbarComponent
+- AiRuntimeConfig.kt
 - ShiftEditorComponent
-- IntakeSnapshot
 - .load
-- UserRepository
+- enrollment/Extension.kt
 - CheckInComponent
 - DuplicateDetectionTest
-- RegistrationAutoLoginTest.kt
+- MongoIntakeStore
+- GenericStatusApi
 - production
 - StringLiteralDuplication
 - Shift planner API (backend)
-- ReplacementController.kt
+- QrServiceImpl.kt
 - Shift
-- .save
-- shifts.ts
+- healthcheck
+- rxjs
 - intake.ts
-- BacklogTest.kt
-- StabilityTest
-- PlanHttpTest
-- ReplacementHttpTest
+- swap-panel.ts
+- WakeServer.kt
+- keycloak
+- frontend
 - CognitiveComplexMethod
 - ComplexCondition
+- ImportService.kt
+- environment
 - EnrolledVolunteersComponent
-- ShiftSwapService
+- authGuard
+- VelocityConfig.kt
+- services
+- ai
 - Access.kt
-- .getUserById
-- Availability
-- RegistrationAutoLoginTest
+- HoursTest
+- AvailabilityTableTest
+- UndocumentedPublicProperty
 - CheckInService
 - backend
 - DEMO.md — 5-minute live demo + 3-minute Q&A
-- code
+- IntakeGoldenTest.kt
 - securitycontextholder
 - ShiftEmailDeliveryTest.kt
 - TopLevelPropertyNaming
@@ -278,97 +281,96 @@
 - FooterComponent
 - Clock
 - Frontend Handoff — Smart Replacement & Live Coverage
-- UndocumentedPublicClass
+- messages
 - ProfileOverview
-- CustomJwtConverter
-- ReplacementSwapRegressionTest.kt
+- 2. Roles and private data
+- 3. Import and availability
+- 4. Shifts and assignment
+- 5. Phone check-in and hours
 - PackageNaming
 - People.kt
-- InitialLoadingService
+- app.config.ts
 - @graphql-codegen/cli
-- EventReminderScheduler
 - ForbiddenClassName
 - LambdaParameterNaming
 - VariableMaxLength
 - VariableMinLength
 - EditPersonalDetails
-- OutdatedDocumentation
 - PublicScheduleComponent
-- coordinator-events.ts
-- CreateUserRole
+- CoordinatorEventsComponent
 - NgoEventCardComponent
 - SwapsService
-- ShiftView
 - on
 - with
 - steps
-- TooGenericExceptionCaught
-- FastServicePasswordEncoder
-- .code
+- Plan
 - backend-ci.yml
-- 13. Verification plan
 - NgoEventPreviewModalComponent
 
 ## God Nodes (most connected - your core abstractions)
-1. `Shift` - 95 edges
-2. `LanguageApi` - 87 edges
-3. `IntakeError` - 87 edges
-4. `@angular/core` - 75 edges
-5. `GenerateRequest` - 55 edges
-6. `@angular/common` - 55 edges
-7. `Principal` - 54 edges
-8. `Plan` - 54 edges
-9. `ReplacementHarness` - 52 edges
-10. `ShiftsComponent` - 52 edges
+1. `IntakeError` - 94 edges
+2. `LanguageApi` - 91 edges
+3. `Shift` - 85 edges
+4. `@angular/core` - 83 edges
+5. `@angular/common` - 63 edges
+6. `PlanAccess` - 59 edges
+7. `Plan` - 57 edges
+8. `Principal` - 56 edges
+9. `ReplacementHarness` - 54 edges
+10. `EventCategory` - 52 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `0. What changed in the backend (read this first)` --references--> `CoordinatorView`  [INFERRED]
   FRONTEND_REQUIREMENTS.md → backend/src/main/kotlin/com/project/volunteer/shifts/planner/Access.kt
-- `9. Extras that are frontend-only (6 to 9, 13) and extras still to specify (12, 15)` --references--> `workedMinutes()`  [INFERRED]
-  FRONTEND_REQUIREMENTS.md → backend/src/main/kotlin/com/project/volunteer/shifts/planner/Hours.kt
-- `Rules` --references--> `SwapObserver`  [INFERRED]
-  fixtures/planner/README.md → backend/src/main/kotlin/com/project/volunteer/shifts/planner/Swaps.kt
-- `3. Item 2: Assignment board` --references--> `ShiftsComponent`  [INFERRED]
-  FRONTEND_REQUIREMENTS.md → frontend/src/app/pages/shift-planning/shifts/shifts.ts
 - `Status of the screens (read this first)` --references--> `IntakePage`  [INFERRED]
   DEMO.md → frontend/src/app/pages/shifts/intake/intake.ts
+- `Import issues report` --references--> `IntakePage`  [INFERRED]
+  fixtures/intake/README.md → frontend/src/app/pages/shifts/intake/intake.ts
+- `Rules` --references--> `SwapObserver`  [INFERRED]
+  fixtures/planner/README.md → backend/src/main/kotlin/com/project/volunteer/shifts/planner/Swaps.kt
+- `Frontend client settings` --references--> `AuthService`  [INFERRED]
+  KEYCLOAK_MIGRATION_REPORT.md → frontend/src/app/service/auth.service.ts
 
 ## Import Cycles
 - 2-file cycle: `frontend/src/app/pages/shift-planning/my-shifts/my-shifts.ts -> frontend/src/app/pages/shift-planning/my-shifts/swaps.service.ts -> frontend/src/app/pages/shift-planning/my-shifts/my-shifts.ts`
 
-## Communities (407 total, 210 thin omitted)
+## Communities (399 total, 181 thin omitted)
 
 ### Community 0 - "services.private.ts"
 Cohesion: 0.02
-Nodes (86): ApproveEventDocument, ApproveEventGQL, ApproveEventMutation, ApproveEventMutationVariables, ConfirmEnrollmentDocument, ConfirmEnrollmentGQL, ConfirmEnrollmentMutation, ConfirmEnrollmentMutationVariables (+78 more)
+Nodes (92): AppUserRole, EVENT_MANAGEMENT_ROLES, USER_ROLES, ApproveEventDocument, ApproveEventGQL, ApproveEventMutation, ApproveEventMutationVariables, ConfirmEnrollmentDocument (+84 more)
 
 ### Community 1 - "review"
-Cohesion: 0.11
-Nodes (32): DeduplicatedCsvVolunteer, parseAndDeduplicateEnrollmentCsv(), ParsedEnrollmentCsv, RawVolunteerRow, unionByContactKeys(), fold(), checkContacts(), correct() (+24 more)
+Cohesion: 0.12
+Nodes (26): checkContacts(), correct(), rebase(), availabilityChanged(), Counts, emailKey(), historyWarnings(), IntakeDraft (+18 more)
 
 ### Community 2 - "HomeAuthComponent"
-Cohesion: 0.11
+Cohesion: 0.10
 Nodes (3): GetFilteredEventsQueryVariables, EventFilterInput, HomeAuthComponent
 
+### Community 3 - "Principal"
+Cohesion: 0.10
+Nodes (5): CustomJwtConverter, Principal, EventGraphQLController, withoutContacts(), 6. User identity and access-token contract
+
 ### Community 5 - "types.ts"
-Cohesion: 0.04
-Nodes (46): ConfirmEnrollmentInput, CreateEnrollmentInput, CreateEventDetailsInput, CreateEventInput, CreateEventStatus, Draft, PendingApproval, CreateUserInput (+38 more)
+Cohesion: 0.03
+Nodes (49): name, volumes, database, ConfirmEnrollmentInput, CreateEnrollmentInput, CreateEventDetailsInput, CreateEventInput, CreateEventStatus (+41 more)
 
 ### Community 6 - "EventServiceImpl.kt"
 Cohesion: 0.07
-Nodes (28): Event, EventDescription, EventDetails, EventDressCode, CASUAL, COSTUME, FORMAL, EventStatus (+20 more)
+Nodes (31): Event, EventDescription, EventDetails, EventDressCode, CASUAL, COSTUME, FORMAL, EventStatus (+23 more)
 
 ### Community 7 - "services.public.ts"
 Cohesion: 0.05
-Nodes (35): apollo-angular@^14.2.0, ConfirmRegistrationOtpDocument, ConfirmRegistrationOtpGQL, ConfirmRegistrationOtpMutation, ConfirmRegistrationOtpMutationVariables, CreateUserDocument, CreateUserMutation, CreateUserMutationVariables (+27 more)
+Nodes (37): apollo-angular@^14.2.0, ConfirmRegistrationOtpDocument, ConfirmRegistrationOtpMutation, ConfirmRegistrationOtpMutationVariables, CreateUserDocument, CreateUserMutation, CreateUserMutationVariables, Exact (+29 more)
 
 ### Community 8 - "Test"
-Cohesion: 0.17
-Nodes (5): Window, durationText(), GeneratorTest, HoursTest, RulesTest
+Cohesion: 0.25
+Nodes (3): Window, GeneratorTest, RulesTest
 
 ### Community 11 - "UserController.kt"
-Cohesion: 0.12
-Nodes (17): UserController, ConsumeLoginTokenApi, CreateUserApi, CreateUserRoleApi, MODERATOR, NGO, VOLUNTEER, LoginResponseApi (+9 more)
+Cohesion: 0.11
+Nodes (33): ConsumeLoginTokenApi, CreateUserApi, CreateUserRoleApi, MODERATOR, NGO, VOLUNTEER, LoginResponseApi, LoginUserApi (+25 more)
 
 ### Community 12 - "EventCategory"
 Cohesion: 0.06
@@ -379,24 +381,24 @@ Cohesion: 0.06
 Nodes (30): password, roles, username, issuer-uri, jwk-set-uri, host, password, port (+22 more)
 
 ### Community 14 - "@angular/core"
-Cohesion: 0.06
-Nodes (42): routes, GlobalLoaderComponent, NavbarComponent, TranslatePipe, APP_ROUTES, AppRoute, ROUTE_HELPERS, GetEventsCreatedByCurrentUserQuery (+34 more)
+Cohesion: 0.07
+Nodes (48): SUPPORTED_LANGUAGES, TranslatePipe, APP_ROUTES, AppRoute, ROUTE_HELPERS, GetEventsCreatedByCurrentUserQuery, GetFilteredEventsQuery, ConfirmRegistrationOtpGQL (+40 more)
 
 ### Community 15 - "EventFilterApi"
-Cohesion: 0.23
+Cohesion: 0.25
 Nodes (5): EventFilterApi, EventRepositoryCustom, EventRepositoryCustomImpl, EventAggregationResult, EventCount
 
 ### Community 16 - "package.json"
 Cohesion: 0.03
-Nodes (86): config, dependencies, @angular/animations@^21.2.22, @angular/cdk@^21.2.14, @angular/common@^21.2.0, @angular/compiler@^21.2.0, @angular/core@^21.2.0, @angular/forms@^21.2.0 (+78 more)
+Nodes (74): config, dependencies, @angular/animations@^21.2.22, @angular/cdk@^21.2.14, @angular/common@^21.2.0, @angular/compiler@^21.2.0, @angular/core@^21.2.0, @angular/forms@^21.2.0 (+66 more)
 
-### Community 18 - "UserStatusApi"
-Cohesion: 0.50
-Nodes (4): UserStatusApi, ACTIVE, INACTIVE, SUSPENDED
+### Community 18 - "start_ai_tunnel.py"
+Cohesion: 0.08
+Nodes (12): graphql(), login(), main(), ensure_lmstudio(), find_cloudflared(), keycloak_pkce_login(), main(), prompt_secret() (+4 more)
 
-### Community 20 - "ForgotPasswordAuthenticator.kt"
-Cohesion: 0.20
-Nodes (4): 8.1 Password recovery, 8. Password recovery and two-factor authentication, ForgotPasswordAuthenticator, ResetPasswordRequest
+### Community 22 - "SecurityConfig.kt"
+Cohesion: 0.07
+Nodes (3): SecurityConfig, FastServicePasswordEncoder, RegistrationAutoLoginTest
 
 ### Community 23 - "BackendRepository"
 Cohesion: 0.16
@@ -406,37 +408,41 @@ Nodes (3): LoginRequest, VolunteerUser, BackendRepository
 Cohesion: 0.08
 Nodes (5): EnrollmentStatus, Completed, Confirmed, Enrolled, MyProjectsVolComponent
 
-### Community 26 - "demo.py"
-Cohesion: 0.07
-Nodes (25): QrServiceImpl, double_booked(), imported(), main(), upload(), seats(), call(), check() (+17 more)
+### Community 25 - "UserGraphQlController.kt"
+Cohesion: 0.13
+Nodes (4): requireSelfOrAdmin(), UserGraphQlController, getById(), updatePassword()
 
-### Community 27 - "CalendarExport.kt"
-Cohesion: 0.09
-Nodes (20): CoordinatedEvent, MyEvent, MyShift, parseStatus(), same(), buildIcs(), CalendarEventMeta, calendarFileName() (+12 more)
+### Community 26 - "demo.py"
+Cohesion: 0.21
+Nodes (21): double_booked(), imported(), main(), upload(), seats(), call(), check(), commit() (+13 more)
+
+### Community 27 - "LinkRequest"
+Cohesion: 0.14
+Nodes (12): LinkRequest, buildIcs(), CalendarEventMeta, calendarItemsForEvent(), CalendarShift, escapeIcsText(), foldIcsLine(), resolveShiftDate() (+4 more)
 
 ### Community 28 - "VolunteerUserAdapter"
 Cohesion: 0.09
 Nodes (6): ConsumeLoginTokenRequest, UserStatus, ACTIVE, INACTIVE, SUSPENDED, VolunteerUserAdapter
 
 ### Community 29 - "EventCategory"
-Cohesion: 0.05
-Nodes (39): EventCategory, ADDICTION_RECOVERY, AGRICULTURE, ANIMAL_CARE, BUSINESS, CHILDREN_AND_YOUTH, CONSTRUCTION, CULTURE (+31 more)
+Cohesion: 0.06
+Nodes (35): EventCategory, ADDICTION_RECOVERY, AGRICULTURE, ANIMAL_CARE, BUSINESS, CHILDREN_AND_YOUTH, CONSTRUCTION, CULTURE (+27 more)
 
 ### Community 30 - "EditEvent"
 Cohesion: 0.06
 Nodes (14): UpdateEventStatus, Draft, PendingApproval, Published, Rejected, compressImageFile(), computeTargetDimensions(), ImageCompressionOptions (+6 more)
 
 ### Community 32 - "PlanController.kt"
-Cohesion: 0.13
-Nodes (8): AccessController, actorOf(), AttendanceController, ExtrasController, fresh(), MyShiftsController, PlanController, SwapController
+Cohesion: 0.06
+Nodes (14): AccessController, actorOf(), AttendanceController, ExtrasController, fresh(), MyShiftsController, PlanController, PublicScheduleController (+6 more)
 
 ### Community 33 - "exceptions"
 Cohesion: 0.05
-Nodes (38): active, active, methodNames, exceptions, active, ErrorUsageWithThrowable, ExceptionRaisedInUnexpectedLocation, InstanceOfCheckForException (+30 more)
+Nodes (43): active, active, methodNames, exceptions, active, ErrorUsageWithThrowable, ExceptionRaisedInUnexpectedLocation, InstanceOfCheckForException (+35 more)
 
 ### Community 34 - "comments"
-Cohesion: 0.07
-Nodes (27): active, licenseTemplate, licenseTemplateIsRegex, comments, AbsentOrWrongFileLicense, active, DeprecatedBlockTag, DocumentationOverPrivateFunction (+19 more)
+Cohesion: 0.06
+Nodes (36): active, licenseTemplate, licenseTemplateIsRegex, comments, AbsentOrWrongFileLicense, active, DeprecatedBlockTag, DocumentationOverPrivateFunction (+28 more)
 
 ### Community 35 - "empty-blocks"
 Cohesion: 0.06
@@ -447,19 +453,19 @@ Cohesion: 0.25
 Nodes (7): CommonModels, FormAttributes, CONFIRM_PASSWORD, NEW_PASSWORD, OLD_PASSWORD, OTP_CODE, USERNAME
 
 ### Community 37 - "mail"
-Cohesion: 0.07
-Nodes (26): password, roles, username, issuer-uri, jwk-set-uri, host, password, port (+18 more)
+Cohesion: 0.06
+Nodes (31): base-url, enabled, model, password, roles, username, issuer-uri, jwk-set-uri (+23 more)
 
-### Community 38 - "Principal"
-Cohesion: 0.05
-Nodes (30): Principal, EnrollmentRestController, AttendanceStatus, ABSENT, LATE, PENDING, PRESENT, Enrollment (+22 more)
+### Community 38 - "EnrollmentServiceImpl"
+Cohesion: 0.16
+Nodes (5): EnrollmentConflictException, EnrollmentForbiddenException, EnrollmentNotFoundException, EnrollmentServiceImpl, ExistingContacts
 
-### Community 39 - "EnrollmentGraphQlController.kt"
-Cohesion: 0.13
-Nodes (6): EnrollmentGraphQlController, toCreateEnrollmentApi(), toEnrollmentGql(), toEnrollmentResponseApi(), toEntity(), toGenericPayloadGQL()
+### Community 40 - "ai_shift_agent.py"
+Cohesion: 0.10
+Nodes (20): ai_parse_phrase_batch(), analyze_and_assign_availability(), apply_safety_guardrails(), best_display_name(), build_availability_prompt(), detect_month_first(), email_key(), fold_text() (+12 more)
 
 ### Community 43 - "TwoFactoryAuthenticator.kt"
-Cohesion: 0.17
+Cohesion: 0.19
 Nodes (3): 8.2 OTP defects to fix (P0), TwoFactoryAuthenticator, ValidateOtpRequest
 
 ### Community 44 - "complexity"
@@ -475,48 +481,40 @@ Cohesion: 0.15
 Nodes (12): hasBom(), headerRow(), isZip(), looksLikeSignupSheet(), looksTextual(), rejectSignupSheets(), sampleOf(), SignupSheetException (+4 more)
 
 ### Community 48 - "potential-bugs"
-Cohesion: 0.09
-Nodes (22): active, active, active, active, active, active, active, active (+14 more)
-
-### Community 49 - "EventFileController.kt"
-Cohesion: 0.14
-Nodes (9): EventFileController, toEventFileResponseApi(), toEventFileTypeApi(), EventFileApi, EventFileTypeApi, ATTACHMENT, COVER, GALLERY (+1 more)
+Cohesion: 0.03
+Nodes (61): active, forbiddenTypePatterns, active, ignorePlatformTypes, active, active, active, active (+53 more)
 
 ### Community 50 - "EventFileType"
 Cohesion: 0.50
 Nodes (4): EventFileType, ATTACHMENT, COVER, GALLERY
 
 ### Community 53 - "CalendarComponent"
-Cohesion: 0.13
-Nodes (6): CalendarComponent, extractDateKey(), formatTimeFromIso(), parseLocalDateFromKey(), resolveClientShiftDate(), toLocalDateKey()
+Cohesion: 0.12
+Nodes (5): CalendarComponent, CalendarFilter, CalendarItem, CalendarItemKind, FormattedSchedule
 
 ### Community 55 - ".operator"
-Cohesion: 0.18
-Nodes (15): forbidden(), Counts, counts(), rosterEntries(), RosterEntry, RosterRow, rosterRow(), RosterView (+7 more)
+Cohesion: 0.25
+Nodes (8): Operator, Counts, counts(), rosterEntries(), RosterEntry, RosterRow, RosterView, rosterView()
 
-### Community 57 - "UserServiceImpl.kt"
-Cohesion: 0.11
-Nodes (24): toUpdatedUser(), RegistrationConfirmationApi, UpdateUserApi, UserApi, UserLoginTwoFactorEvent, create(), getAll(), getByEmail() (+16 more)
-
-### Community 59 - "ImportService"
-Cohesion: 0.14
-Nodes (12): CommitRequest, Correction, ImportResult, ImportService, Pending, IntakeStore, ImportIntegrityTest, Store (+4 more)
+### Community 59 - ".commit"
+Cohesion: 0.28
+Nodes (3): ImportResult, IntakeTest, Store
 
 ### Community 61 - "with"
 Cohesion: 0.07
 Nodes (26): runs-on, steps, jobs, build-apk, name, on, push, workflow_dispatch (+18 more)
 
-### Community 63 - "rxjs"
-Cohesion: 0.05
-Nodes (28): AppUserRole, EVENT_MANAGEMENT_ROLES, USER_ROLES, authInterceptor(), createApollo(), graphqlProvider, VolunteerStatusFilter, EnrolledVolunteersService (+20 more)
+### Community 63 - "AuthService"
+Cohesion: 0.16
+Nodes (3): createApollo(), graphqlProvider, AuthService
 
-### Community 65 - "EventStatus"
-Cohesion: 0.17
-Nodes (12): EventStatus, ApplicationsClosed, Cancelled, Completed, Draft, Full, InProgress, PendingApproval (+4 more)
+### Community 65 - "calendar.spec.ts"
+Cohesion: 0.08
+Nodes (20): EventDressCode, Casual, Costume, Formal, EventStatus, ApplicationsClosed, Cancelled, Completed (+12 more)
 
 ### Community 67 - "Plan"
-Cohesion: 0.14
-Nodes (23): conflict(), Plan, Caller, checkTaker(), coveredAbsent(), handOver(), isLive(), isReplacementOnShift() (+15 more)
+Cohesion: 0.18
+Nodes (22): forbidden(), conflict(), Caller, checkTaker(), handOver(), isLive(), isReplacementOnShift(), isTakeable() (+14 more)
 
 ### Community 68 - "production"
 Cohesion: 0.17
@@ -539,8 +537,8 @@ Cohesion: 0.10
 Nodes (21): active, active, allowedOperations, active, excludes, performance, active, ArrayPrimitive (+13 more)
 
 ### Community 74 - "EventCategoryApi"
-Cohesion: 0.05
-Nodes (58): CreateEventApi, CreateEventDetailsApi, EventCategoryApi, ADDICTION_RECOVERY, AGRICULTURE, ANIMAL_CARE, BUSINESS, CHILDREN_AND_YOUTH (+50 more)
+Cohesion: 0.06
+Nodes (35): EventCategoryApi, ADDICTION_RECOVERY, AGRICULTURE, ANIMAL_CARE, BUSINESS, CHILDREN_AND_YOUTH, CONSTRUCTION, CULTURE (+27 more)
 
 ### Community 75 - "volunteerio"
 Cohesion: 0.20
@@ -551,60 +549,64 @@ Cohesion: 0.20
 Nodes (10): skipTests, style, skipTests, skipTests, skipTests, @schematics/angular:component, @schematics/angular:guard, @schematics/angular:pipe (+2 more)
 
 ### Community 78 - "ReplacementHarness"
-Cohesion: 0.21
-Nodes (5): ConfirmReplacementBody, RecommendationQuery, ReplacementConfirmationAndHoursTest, ReplacementEligibilityAndRankingTest, ReplacementHarness
+Cohesion: 0.09
+Nodes (11): ConfirmReplacementBody, RecommendationQuery, CoordinatorReplacementTest, fails(), ReplacementConcurrencyAndMongoTest, IntakeStore, ReplacementConfirmationAndHoursTest, ReplacementEligibilityAndRankingTest (+3 more)
 
 ### Community 79 - "VolunteerUserStorageProviderFactory"
 Cohesion: 0.19
 Nodes (4): 4.1 Backend and frontend configuration files, 4.2 Keycloak runtime variables, 4. Environment and endpoint migration, VolunteerUserStorageProviderFactory
 
-### Community 80 - ".personId"
-Cohesion: 0.16
-Nodes (6): CoordinatorRequest, MarkRequest, SeatRequest, AttendanceAndPublicTest, PermissionTest, PlanServiceTest
+### Community 80 - "code"
+Cohesion: 0.05
+Nodes (22): CoordinatorRequest, MarkRequest, GenerateRequest, SeatRequest, SwapRequest, SwapSettings, AccessScopeTest, PublicationChangesTest (+14 more)
 
 ### Community 84 - "GridFsStorageService.kt"
-Cohesion: 0.11
+Cohesion: 0.08
 Nodes (4): FileReference, PlaceholderStorage, GridFsStorageService, GridFsStorageServiceTest
-
-### Community 85 - "IssuesExportTest"
-Cohesion: 0.10
-Nodes (10): IntakePreview, Advice, cell(), issuesCsv(), Line, notes(), IntakeGoldenTest, IssuesExportTest (+2 more)
 
 ### Community 86 - "angular.json"
 Cohesion: 0.25
 Nodes (7): cli, analytics, packageManager, newProjectRoot, projects, $schema, version
 
 ### Community 87 - "PlanAccess"
-Cohesion: 0.08
-Nodes (19): PlanAccess, AttendanceService, Account, Accounts, Coordinator, PlanListener, PlanStore, PlanKit (+11 more)
+Cohesion: 0.07
+Nodes (24): PlanAccess, AttendanceService, Account, Accounts, Memberships, PlanStore, PlanKit, EnrollmentMemberships (+16 more)
 
 ### Community 89 - "Extensions.kt"
 Cohesion: 0.16
 Nodes (13): toCreateUserApi(), toCreateUserRoleApi(), toLanguageApi(), toLanguageGql(), toUpdateUserApi(), toUser(), toUserApi(), toUserGql() (+5 more)
 
-### Community 92 - "LiveCoverage.kt"
-Cohesion: 0.23
-Nodes (17): workedMinutes(), AccountLink, Attendance, PlanDocument, classifyShortage(), computeLiveCoverage(), computeShiftReplacementHours(), countStatuses() (+9 more)
+### Community 91 - "ShiftsComponent"
+Cohesion: 0.05
+Nodes (14): computePreferenceMatchRate(), computeShirtSummary(), extractSmartTags(), foldText(), matchPreference(), PreferenceMatchStatus, PreferenceMatchSummary, ShirtBucket (+6 more)
+
+### Community 92 - ".mark"
+Cohesion: 0.11
+Nodes (27): CoordinatedEvent, CoverageSummary, EventCapabilities, MyShift, NextShift, parseStatus(), same(), workedMinutes() (+19 more)
 
 ### Community 95 - "local"
 Cohesion: 0.33
 Nodes (6): local, optimization, outputHashing, outputMode, server, ssr
 
+### Community 96 - "ImportService"
+Cohesion: 0.17
+Nodes (5): ImportService, Pending, ImportIntegrityTest, Store, TestClock
+
 ### Community 97 - "ShiftReminders.kt"
-Cohesion: 0.08
-Nodes (10): NotifyConfiguration, ShiftReminderScheduler, MemoryReminderLog, MongoReminderLog, ReminderClaim, ReminderLog, ReminderRecord, ShiftReminders (+2 more)
+Cohesion: 0.12
+Nodes (9): MemoryReminderLog, MongoReminderLog, ReminderClaim, ReminderLog, ReminderRecord, calendarFileName(), safeIcsFileName(), ReminderLogTest (+1 more)
 
 ### Community 103 - "serve"
 Cohesion: 0.40
 Nodes (5): serve, proxyConfig, builder, defaultConfiguration, options
 
-### Community 104 - ".isolatedMongoRoundTrip"
+### Community 104 - "IntakeSnapshot"
 Cohesion: 0.12
-Nodes (5): conflict(), IntakeSnapshot, IntakeHttpTest, IntakeStore, Memory
+Nodes (6): IntakeSnapshot, IntakeStore, IntakeStore, FakeIntake, snapshotOf(), withDee()
 
 ### Community 106 - "LanguageApi"
-Cohesion: 0.14
-Nodes (13): LanguageApi, EN, RO, RU, toLanguageApi(), EventNotFoundException, toEventApi(), toEventDetailsApi() (+5 more)
+Cohesion: 0.13
+Nodes (6): EventNotFoundException, EventApi, PagedEventDataApi, EventReminderScheduler, EventService, EventServiceImpl
 
 ### Community 107 - "ci.yml"
 Cohesion: 0.18
@@ -612,7 +614,11 @@ Nodes (10): name, runs-on, jobs, build, name, on, pull_request, push (+2 more)
 
 ### Community 110 - "event/Extension.kt"
 Cohesion: 0.10
-Nodes (19): toCreateEventApi(), toCreateEventDetailsApi(), toEventCategoryApi(), toEventCategoryGql(), toEventDescriptionApi(), toEventDetailsGql(), toEventDressCodeApi(), toEventDressCodeGql() (+11 more)
+Nodes (17): toEventApi(), toEventCategoryApi(), toEventCategoryGql(), toEventDetailsApi(), toEventDetailsGql(), toEventDressCodeGql(), toEventFileGql(), toEventFileResponseApi() (+9 more)
+
+### Community 111 - "calendar.ts"
+Cohesion: 0.12
+Nodes (26): CoordinatorQuickStats, AgendaGroup, buildCalendarItems(), buildMonthDates(), CalendarCell, CalendarCoordinatorMeta, CalendarViewMode, EVENT_TIME_ZONE (+18 more)
 
 ### Community 112 - "EventFileType"
 Cohesion: 0.50
@@ -623,64 +629,64 @@ Cohesion: 0.06
 Nodes (9): OtpGenerator, TwoFactorController, TwoFactorGraphQlController, ConfirmTwoFactorApi, DisableTwoFactorApi, TwoFactorRepository, TwoFactorService, TwoFactorServiceImpl (+1 more)
 
 ### Community 118 - "User"
-Cohesion: 0.11
-Nodes (15): LocalUsers, User, UserRole, ADMIN, MODERATOR, NGO, VOLUNTEER, UserStatus (+7 more)
+Cohesion: 0.08
+Nodes (21): LocalUsers, User, UserStatus, ACTIVE, INACTIVE, SUSPENDED, toPasswordResetRequestedUser(), toPasswordUpdatedUser() (+13 more)
 
 ### Community 119 - "ErrorCode"
 Cohesion: 0.08
-Nodes (25): BusinessException, ErrorCode, E400_001, E400_002, E400_003, E400_004, E400_005, E400_006 (+17 more)
+Nodes (24): BusinessException, ErrorCode, E400_001, E400_002, E400_003, E400_004, E400_005, E400_006 (+16 more)
 
 ### Community 120 - "Local development (Windows)"
 Cohesion: 0.10
 Nodes (20): 1. Build the JAR, 2. Install the JAR and theme into Keycloak, 3. Start Keycloak, 4. Set up the realm (first time only), 5. Test, Change environment variables or secrets, Check what is inside the running image, Configuration (+12 more)
 
-### Community 123 - "EmailServiceImpl.kt"
-Cohesion: 0.06
-Nodes (14): ShiftLine, ShiftNoticeKind, ASSIGNED, CHANGED, REMINDER, REMOVED, EmailService, EmailServiceImpl (+6 more)
+### Community 123 - "LanguageApi"
+Cohesion: 0.13
+Nodes (9): LanguageApi, EN, RO, RU, toLanguageApi(), EmailService, EmailServiceImpl, QrService (+1 more)
 
-### Community 126 - "compose.yaml"
-Cohesion: 0.50
-Nodes (3): name, volumes, database
+### Community 126 - "EventStatusApi"
+Cohesion: 0.11
+Nodes (34): toCreateEventApi(), toCreateEventDetailsApi(), toEventDescriptionApi(), toEventDressCodeApi(), toEventTitleApi(), toUpdateEventDetailsApi(), CreateEventApi, CreateEventDetailsApi (+26 more)
 
 ### Community 127 - "check-in.ts"
-Cohesion: 0.14
-Nodes (13): formatDuration(), AttendanceStatus, HoursView, MarkAttendanceRequest, ReplacementCandidate, RosterCounts, RosterEntry, RosterRow (+5 more)
+Cohesion: 0.08
+Nodes (28): ABSENCE_CLOSED, formatDuration(), REPLACE_CONFLICTS, ReplaceTarget, AttendanceStatus, EventCapabilities, EventRole, HoursView (+20 more)
 
 ### Community 130 - "Person"
-Cohesion: 0.17
-Nodes (18): Person, PlanState, stale(), CandidateRefusal, candidateRefusal(), effectiveStatus(), EligibilityContext, eligibleCandidates() (+10 more)
+Cohesion: 0.33
+Nodes (14): Person, CandidateRefusal, candidateRefusal(), effectiveStatus(), EligibilityContext, eligibleCandidates(), heldShifts(), isAbsentOnShift() (+6 more)
 
 ### Community 133 - "ReplacementService.kt"
-Cohesion: 0.12
-Nodes (21): SafePerson, hasReplacementCapacity(), ConfirmedReplacementView, LiveCoverageView, RecommendationReason, ReplacementCandidateView, ReplacementConfirmationView, ReplacementRecommendationsView (+13 more)
+Cohesion: 0.06
+Nodes (38): SafePerson, CoverRequest, hoursCsv(), ReplacementOption, scan(), ScanRequest, spreadsheetSafe(), hasReplacementCapacity() (+30 more)
 
-### Community 138 - "RecommendationReasonCode"
-Cohesion: 0.13
-Nodes (18): first(), initial(), leaks(), safeLabels(), words(), RecommendationReasonCode, AVAILABLE_FULL_SHIFT, FEWER_ASSIGNED_HOURS (+10 more)
+### Community 138 - "safeLabels"
+Cohesion: 0.42
+Nodes (6): first(), initial(), leaks(), safeLabels(), words(), LabelsTest
 
 ### Community 140 - "style"
 Cohesion: 0.14
 Nodes (14): active, active, active, active, active, active, style, AbstractClassCanBeConcreteClass (+6 more)
 
 ### Community 142 - "Keycloak migration report — Volunteer Shift Planner"
-Cohesion: 0.12
-Nodes (17): 10. Login theme and inherited branding, 11. If realm or client identifiers must change, 12. New hosted deployment procedure, 14. Proposed implementation ownership and completion criteria, 1. Executive summary, 2. Current authentication architecture, 3. What is already migrated, 5. Realm, authentication flow and client (+9 more)
+Cohesion: 0.06
+Nodes (32): selfRegister(), CreateUserRole, Moderator, Ngo, Volunteer, 10. Login theme and inherited branding, 11. If realm or client identifiers must change, 12. New hosted deployment procedure (+24 more)
 
 ### Community 151 - "StorageControllerTest.kt"
 Cohesion: 0.11
-Nodes (3): StorageController, StorageService, StorageControllerTest
+Nodes (5): EventFileService, StorageController, StorageNotFoundException, StorageService, StorageControllerTest
 
 ### Community 152 - "TooManyFunctions"
 Cohesion: 0.15
 Nodes (13): TooManyFunctions, active, allowedFunctionsPerClass, allowedFunctionsPerEnum, allowedFunctionsPerFile, allowedFunctionsPerInterface, allowedFunctionsPerObject, excludes (+5 more)
 
 ### Community 153 - "IntakeError"
-Cohesion: 0.14
-Nodes (7): IntakeError, problem(), PublicScheduleController, gone(), PublicSchedule, PublicShift, PublicTotals
+Cohesion: 0.11
+Nodes (11): IntakeError, checkTimes(), clean(), reject(), problem(), clockText(), bad(), checkedShift() (+3 more)
 
 ### Community 154 - "Frontend requirements for the shift backlog"
-Cohesion: 0.10
-Nodes (20): 0. What changed in the backend (read this first), 10. Error code reference, 11. Privacy matrix (what may appear where), 12. 390 px mobile requirements (all screens), 13. Rehearsal checklist for the frontend, 1. Conventions that apply to every screen, 2. Item 1: Open the real importer from an event, 3. Item 2: Assignment board (+12 more)
+Cohesion: 0.15
+Nodes (12): 0. What changed in the backend (read this first), 10. Error code reference, 11. Privacy matrix (what may appear where), 12. 390 px mobile requirements (all screens), 13. Rehearsal checklist for the frontend, 3. Item 2: Assignment board, 5. Item 4: Published link that opens signed out, 6. Item 5: Grant access and personal shifts (+4 more)
 
 ### Community 155 - "naming"
 Cohesion: 0.17
@@ -690,21 +696,21 @@ Nodes (12): active, allowedPattern, active, ignoreOverridden, naming, active, Bo
 Cohesion: 0.17
 Nodes (11): config, checkExhaustiveness, excludes, validation, warningsAsErrors, console-reports, active, exclude (+3 more)
 
-### Community 157 - "calendar.ts"
-Cohesion: 0.09
-Nodes (22): GetAllEventsGQL, GetAllEventsQuery, GetEventByIdGQL, GetEventsCreatedByCurrentUserGQL, AgendaGroup, buildMonthDates(), CalendarCell, CalendarFilter (+14 more)
-
-### Community 158 - "my-shifts.ts"
+### Community 157 - "my-shifts.service.ts"
 Cohesion: 0.13
-Nodes (11): qrcode-generator@^1.5.2, buildQrGrid(), QrCodeComponent, QrGrid, MyEventItem, MyShiftItem, shift, VolunteerShiftInfo (+3 more)
+Nodes (9): CalendarBuildInput, CoordinatedEvent, CoordinatedShift, extractIcsFileName(), MyEventShifts, MyShiftDetail, MyShiftItem, MyShiftsService (+1 more)
+
+### Community 158 - "my-projects-vol.ts"
+Cohesion: 0.06
+Nodes (31): qrcode-generator@^1.5.2, CertificatePreviewModalComponent, buildQrGrid(), QrCodeComponent, QrGrid, GetAllEventsQuery, buildCertificateQrUrl(), CertificateRenderInput (+23 more)
 
 ### Community 159 - "spring"
-Cohesion: 0.18
-Nodes (11): name, enabled, graphiql, basename, encoding, active, spring, application (+3 more)
+Cohesion: 0.15
+Nodes (13): name, enabled, graphiql, database, password, uri, username, active (+5 more)
 
-### Community 160 - "environment"
-Cohesion: 0.05
-Nodes (50): build, condition, depends_on, environment, healthcheck, context, dockerfile, backend (+42 more)
+### Community 160 - "backend"
+Cohesion: 0.18
+Nodes (11): build, depends_on, environment, extra_hosts, mailpit, mongo, KC_SERVICE_PASSWORD, SPRING_PROFILES_ACTIVE (+3 more)
 
 ### Community 164 - "CyclomaticComplexMethod"
 Cohesion: 0.25
@@ -718,13 +724,13 @@ Nodes (10): Five-minute demo, Hackathon scope, How the services connect, Rehears
 Cohesion: 0.18
 Nodes (13): CoverageFilter, DAY_LABELS, DAY_ORDER, formatDayLabel(), initialsOf(), layoutDayShifts(), parseTimeToMinutes(), PositionedShift (+5 more)
 
-### Community 168 - "swap-panel.ts"
-Cohesion: 0.22
-Nodes (7): base, swapErrorMessage(), SwapMode, SwapPanelComponent, swapStatusLabel(), SwapList, SwapView
+### Community 168 - "SwapPanelComponent"
+Cohesion: 0.15
+Nodes (4): swapErrorMessage(), SwapPanelComponent, ShiftSwapService, SwapView
 
 ### Community 170 - "Rules.kt"
-Cohesion: 0.22
-Nodes (12): checkTimes(), clean(), reject(), availableFor(), clockText(), collides(), merged(), minutesOf() (+4 more)
+Cohesion: 0.36
+Nodes (8): availableFor(), collides(), merged(), minutesOf(), Refusal, refusal(), Span, span()
 
 ### Community 171 - "LongParameterList"
 Cohesion: 0.29
@@ -802,17 +808,21 @@ Nodes (5): active, excludeClassPattern, parameterPattern, privateParameterPatter
 Cohesion: 0.40
 Nodes (5): active, aliases, requireRootInDeclaration, rootPackage, InvalidPackageDeclaration
 
+### Community 194 - "PlanState"
+Cohesion: 0.06
+Nodes (17): AccountLink, Coordinator, PlanState, Publication, Source, AUTO, MANUAL, gone() (+9 more)
+
 ### Community 195 - "credentials"
-Cohesion: 0.25
-Nodes (7): password, roles, username, server, port, users, credentials
+Cohesion: 0.22
+Nodes (8): password, roles, username, server, port, shifts, users, credentials
 
 ### Community 196 - "resourceserver"
 Cohesion: 0.40
 Nodes (5): issuer-uri, resourceserver, jwt, oauth2, security
 
-### Community 197 - "mongodb"
-Cohesion: 0.40
-Nodes (5): database, password, uri, username, mongodb
+### Community 197 - "AiAvailability.kt"
+Cohesion: 0.15
+Nodes (11): AiAvailabilityClient, AiPhraseInput, AiPhraseOutput, AiSuggestion, AiSuggestResponse, applyAiGuardrails(), clampAiWindows(), HttpAiAvailabilityClient (+3 more)
 
 ### Community 198 - "mail"
 Cohesion: 0.06
@@ -835,8 +845,8 @@ Cohesion: 0.50
 Nodes (4): NestedScopeFunctions, active, allowedDepth, functions
 
 ### Community 204 - "EventFile"
-Cohesion: 0.16
-Nodes (8): EventFile, EventFileType, ATTACHMENT, COVER, GALLERY, EventFileRepository, EventFileServiceImpl, StorageNotFoundException
+Cohesion: 0.15
+Nodes (7): EventFile, EventFileType, ATTACHMENT, COVER, GALLERY, EventFileRepository, EventFileServiceImpl
 
 ### Community 206 - "DataClassContainsFunctions"
 Cohesion: 0.50
@@ -886,17 +896,17 @@ Nodes (10): charsetFor(), CsvReader, CsvRow, decode(), invalid(), Issue, isUtf8(
 Cohesion: 0.50
 Nodes (4): max-file-size, max-request-size, multipart, servlet
 
-### Community 218 - "AvoidReferentialEquality"
-Cohesion: 0.67
-Nodes (3): active, forbiddenTypePatterns, AvoidReferentialEquality
+### Community 218 - "PublicProfileController.kt"
+Cohesion: 0.18
+Nodes (7): MyEvent, ProfileVisibilityRequest, ProfileVisibilityResponse, PublicParticipationItem, PublicProfileController, PublicProfileResponse, PublicProfileStats
 
 ### Community 219 - "CascadingCallWrapping"
 Cohesion: 0.67
 Nodes (3): active, includeElvis, CascadingCallWrapping
 
-### Community 220 - "CastNullableToNonNullableType"
-Cohesion: 0.67
-Nodes (3): active, ignorePlatformTypes, CastNullableToNonNullableType
+### Community 220 - "assertequals"
+Cohesion: 0.17
+Nodes (5): Status, ABSENT, LATE, PRESENT, FastServicePasswordEncoderTest
 
 ### Community 221 - "LabeledExpression"
 Cohesion: 0.67
@@ -923,8 +933,8 @@ Cohesion: 0.67
 Nodes (3): active, includeLineWrapping, ExpressionBodySyntax
 
 ### Community 227 - "Volunteer shift planner — backend and frontend checklist"
-Cohesion: 0.09
-Nodes (23): 10. Submission and demo, 1. What the mentors will test, 2. Roles and private data, 3. Import and availability, 4. Shifts and assignment, 5. Phone check-in and hours, 7. Mobile, startup and stability, 8. Backend and frontend handoff (+15 more)
+Cohesion: 0.18
+Nodes (11): 10. Submission and demo, 1. What the mentors will test, 7. Mobile, startup and stability, 8. Backend and frontend handoff, 9. Acceptance rehearsal, Backend and delivery, Confirm with mentors before fixing defaults, Frontend (+3 more)
 
 ### Community 229 - "MissingPackageDeclaration"
 Cohesion: 0.67
@@ -934,13 +944,17 @@ Nodes (3): active, excludes, MissingPackageDeclaration
 Cohesion: 0.67
 Nodes (3): active, mustInvokeSuperAnnotations, MissingSuperCall
 
-### Community 231 - "MissingUseCall"
-Cohesion: 0.67
-Nodes (3): active, ignoreClass, MissingUseCall
+### Community 231 - "ShiftNotifyTest.kt"
+Cohesion: 0.17
+Nodes (11): ShiftLine, ShiftNoticeKind, ASSIGNED, CHANGED, REMINDER, REMOVED, escape(), line() (+3 more)
 
 ### Community 232 - "TemplateKeys"
 Cohesion: 0.08
 Nodes (24): EmailSubject, ENROLLMENT_CONFIRMATION, EVENT_REMINDER, PASSWORD_RESET, REGISTRATION, TWO_FACTOR_AUTH, TemplateKeys, APP_LOGO (+16 more)
+
+### Community 233 - "EmailServiceImpl.kt"
+Cohesion: 0.11
+Nodes (5): EmailLog, EmailStatus, FAILED, SENT, EmailLogRepository
 
 ### Community 234 - "UnsafeCallOnNullableType"
 Cohesion: 0.67
@@ -954,21 +968,69 @@ Nodes (3): UnsafeCast, active, aliases
 Cohesion: 0.67
 Nodes (3): mongodb, auto-index-creation, data
 
-### Community 264 - "PlanService"
-Cohesion: 0.26
-Nodes (16): Candidate, HoursView, hoursView(), order(), PersonHours, PlanView, planView(), Seat (+8 more)
+### Community 240 - "UserRole"
+Cohesion: 0.18
+Nodes (7): MemoryIntakeStore, UserRole, ADMIN, MODERATOR, NGO, VOLUNTEER, IntakeHttpTest
 
-### Community 267 - "IntakeSnapshot"
-Cohesion: 0.25
-Nodes (3): FakeIntake, snapshotOf(), withDee()
+### Community 244 - "NotifyConfiguration.kt"
+Cohesion: 0.14
+Nodes (3): NotifyConfiguration, ShiftReminderScheduler, ShiftReminders
+
+### Community 246 - "EnrollmentServiceImpl.kt"
+Cohesion: 0.14
+Nodes (15): AttendanceStatus, ABSENT, LATE, PENDING, PRESENT, Enrollment, EnrollmentSource, BOTH (+7 more)
+
+### Community 247 - "EnrollmentRestController.kt"
+Cohesion: 0.18
+Nodes (4): EnrollmentRestController, EnrolledVolunteerView, EnrollmentImportSummary, EnrollmentService
+
+### Community 248 - "Availability"
+Cohesion: 0.18
+Nodes (8): Availability, clock(), dayCode(), IntakeShift, mergeWindows(), parseShifts(), Window, IntakeStore
+
+### Community 250 - "Path"
+Cohesion: 0.17
+Nodes (9): build_report_payload(), decode_csv_bytes(), LMStudioClient, main(), parse_shifts_csv(), print_summary(), read_csv_rows(), run_local_agent() (+1 more)
+
+### Community 252 - "AiAvailabilityTest.kt"
+Cohesion: 0.15
+Nodes (5): aiSuggestEndpointEnforcesAuthAndReturnsPiiFreeSuggestions(), AiAvailabilityClient, disabledAiReturnsServiceUnavailable(), guardrailsFailClosedOnDaylessTextAndProtectNegations(), Memory
+
+### Community 253 - "fold"
+Cohesion: 0.24
+Nodes (7): DeduplicatedCsvVolunteer, parseAndDeduplicateEnrollmentCsv(), ParsedEnrollmentCsv, RawVolunteerRow, unionByContactKeys(), fold(), PostPreferences
+
+### Community 254 - "CommitRequest"
+Cohesion: 0.43
+Nodes (4): CommitRequest, Correction, ReimportTest, Store
+
+### Community 256 - "schedule_shifts"
+Cohesion: 0.23
+Nodes (9): PersonRecord, schedule_shifts(), displace(), fits(), held_shifts(), is_free(), try_fill(), Shift (+1 more)
+
+### Community 265 - "AiRuntimeConfig.kt"
+Cohesion: 0.09
+Nodes (13): AiConfig, AiConfigController, AiConfigDocument, AiConfigStore, AiConfigUpdateRequest, AiConfigView, DynamicAiAvailabilityClient, MemoryAiConfigStore (+5 more)
 
 ### Community 268 - ".load"
-Cohesion: 0.15
-Nodes (9): Change, notFound(), MoveRequest, PlanService, refuse(), required(), PublicationChange, PublicationService (+1 more)
+Cohesion: 0.10
+Nodes (19): Change, notFound(), MoveRequest, refuse(), required(), PublicationView, Candidate, order() (+11 more)
 
-### Community 272 - "RegistrationAutoLoginTest.kt"
-Cohesion: 0.06
-Nodes (6): EventRepository, IntakeDocument, MongoIntakeStore, StoredPerson, FastServicePasswordEncoderTest, IntakeStore
+### Community 269 - "enrollment/Extension.kt"
+Cohesion: 0.24
+Nodes (4): toEnrollmentGql(), toEnrollmentResponseApi(), toEntity(), toGenericPayloadGQL()
+
+### Community 270 - "CheckInComponent"
+Cohesion: 0.13
+Nodes (4): CheckInComponent, errorCode(), isForbidden(), RosterRow
+
+### Community 272 - "MongoIntakeStore"
+Cohesion: 0.27
+Nodes (3): IntakeDocument, MongoIntakeStore, StoredPerson
+
+### Community 273 - "GenericStatusApi"
+Cohesion: 0.27
+Nodes (5): toCreateEnrollmentApi(), CreateEnrollmentApi, GenericStatusApi, NOK, OK
 
 ### Community 274 - "production"
 Cohesion: 0.25
@@ -983,24 +1045,32 @@ Cohesion: 0.25
 Nodes (7): Backlog fixes (this branch), Endpoints, Personal data, Rehearsal result (checked on the Compose stack), Roles per event, Rules, Shift planner API (backend)
 
 ### Community 278 - "Shift"
-Cohesion: 0.19
-Nodes (9): Shift, Assignment, Publication, Source, AUTO, MANUAL, PostPreferences, LiveCoverageTest (+1 more)
+Cohesion: 0.28
+Nodes (4): Shift, PublicationChange, LiveCoverageTest, markOf()
 
-### Community 279 - ".save"
-Cohesion: 0.42
-Nodes (6): bad(), checkedShift(), cleanDay(), ShiftRequest, ShiftResult, ShiftService
+### Community 279 - "healthcheck"
+Cohesion: 0.50
+Nodes (9): healthcheck, healthcheck, interval, retries, start_period, test, timeout, healthcheck (+1 more)
 
-### Community 280 - "shifts.ts"
-Cohesion: 0.05
-Nodes (39): AccessPanelComponent, AccessView, CoordinatorEntry, CoordinatorGrant, LinkEntry, OrganizerConsoleService, OrganizerError, organizerError() (+31 more)
+### Community 280 - "rxjs"
+Cohesion: 0.04
+Nodes (50): CoordinatorAccessState, GrantDialogState, shifts, VolunteerStatusFilter, EnrolledVolunteersService, EnrollmentAttendanceStatus, EnrollmentImportSummary, EnrollmentSource (+42 more)
 
 ### Community 281 - "intake.ts"
 Cohesion: 0.10
-Nodes (15): ShiftWorkflowNavComponent, BLOCKING_SERVER_WARNINGS, CorrectionPayload, Day, Editable, EditableDay, IntakeFilter, Preview (+7 more)
+Nodes (20): ShiftWorkflowNavComponent, AiSuggestion, AiSuggestResponse, BLOCKING_SERVER_WARNINGS, CorrectionPayload, Day, Editable, EditableDay (+12 more)
 
-### Community 282 - "BacklogTest.kt"
-Cohesion: 0.33
-Nodes (3): AccessScopeTest, PublicationChangesTest, StrategyComparisonTest
+### Community 282 - "swap-panel.ts"
+Cohesion: 0.31
+Nodes (6): base, SwapMode, swapStatusLabel(), SwapList, SwapShift, SwapStatus
+
+### Community 284 - "keycloak"
+Cohesion: 0.25
+Nodes (8): condition, backend, build, command, depends_on, ports, volumes, keycloak
+
+### Community 285 - "frontend"
+Cohesion: 0.25
+Nodes (8): context, dockerfile, keycloak, build, depends_on, ports, condition, frontend
 
 ### Community 286 - "CognitiveComplexMethod"
 Cohesion: 0.67
@@ -1010,17 +1080,33 @@ Nodes (3): active, allowedComplexity, CognitiveComplexMethod
 Cohesion: 0.67
 Nodes (3): active, allowedConditions, ComplexCondition
 
-### Community 303 - "Access.kt"
-Cohesion: 0.19
-Nodes (10): AccessView, CoordinatorView, LinkView, Operator, requestedScope(), Role, COORDINATOR, NONE (+2 more)
+### Community 288 - "ImportService.kt"
+Cohesion: 0.17
+Nodes (11): IntakePreview, invalidWindow(), ManualPersonInput, planExists(), sameAvailabilityBasis(), UpdateRosterRequest, Advice, cell() (+3 more)
 
-### Community 304 - ".getUserById"
+### Community 290 - "environment"
+Cohesion: 0.25
+Nodes (8): JAVA_TOOL_OPTIONS, KC_BACKEND_PASSWORD, KC_BACKEND_URL, KC_BACKEND_USER, KC_DB, KC_HEALTH_ENABLED, KC_HOSTNAME, environment
+
+### Community 294 - "authGuard"
+Cohesion: 0.25
+Nodes (8): 1. Conventions that apply to every screen, 2. Item 1: Open the real importer from an event, 4. Item 3: Check in on a phone, Roles and guards, authGuard(), 6. Public schedule, Backend, Frontend
+
+### Community 301 - "services"
 Cohesion: 0.29
-Nodes (3): getById(), updatePassword(), UserAccessTest
+Nodes (7): image, ports, image, volumes, services, mailpit, mongo
 
-### Community 305 - "Availability"
-Cohesion: 0.12
-Nodes (13): Availability, clock(), dayCode(), IntakeShift, mergeWindows(), parseShifts(), Window, invalidWindow() (+5 more)
+### Community 302 - "ai"
+Cohesion: 0.33
+Nodes (6): api-key, base-url, enabled, model, timeout-seconds, ai
+
+### Community 303 - "Access.kt"
+Cohesion: 0.15
+Nodes (11): AccessView, CoordinatorView, Grantee, GrantState, ACCOUNT_NOT_ACTIVE, ACTIVE, NOT_ENROLLED, REGRANT_REQUIRED (+3 more)
+
+### Community 306 - "UndocumentedPublicProperty"
+Cohesion: 0.40
+Nodes (5): UndocumentedPublicProperty, active, excludes, ignoreEnumEntries, searchProtectedProperty
 
 ### Community 308 - "backend"
 Cohesion: 0.20
@@ -1029,14 +1115,6 @@ Nodes (10): env, runs-on, services, timeout-minutes, ION_TEST_URI, backend, imag
 ### Community 309 - "DEMO.md — 5-minute live demo + 3-minute Q&A"
 Cohesion: 0.18
 Nodes (10): Accounts (local realm, from `local/volunteer-realm.json` and the README), Backup plan, in order of preference, Browser tabs, in order, DEMO.md — 5-minute live demo + 3-minute Q&A, Known gaps to avoid on stage, Likely jury questions (short answers), Phone, Pre-demo checklist (+2 more)
-
-### Community 310 - "code"
-Cohesion: 0.20
-Nodes (6): SwapRequest, SwapSettings, ExtrasTest, ShiftEditTest, code(), SwapTest
-
-### Community 313 - "ShiftEmailDeliveryTest.kt"
-Cohesion: 0.09
-Nodes (7): VelocityConfig, EmailLog, EmailStatus, FAILED, SENT, EmailLogRepository, ShiftEmailDeliveryTest
 
 ### Community 314 - "TopLevelPropertyNaming"
 Cohesion: 0.40
@@ -1058,17 +1136,37 @@ Nodes (7): 0:00–0:30 Hook and roles, 0:30–1:30 Import (10 technical points; 
 Cohesion: 0.33
 Nodes (5): Endpoints, Frontend Handoff — Smart Replacement & Live Coverage, Placement, Romanian UI Labels, States & UX
 
-### Community 325 - "UndocumentedPublicClass"
-Cohesion: 0.22
-Nodes (9): UndocumentedPublicClass, active, excludes, ignoreDefaultCompanionObject, searchInInnerClass, searchInInnerInterface, searchInInnerObject, searchInNestedClass (+1 more)
+### Community 325 - "messages"
+Cohesion: 0.67
+Nodes (3): basename, encoding, messages
+
+### Community 327 - "2. Roles and private data"
+Cohesion: 0.67
+Nodes (3): 2. Roles and private data, Backend, Frontend
+
+### Community 328 - "3. Import and availability"
+Cohesion: 0.67
+Nodes (3): 3. Import and availability, Backend, Frontend
+
+### Community 336 - "4. Shifts and assignment"
+Cohesion: 0.67
+Nodes (3): 4. Shifts and assignment, Backend, Frontend
+
+### Community 343 - "5. Phone check-in and hours"
+Cohesion: 0.67
+Nodes (3): 5. Phone check-in and hours, Backend, Frontend
 
 ### Community 347 - "PackageNaming"
 Cohesion: 0.50
 Nodes (4): PackageNaming, active, aliases, packagePattern
 
 ### Community 348 - "People.kt"
-Cohesion: 0.46
+Cohesion: 0.39
 Nodes (7): ReviewFlag, advisoryFlags(), displayName(), normalizeShirtSize(), reviewIssues(), rowFor(), toPerson()
+
+### Community 349 - "app.config.ts"
+Cohesion: 0.06
+Nodes (19): @angular/ssr@^21.2.23, zone.js@^0.16.3, App, appConfig, config, serverConfig, routes, serverRoutes (+11 more)
 
 ### Community 351 - "@graphql-codegen/cli"
 Cohesion: 0.25
@@ -1090,18 +1188,6 @@ Nodes (3): VariableMaxLength, active, maximumVariableNameLength
 Cohesion: 0.67
 Nodes (3): VariableMinLength, active, minimumVariableNameLength
 
-### Community 358 - "OutdatedDocumentation"
-Cohesion: 0.40
-Nodes (5): OutdatedDocumentation, active, allowParamOnConstructorProperties, matchDeclarationsOrder, matchTypeParameters
-
-### Community 360 - "coordinator-events.ts"
-Cohesion: 0.32
-Nodes (3): CoordinatedEvent, CoordinatorEventsComponent, scopeLabel()
-
-### Community 361 - "CreateUserRole"
-Cohesion: 0.29
-Nodes (7): CreateUserRole, Moderator, Ngo, Volunteer, 7.1 Mismatch to fix — account language, 7.2 Service separation and least privilege (P0), 7. Keycloak-to-backend REST contract
-
 ### Community 366 - "on"
 Cohesion: 0.29
 Nodes (7): on, pull_request, push, workflow_dispatch, paths, branches, paths
@@ -1114,37 +1200,33 @@ Nodes (7): with, cache, distribution, if-no-files-found, java-version, name, pat
 Cohesion: 0.33
 Nodes (6): steps, if, name, run, uses, working-directory
 
-### Community 369 - "TooGenericExceptionCaught"
-Cohesion: 0.40
-Nodes (5): TooGenericExceptionCaught, active, allowedExceptionNameRegex, exceptionNames, excludes
+### Community 371 - "Plan"
+Cohesion: 0.14
+Nodes (12): conflict(), CheckInCodes, Assignment, Plan, rosterRow(), durationText(), coveredAbsent(), HoursView (+4 more)
 
 ### Community 372 - "backend-ci.yml"
 Cohesion: 0.40
 Nodes (4): jobs, name, permissions, contents
 
-### Community 373 - "13. Verification plan"
-Cohesion: 0.40
-Nodes (5): 13. Verification plan, Acceptance tests to add/run, Build and smoke checks after implementation, Local baseline — verified 19 December 2026, Troubleshooting
-
 ## Knowledge Gaps
-- **286 isolated node(s):** `E400_001`, `E400_002`, `E400_003`, `E400_004`, `E400_005` (+281 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1783 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **210 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **290 isolated node(s):** `ACTIVE`, `NOT_ENROLLED`, `ACCOUNT_NOT_ACTIVE`, `REGRANT_REQUIRED`, `AUTO` (+285 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1916 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **181 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Principal` connect `Principal` to `Principal`, `EventServiceImpl.kt`, `UserController.kt`, `UserGraphQlController.kt`, `CalendarExport.kt`, `PlanController.kt`, `EnrollmentGraphQlController.kt`, `ReplacementConcurrencyAndMongoTest.kt`, `UserServiceImpl.kt`, `Application.kt`, `IntakeController.kt`, `IssuesExportTest`, `.isolatedMongoRoundTrip`, `TwoFactorServiceImpl`, `PlanHttpTest`, `ReplacementHttpTest`, `CustomJwtConverter`?**
-  _High betweenness centrality (0.056) - this node is a cross-community bridge._
-- **Are the 11 inferred relationships involving `IntakeError` (e.g. with `conflict()` and `.activePreview()`) actually correct?**
-  _`IntakeError` has 11 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `E400_001`, `E400_002`, `E400_003` to the rest of the system?**
-  _286 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Why does `LanguageApi` connect `LanguageApi` to `EventServiceImpl.kt`, `UserController.kt`, `EnrollmentServiceImpl`, `EnrollmentGraphQlController.kt`, `EventFileController.kt`, `RegistrationAutoLoginTest.kt`, `Extensions.kt`, `LanguageApi`, `event/Extension.kt`, `User`, `Keycloak migration report — Volunteer Shift Planner`, `EventFileAccessTest.kt`, `EventFile`, `PublicProfileController.kt`, `ShiftNotifyTest.kt`, `EmailServiceImpl.kt`, `EnrollmentServiceImpl.kt`, `EnrollmentRestController.kt`, `instant`, `EnrollmentRepository`, `ShiftEmailDeliveryTest.kt`?**
+  _High betweenness centrality (0.061) - this node is a cross-community bridge._
+- **Are the 13 inferred relationships involving `IntakeError` (e.g. with `.aiUnavailable()` and `conflict()`) actually correct?**
+  _`IntakeError` has 13 INFERRED edges - model-reasoned connections that need verification._
+- **What connects `ACTIVE`, `NOT_ENROLLED`, `ACCOUNT_NOT_ACTIVE` to the rest of the system?**
+  _290 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `services.private.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.02186563216363957 - nodes in this community are weakly interconnected._
-- **Why does `LanguageApi` connect `LanguageApi` to `EventServiceImpl.kt`, `UserController.kt`, `Principal`, `EnrollmentGraphQlController.kt`, `ReplacementConcurrencyAndMongoTest.kt`, `UserServiceImpl.kt`, `Extensions.kt`, `event/Extension.kt`, `User`, `EmailServiceImpl.kt`, `EventFileAccessTest.kt`, `EventFile`, `RegistrationAutoLoginTest.kt`, `ShiftEmailDeliveryTest.kt`?**
-  _High betweenness centrality (0.049) - this node is a cross-community bridge._
-- **Are the 43 inferred relationships involving `GenerateRequest` (e.g. with `.published()` and `.bothStrategiesComeFromOnePlanAndChangeNothing()`) actually correct?**
-  _`GenerateRequest` has 43 INFERRED edges - model-reasoned connections that need verification._
+  _Cohesion score 0.020794758581398662 - nodes in this community are weakly interconnected._
+- **Why does `Principal` connect `Principal` to `UserGraphQlController.kt`, `LinkRequest`, `PlanController.kt`, `EnrollmentServiceImpl`, `EnrollmentGraphQlController.kt`, `EventTrashController.kt`, `IntakeController.kt`, `ReplacementHarness`, `IssuesExportTest`, `TwoFactorServiceImpl`, `User`, `PublicProfileController.kt`, `EnrollmentServiceImpl.kt`, `EnrollmentRestController.kt`, `UserController.kt`, `instant`, `AiAvailabilityTest.kt`, `EnrollmentFeatureTest`?**
+  _High betweenness centrality (0.046) - this node is a cross-community bridge._
 - **Should `review` be split into smaller, more focused modules?**
-  _Cohesion score 0.10631229235880399 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.12436974789915967 - nodes in this community are weakly interconnected._
+- **Why does `BackendRepository` connect `BackendRepository` to `LoginFormAuthenticatorFactory`, `ResetCredentialsAuthenticatorFactory`, `TwoFactoryAuthenticatorFactory`, `ForgotPasswordAuthenticator.kt`, `ForgotPasswordAuthenticatorFactory`, `VolunteerUserStorageProvider`, `TwoFactoryAuthenticator.kt`, `LoginFormAuthenticator.kt`, `ResetCredentialsAuthenticator.kt`, `VolunteerUserStorageProviderFactory`, `Keycloak migration report — Volunteer Shift Planner`?**
+  _High betweenness centrality (0.044) - this node is a cross-community bridge._
