@@ -151,14 +151,26 @@
   }
 
   @if (roster() && coverage(); as cov) {
-    <section class="coverage-strip" [class.short]="understaffed()" aria-live="polite">
+    @let aboveMax = cov.expectedEffectiveStaffing > cov.maxAllowed || checkedInCount() > cov.maxAllowed;
+    <section class="coverage-strip" [class.short]="missingCheckIns() > 0 || understaffed()" [class.over]="aboveMax" aria-live="polite">
       <div class="coverage-overview-head">
         <span class="coverage-label">{{ 'COORDINATOR.CHECKIN.OVERVIEW_TITLE' | translate }}</span>
+        <strong>{{ 'COORDINATOR.CHECKIN.LIMITS' | translate: { min: cov.minRequired, max: cov.maxAllowed } }}</strong>
       </div>
       <dl class="coverage-grid">
         <div class="coverage-stat">
-          <dt>{{ 'COORDINATOR.CHECKIN.STAT_COVERAGE' | translate }}</dt>
-          <dd>{{ coverageNow() }} / {{ cov.minRequired }}</dd>
+          <dt>{{ 'COORDINATOR.CHECKIN.STAT_CHECKED_IN' | translate }}</dt>
+          <dd>
+            @if (cov.minRequired > 0 && checkedInCount() <= cov.minRequired) {
+              {{ checkedInCount() }} / {{ cov.minRequired }}
+            } @else {
+              {{ checkedInCount() }}
+            }
+          </dd>
+        </div>
+        <div class="coverage-stat">
+          <dt>{{ 'COORDINATOR.CHECKIN.STAT_EXPECTED' | translate }}</dt>
+          <dd>{{ cov.expectedEffectiveStaffing }}</dd>
         </div>
         <div class="coverage-stat">
           <dt>{{ 'COORDINATOR.CHECKIN.STATUS_PRESENT' | translate }}</dt>
@@ -177,6 +189,19 @@
           <dd>{{ pendingArrivalsCount() }}</dd>
         </div>
       </dl>
+      @if (cov.confirmedReplacements > 0) {
+        <span class="replacement-summary">
+          {{ 'COORDINATOR.CHECKIN.STAT_REPLACEMENTS' | translate }}: {{ cov.confirmedReplacements }}
+          @if (cov.replacementsAwaitingCheckIn) {
+            ({{ 'COORDINATOR.CHECKIN.AWAITING_CHECKIN' | translate: { count: cov.replacementsAwaitingCheckIn } }})
+          }
+        </span>
+      }
+      @if (aboveMax) {
+        <strong>{{ 'COORDINATOR.CHECKIN.ABOVE_MAX' | translate: { max: cov.maxAllowed } }}</strong>
+      } @else if (missingCheckIns() > 0) {
+        <strong>{{ 'COORDINATOR.CHECKIN.MISSING_CHECKINS' | translate: { count: missingCheckIns() } }}</strong>
+      }
       @if (understaffed()) {
         <div class="coverage-warn">
           <span>
@@ -346,7 +371,7 @@
                       </p>
                     }
                     @if (coverage(); as cov) {
-                      <p class="panel-note">{{ 'COORDINATOR.REPLACE.COVERAGE' | translate: { now: coverageNow(), min: cov.minRequired } }}</p>
+                      <p class="panel-note">{{ 'COORDINATOR.REPLACE.COVERAGE' | translate: { now: cov.expectedEffectiveStaffing, min: cov.minRequired, max: cov.maxAllowed } }}</p>
                     }
                   </div>
                   <button

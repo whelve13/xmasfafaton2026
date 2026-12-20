@@ -165,15 +165,48 @@ describe('check-in for coordinators', () => {
       remainingReplacementNeed: 0, uncoveredAbsentVolunteers: [],
     };
     await boot(coordinatorCaps, twoAbsent, cov);
-    const stats = Array.from(fixture.nativeElement.querySelectorAll('.coverage-stat')).map((el) =>
-      (el as HTMLElement).textContent?.replace(/\s+/g, ' ').trim(),
+    expect(statValues()).toEqual(['0 / 5', '5', '0', '0', '2', '5']);
+    expect(text()).toContain('COORDINATOR.CHECKIN.STAT_REPLACEMENTS: 2');
+    expect(text()).toContain('COORDINATOR.CHECKIN.AWAITING_CHECKIN:{"count":2}');
+    expect(fixture.nativeElement.querySelector('.coverage-strip.short')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.find-btn')).toBeNull();
+  });
+
+  function statValues() {
+    return Array.from(fixture.nativeElement.querySelectorAll('.coverage-stat dd'), (el) =>
+      (el as HTMLElement).textContent?.trim(),
     );
-    expect(stats[0]).toContain('5 / 5');
-    expect(stats[1]).toContain('0 / 5');
-    expect(stats[2]).toContain('2');
-    expect(stats[3]).toContain('2');
-    expect(stats[3]).toContain('COORDINATOR.CHECKIN.AWAITING_CHECKIN:{"count":2}');
-    expect(stats[4]).toContain('5');
+  }
+
+  it('shows three arrivals and seven expected against a minimum of six', async () => {
+    await boot(coordinatorCaps, twoAbsent, {
+      ...coverage(6, []), originallyAssigned: 10, maxAllowed: 10,
+      presentCount: 3, pendingCount: 4, absentCount: 3, expectedEffectiveStaffing: 7,
+    });
+    expect(statValues()).toEqual(['3 / 6', '7', '3', '0', '3', '4']);
+    expect(text()).toContain('CHECKIN.LIMITS:{"min":6,"max":10}');
+    expect(text()).toContain('CHECKIN.MISSING_CHECKINS:{"count":3}');
+    expect(text()).not.toContain('7 / 6');
+    expect(fixture.nativeElement.querySelector('.coverage-strip.short')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.coverage-strip.over, .find-btn')).toBeNull();
+  });
+
+  it('counts late arrivals and treats the exact maximum as valid', async () => {
+    await boot(organizerCaps, twoAbsent, {
+      ...coverage(6, []), originallyAssigned: 7, maxAllowed: 7,
+      presentCount: 6, lateCount: 1, expectedEffectiveStaffing: 7,
+    });
+    expect(statValues()[0]).toBe('7');
+    expect(fixture.nativeElement.querySelector('.coverage-strip.short, .coverage-strip.over')).toBeNull();
+  });
+
+  it('flags an estimate above the maximum without hiding the actual count', async () => {
+    await boot(coordinatorCaps, twoAbsent, {
+      ...coverage(6, []), pendingCount: 1, expectedEffectiveStaffing: 7,
+    });
+    expect(statValues().slice(0, 2)).toEqual(['6 / 6', '7']);
+    expect(fixture.nativeElement.querySelector('.coverage-strip.over')).not.toBeNull();
+    expect(text()).toContain('CHECKIN.ABOVE_MAX:{"max":6}');
   });
 
   it('uses singular wording when one volunteer is missing and one absence is uncovered', async () => {

@@ -598,13 +598,22 @@
   border: 1px solid var(--color-success-border, #a7f3d0);
   background: var(--cl-success-soft, #ecfdf5);
 
-  &.short {
+  &.over {
+    background: #fef2f2;
+    border-color: #fca5a5;
+    color: #991b1b;
+  }
+
+  &.short:not(.over) {
     border-color: var(--color-warning-border, #fcd34d);
     background: var(--cl-warning-soft, #fffbeb);
   }
 }
 
 .coverage-overview-head {
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  font-size: 0.88rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -612,12 +621,13 @@
 
 .coverage-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.45rem;
   margin: 0;
 }
 
 .coverage-stat {
+  overflow-wrap: anywhere;
   background: rgba(255, 255, 255, 0.88);
   border: 1px solid var(--border-color, #e0e0e1);
   border-radius: 8px;
