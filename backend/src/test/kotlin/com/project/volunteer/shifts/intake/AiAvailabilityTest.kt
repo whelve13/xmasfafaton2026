@@ -44,11 +44,19 @@ class AiAvailabilityTest {
         val bounds = mapOf("SAT" to Window("SAT", "08:00", "20:00"), "SUN" to Window("SUN", "08:00", "23:00"))
         val dayless = applyAiGuardrails(
             "dimineața",
-            AiPhraseOutput(1, "OK", listOf(Window("SAT", "08:00", "12:00")), "guessed"),
+            AiPhraseOutput(1, "INFERRED_REVIEW", listOf(Window("SAT", "08:00", "12:00")), "morning"),
             bounds
         )
-        assertEquals("AMBIGUOUS_REVIEW", dayless.status)
-        assertEquals(emptyList(), dayless.windows)
+        assertEquals("INFERRED_REVIEW", dayless.status)
+        assertEquals(listOf(Window("SAT", "08:00", "12:00"), Window("SUN", "08:00", "12:00")), dayless.windows)
+
+        val friday = applyAiGuardrails(
+            "vineri seara",
+            AiPhraseOutput(4, "OK", listOf(Window("SAT", "16:00", "20:00")), "guessed"),
+            bounds
+        )
+        assertEquals("AMBIGUOUS_REVIEW", friday.status)
+        assertEquals(emptyList(), friday.windows)
 
         val negated = applyAiGuardrails(
             "nu pot duminică",
@@ -193,7 +201,8 @@ class AiAvailabilityTest {
             person("p1", "de la 10 la 14 sâmbătă"),
             person("p2", "nu pot sâmbătă"),
             person("p3", "vineri seara"),
-            person("p4", "dimineața")
+            person("p4", "dimineața"),
+            person("p5", "după ora 14")
         )
         val response = suggestForPreview(people, shifts, client)
         val byId = response.suggestions.associateBy { it.personId }
@@ -203,7 +212,15 @@ class AiAvailabilityTest {
         assertEquals(listOf(Window("SUN", "08:00", "23:00")), byId.getValue("p2").windows)
         assertEquals("AMBIGUOUS_REVIEW", byId.getValue("p3").status)
         assertEquals(emptyList(), byId.getValue("p3").windows)
-        assertEquals("AMBIGUOUS_REVIEW", byId.getValue("p4").status)
-        assertEquals(emptyList(), byId.getValue("p4").windows)
+        assertEquals("INFERRED_REVIEW", byId.getValue("p4").status)
+        assertEquals(
+            listOf(Window("SAT", "08:00", "12:00"), Window("SUN", "08:00", "12:00")),
+            byId.getValue("p4").windows
+        )
+        assertEquals("INFERRED_REVIEW", byId.getValue("p5").status)
+        assertEquals(
+            listOf(Window("SAT", "14:00", "20:00"), Window("SUN", "14:00", "23:00")),
+            byId.getValue("p5").windows
+        )
     }
 }

@@ -669,7 +669,7 @@ export class IntakePage implements OnInit {
           );
           this.aiBusy.set(false);
           this.aiMessage.set(
-            `AI (${res.model}) a analizat ${res.analyzedCount} voluntari: ${applied} intervale sugerate, ${clarify} necesită clarificare.`,
+            `AI a analizat ${res.analyzedCount} voluntari: ${applied} intervale sugerate, ${clarify} necesită clarificare.`,
           );
         },
         error: (e) => {

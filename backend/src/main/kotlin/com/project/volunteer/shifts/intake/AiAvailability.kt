@@ -38,6 +38,12 @@ private val explicitDayRegex = Regex(
     RegexOption.IGNORE_CASE
 )
 
+private val nonEventDayRegex = Regex(
+    """\b(luni|marti|miercuri|joi|vineri|monday|tuesday|wednesday|thursday|friday|""" +
+        """понедельник|вторник|среда|среду|четверг|пятница|пятницу)\b""",
+    RegexOption.IGNORE_CASE
+)
+
 private val negateSunRegex = Regex(
     """(?:nu pot|nu sunt disponibil|not|cannot|can'?t)(?: in)? (?:duminica|dum|sunday|sun)\.?"""
 )
@@ -70,10 +76,15 @@ internal fun applyAiGuardrails(
         else -> {
             val clamped = clampAiWindows(output.windows, bounds)
             when {
-                clamped.isNotEmpty() && !explicitDayRegex.containsMatchIn(folded) -> output.copy(
+                nonEventDayRegex.containsMatchIn(folded) && !explicitDayRegex.containsMatchIn(folded) -> output.copy(
                     status = "AMBIGUOUS_REVIEW",
                     windows = emptyList(),
-                    reason = "Lipsește ziua (sâmbătă sau duminică); necesită clarificare."
+                    reason = "Ziua menționată nu este în zilele evenimentului (sâmbătă/duminică)."
+                )
+                clamped.isNotEmpty() && !explicitDayRegex.containsMatchIn(folded) -> output.copy(
+                    status = "INFERRED_REVIEW",
+                    windows = expandDaylessWindows(clamped, bounds),
+                    reason = "Ziua lipsește; interval sugerat de AI — confirmați cu voluntarul."
                 )
                 else -> {
                     val status = when {
@@ -86,6 +97,18 @@ internal fun applyAiGuardrails(
             }
         }
     }
+}
+
+private fun expandDaylessWindows(clamped: List<Window>, bounds: Map<String, Window>): List<Window> {
+    if (clamped.map { it.day }.distinct().size > 1) return clamped
+    val expanded = bounds.entries.flatMap { (day, limit) ->
+        clamped.mapNotNull { w ->
+            val start = maxOf(w.start, limit.start)
+            val end = minOf(w.end, limit.end)
+            Window(day, start, end).takeIf { start < end }
+        }
+    }
+    return mergeWindows(expanded)
 }
 
 internal fun clampAiWindows(windows: List<Window>, bounds: Map<String, Window>): List<Window> {
@@ -113,7 +136,12 @@ internal fun suggestForPreview(
 ): AiSuggestResponse {
     val bounds = shiftBounds(shifts)
     val candidates = people.filter {
-        it.availability.isNotBlank() && (it.windows.isEmpty() || WARN_INFERRED_DAY in it.warnings)
+        it.availability.isNotBlank() && (
+            it.windows.isEmpty() ||
+                WARN_INFERRED_DAY in it.warnings ||
+                WARN_NO_WHOLE_SHIFT in it.warnings ||
+                scheduleRelevantNote(it.notes).isNotEmpty()
+            )
     }
     if (candidates.isEmpty()) {
         return AiSuggestResponse(emptyList(), 0, client.modelName)
@@ -259,18 +287,23 @@ class HttpAiAvailabilityClient(
 You parse Romanian/English/Russian volunteer availability into SAT/SUN HH:MM-HH:MM windows.
 Event bounds: SAT=$satStr, SUN=$sunStr.
 Rules:
-- morning/dimineata/утро = day_start to 12:00; afternoon/dupa-amiaza/dupa pranz = 12:00 to 16:00; evening/seara = 16:00 to day_end; all day/toata ziua = day_start to day_end.
+- morning/dimineata/утро = day_start to 12:00; afternoon/dupa-amiaza/dupa pranz = 12:00 to 16:00.
+- evening/seara = 16:00 to day_end; all day/toata ziua = day_start to day_end.
 - ambele zile/weekend/oricand = both SAT and SUN full bounds (only existing event days).
 - doar sambata = SAT only; doar duminica = SUN only.
-- nu pot sambata -> status="INFERRED_REVIEW", SUN full bounds. nu pot duminica -> status="INFERRED_REVIEW", SAT full bounds.
-- Missing day (e.g. "dimineata", "dupa ora 14"), wrong day ("vineri seara"), or unclear ("depinde", "when free") -> status="AMBIGUOUS_REVIEW", windows=[].
+- nu pot sambata -> status="INFERRED_REVIEW", SUN full bounds.
+- nu pot duminica -> status="INFERRED_REVIEW", SAT full bounds.
+- Missing day WITH hours/period (e.g. "dimineata", "dupa ora 14"):
+  suggest status="INFERRED_REVIEW" with those hours on BOTH SAT and SUN (clamped to bounds).
+- Wrong day ("vineri seara") or undecided ("depinde", "inca nu stiu"): status="AMBIGUOUS_REVIEW", windows=[].
 Examples:
 - "de la 10 la 14 sâmbătă" -> status="OK", SAT 10:00-14:00
-- "duminică seara" -> status="OK", SUN 16:00-$sunEnd
-- "oricând" -> status="OK", SAT $satStart-$satEnd and SUN $satStart-$sunEnd (use $sunStart-$sunEnd for SUN)
+- "dimineața" -> status="INFERRED_REVIEW", SAT $satStart-12:00 and SUN $sunStart-12:00
+- "după ora 14" -> status="INFERRED_REVIEW", SAT 14:00-$satEnd and SUN 14:00-$sunEnd
 - "nu pot sâmbătă" -> status="INFERRED_REVIEW", SUN $sunStart-$sunEnd
 - "vineri seara" -> status="AMBIGUOUS_REVIEW", windows=[]
-Return JSON {"items":[{"id":int,"status":"OK"|"INFERRED_REVIEW"|"AMBIGUOUS_REVIEW","windows":[{"day":"SAT"|"SUN","start":"HH:MM","end":"HH:MM"}],"reason":"short Romanian explanation"}]}."""
+Return JSON {"items":[{"id":int,"status":"OK"|"INFERRED_REVIEW"|"AMBIGUOUS_REVIEW",
+"windows":[{"day":"SAT"|"SUN","start":"HH:MM","end":"HH:MM"}],"reason":"short Romanian explanation"}]}."""
     }
 
     private fun responseSchema(): Map<String, Any> = mapOf(
