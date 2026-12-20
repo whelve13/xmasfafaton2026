@@ -65,7 +65,7 @@
   },
   "CALENDAR_PAGE": {
     "TITLE": "Calendarul meu de evenimente",
-    "SUBTITLE": "Toate evenimentele la care ești înscris și turele tale asignate, afișate direct pe calendar.",
+    "SUBTITLE": "Toate evenimentele la care participi, turele tale asignate și evenimentele coordonate, într-un singur calendar.",
     "EXPORT_ALL_ICS": "Exportă turele (.ics)",
     "PREPARING_ICS": "Se pregătește…",
     "REFRESH": "Reîmprospătează",
@@ -83,9 +83,18 @@
     "NO_EVENTS_DAY": "Nu există evenimente sau ture planificate în această zi.",
     "CHECKIN_CODE": "Cod check-in",
     "ADD_ICS": "Adaugă (.ics)",
-    "OPEN_EVENT": "Deschide",
+    "OPEN_EVENT": "Vezi evenimentul",
+    "VIEW_EVENT": "Vezi evenimentul",
+    "OPEN_CHECK_IN": "Deschide check-in",
+    "MY_SHIFTS": "Turele mele",
+    "MANAGE_SHIFTS": "Gestionează ture",
+    "CATEGORY": "Categorie",
+    "DATE": "Data",
+    "LOCATION": "Locație",
     "UPCOMING_TITLE": "Urmează",
     "UNSCHEDULED_TITLE": "Fără dată setată",
+    "FALLBACK_EVENT_TITLE": "Eveniment de voluntariat",
+    "FALLBACK_COORDINATED_TITLE": "Eveniment coordonat",
     "FILTERS": {
       "ALL": "Toate",
       "ENROLLED": "Înscrieri",
@@ -94,13 +103,60 @@
       "ORGANIZED": "Organizare"
     },
     "KINDS": {
-      "ENROLLED": "Eveniment înscris",
+      "ENROLLED": "Voluntar înscris",
       "SHIFT": "Tură asignată",
-      "COORDINATED": "Coordonare",
-      "ORGANIZED": "Organizare"
+      "COORDINATED": "Coordonator",
+      "ORGANIZED": "Organizator"
+    },
+    "ROLES": {
+      "ENROLLED": "Voluntar înscris",
+      "SHIFT": "Tură asignată",
+      "COORDINATOR": "Coordonator",
+      "ORGANIZED": "Organizator"
+    },
+    "SCOPE": {
+      "ALL_SHIFTS": "Coordonezi toate turele.",
+      "ONE_SHIFT": "Coordonezi o tură.",
+      "MANY_SHIFTS": "Coordonezi {count} ture.",
+      "NO_SHIFTS": "Nicio tură autorizată.",
+      "SHORT_ALL": "Toate turele",
+      "SHORT_ONE": "1 tură",
+      "SHORT_MANY": "{count} ture",
+      "SHORT_NONE": "Fără ture"
+    },
+    "SCHEDULE": {
+      "INVALID_END_DATE": "Ora de încheiere nu este validă — verifică detaliile evenimentului."
+    },
+    "COORD_INFO": {
+      "NEXT_SHIFT": "Următoarea tură",
+      "PLANNED_COVERAGE": "Acoperire planificată",
+      "CONFIRMED_ATTENDANCE": "Prezență confirmată",
+      "MISSING_ONE": "Mai este necesar un voluntar.",
+      "MISSING_MANY": "Mai sunt necesari {count} voluntari.",
+      "ALL_COVERED": "Toate turele autorizate sunt acoperite."
+    },
+    "STATUSES": {
+      "ENROLLED": "Înscris",
+      "CONFIRMED": "Confirmat",
+      "CANCELLED": "Anulat",
+      "PENDING": "În așteptare",
+      "PRESENT": "Prezent",
+      "LATE": "Întârziat",
+      "ABSENT": "Absent",
+      "PUBLISHED": "Publicat",
+      "PENDING_APPROVAL": "În așteptarea aprobării",
+      "IN_PROGRESS": "În desfășurare",
+      "COMPLETED": "Finalizat",
+      "REJECTED": "Respins",
+      "DRAFT": "Ciornă"
     },
     "ERRORS": {
-      "LOAD_FAILED": "Nu s-a putut încărca calendarul tău. Te rugăm să încerci din nou."
+      "PARTIAL": "O parte din calendar nu s-a încărcat. Reîncearcă pentru a vedea toate datele.",
+      "LOAD_FAILED": "Nu s-a putut încărca calendarul tău. Te rugăm să încerci din nou.",
+      "ICS_EMPTY": "Fișierul calendar a fost gol. Te rugăm să încerci din nou.",
+      "ICS_MISSING_DATE": "Acest eveniment nu are o dată de început setată pentru exportul calendar.",
+      "ICS_NO_SHIFTS": "Nu au fost găsite ture programate pentru export.",
+      "ICS_FAILED": "Nu s-a putut descărca fișierul calendar. Te rugăm să încerci din nou."
     }
   },
   "SHIFT_UI": {

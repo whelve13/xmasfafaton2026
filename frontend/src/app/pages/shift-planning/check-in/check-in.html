@@ -19,20 +19,22 @@
         <p class="page-subtitle">{{ 'COORDINATOR.CHECKIN.SUBTITLE' | translate }}</p>
       </div>
       <div class="header-right-tools">
-        <div class="hours-pill" aria-live="polite">
-          <span class="hours-label">{{ 'COORDINATOR.CHECKIN.SHIFT_HOURS' | translate }}</span>
+        <span class="hours-inline" aria-live="polite">
+          <span class="hours-label">{{ 'COORDINATOR.CHECKIN.SHIFT_HOURS' | translate }}:</span>
           <strong class="hours-value">{{ shiftTotalLabel() }}</strong>
           @if (eventHours(); as eh) {
-            <span class="hours-event-total">{{ 'COORDINATOR.CHECKIN.EVENT_TOTAL' | translate: { total: eh.totalLabel } }}</span>
+            <span class="hours-event-total">({{ 'COORDINATOR.CHECKIN.EVENT_TOTAL' | translate: { total: eh.totalLabel } }})</span>
           }
-        </div>
+        </span>
         @if (capabilities()?.scanCodes !== false) {
-          <button type="button" class="scan-btn" (click)="toggleScanner()" [attr.aria-expanded]="scannerOpen()">
+          <span class="tool-sep" aria-hidden="true">|</span>
+          <button type="button" class="inline-text-action" (click)="toggleScanner()" [attr.aria-expanded]="scannerOpen()">
             {{ (scannerOpen() ? 'COORDINATOR.CHECKIN.CLOSE_SCANNER' : 'COORDINATOR.CHECKIN.SCAN_QR') | translate }}
           </button>
         }
         @if (capabilities()?.exportHours) {
-          <button type="button" class="export-csv-btn" (click)="downloadHoursCsv()">
+          <span class="tool-sep" aria-hidden="true">|</span>
+          <button type="button" class="inline-text-action" (click)="downloadHoursCsv()">
             {{ 'COORDINATOR.CHECKIN.EXPORT_CSV' | translate }}
           </button>
         }
@@ -216,49 +218,51 @@
               </div>
             </div>
 
-            @if (row.status !== 'PENDING') {
-              <button
-                type="button"
-                class="reset-btn"
-                [disabled]="isSaving(row.personId)"
-                (click)="markStatus(row, 'PENDING')"
-                [title]="'COORDINATOR.CHECKIN.RESET_TITLE' | translate"
-              >
-                {{ 'COORDINATOR.CHECKIN.RESET' | translate }}
-              </button>
-            }
-          </div>
+            <div class="row-actions">
+              <div class="action-grid">
+                <button
+                  type="button"
+                  class="action-btn btn-present"
+                  [class.selected]="row.status === 'PRESENT'"
+                  [disabled]="isSaving(row.personId)"
+                  (click)="markStatus(row, 'PRESENT')"
+                >
+                  {{ 'COORDINATOR.CHECKIN.STATUS_PRESENT' | translate }}
+                </button>
 
-          <div class="action-grid">
-            <button
-              type="button"
-              class="action-btn btn-present"
-              [class.selected]="row.status === 'PRESENT'"
-              [disabled]="isSaving(row.personId)"
-              (click)="markStatus(row, 'PRESENT')"
-            >
-              {{ 'COORDINATOR.CHECKIN.STATUS_PRESENT' | translate }}
-            </button>
+                <button
+                  type="button"
+                  class="action-btn btn-late"
+                  [class.selected]="row.status === 'LATE' || latePickerPersonId() === row.personId"
+                  [disabled]="isSaving(row.personId)"
+                  (click)="openLatePicker(row)"
+                >
+                  {{ 'COORDINATOR.CHECKIN.STATUS_LATE' | translate }}
+                </button>
 
-            <button
-              type="button"
-              class="action-btn btn-late"
-              [class.selected]="row.status === 'LATE' || latePickerPersonId() === row.personId"
-              [disabled]="isSaving(row.personId)"
-              (click)="openLatePicker(row)"
-            >
-              {{ 'COORDINATOR.CHECKIN.STATUS_LATE' | translate }}
-            </button>
+                <button
+                  type="button"
+                  class="action-btn btn-absent"
+                  [class.selected]="row.status === 'ABSENT'"
+                  [disabled]="isSaving(row.personId)"
+                  (click)="markStatus(row, 'ABSENT')"
+                >
+                  {{ 'COORDINATOR.CHECKIN.STATUS_ABSENT' | translate }}
+                </button>
+              </div>
 
-            <button
-              type="button"
-              class="action-btn btn-absent"
-              [class.selected]="row.status === 'ABSENT'"
-              [disabled]="isSaving(row.personId)"
-              (click)="markStatus(row, 'ABSENT')"
-            >
-              {{ 'COORDINATOR.CHECKIN.STATUS_ABSENT' | translate }}
-            </button>
+              @if (row.status !== 'PENDING') {
+                <button
+                  type="button"
+                  class="reset-btn"
+                  [disabled]="isSaving(row.personId)"
+                  (click)="markStatus(row, 'PENDING')"
+                  [title]="'COORDINATOR.CHECKIN.RESET_TITLE' | translate"
+                >
+                  {{ 'COORDINATOR.CHECKIN.RESET' | translate }}
+                </button>
+              }
+            </div>
           </div>
 
           @if (latePickerPersonId() === row.personId) {

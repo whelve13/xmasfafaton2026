@@ -65,7 +65,7 @@
   },
   "CALENDAR_PAGE": {
     "TITLE": "My Event Calendar",
-    "SUBTITLE": "All events you enrolled in and shifts assigned to you, framed on one calendar.",
+    "SUBTITLE": "All events you attend, your assigned shifts, and events you coordinate, in one calendar.",
     "EXPORT_ALL_ICS": "Export shifts (.ics)",
     "PREPARING_ICS": "Preparing…",
     "REFRESH": "Refresh",
@@ -83,9 +83,18 @@
     "NO_EVENTS_DAY": "No events or shifts scheduled for this day.",
     "CHECKIN_CODE": "Check-in code",
     "ADD_ICS": "Add (.ics)",
-    "OPEN_EVENT": "Open",
+    "OPEN_EVENT": "View event",
+    "VIEW_EVENT": "View event",
+    "OPEN_CHECK_IN": "Open check-in",
+    "MY_SHIFTS": "My shifts",
+    "MANAGE_SHIFTS": "Manage shifts",
+    "CATEGORY": "Category",
+    "DATE": "Date",
+    "LOCATION": "Location",
     "UPCOMING_TITLE": "Upcoming",
     "UNSCHEDULED_TITLE": "Missing event date",
+    "FALLBACK_EVENT_TITLE": "Volunteer event",
+    "FALLBACK_COORDINATED_TITLE": "Coordinated event",
     "FILTERS": {
       "ALL": "All",
       "ENROLLED": "Enrolled",
@@ -94,13 +103,60 @@
       "ORGANIZED": "Organizing"
     },
     "KINDS": {
-      "ENROLLED": "Enrolled event",
+      "ENROLLED": "Enrolled volunteer",
       "SHIFT": "Assigned shift",
-      "COORDINATED": "Coordinating",
-      "ORGANIZED": "Organizing"
+      "COORDINATED": "Coordinator",
+      "ORGANIZED": "Organizer"
+    },
+    "ROLES": {
+      "ENROLLED": "Enrolled volunteer",
+      "SHIFT": "Assigned shift",
+      "COORDINATOR": "Coordinator",
+      "ORGANIZED": "Organizer"
+    },
+    "SCOPE": {
+      "ALL_SHIFTS": "You coordinate all shifts.",
+      "ONE_SHIFT": "You coordinate 1 shift.",
+      "MANY_SHIFTS": "You coordinate {count} shifts.",
+      "NO_SHIFTS": "No authorized shifts.",
+      "SHORT_ALL": "All shifts",
+      "SHORT_ONE": "1 shift",
+      "SHORT_MANY": "{count} shifts",
+      "SHORT_NONE": "No shifts"
+    },
+    "SCHEDULE": {
+      "INVALID_END_DATE": "The end time is invalid — please check the event details."
+    },
+    "COORD_INFO": {
+      "NEXT_SHIFT": "Next shift",
+      "PLANNED_COVERAGE": "Planned coverage",
+      "CONFIRMED_ATTENDANCE": "Confirmed attendance",
+      "MISSING_ONE": "1 more volunteer is needed.",
+      "MISSING_MANY": "{count} more volunteers are needed.",
+      "ALL_COVERED": "All authorized shifts are covered."
+    },
+    "STATUSES": {
+      "ENROLLED": "Enrolled",
+      "CONFIRMED": "Confirmed",
+      "CANCELLED": "Cancelled",
+      "PENDING": "Pending",
+      "PRESENT": "Present",
+      "LATE": "Late",
+      "ABSENT": "Absent",
+      "PUBLISHED": "Published",
+      "PENDING_APPROVAL": "Pending approval",
+      "IN_PROGRESS": "In progress",
+      "COMPLETED": "Completed",
+      "REJECTED": "Rejected",
+      "DRAFT": "Draft"
     },
     "ERRORS": {
-      "LOAD_FAILED": "Could not load your event calendar. Please try again."
+      "PARTIAL": "Some calendar data could not be loaded. Retry to see all entries.",
+      "LOAD_FAILED": "Could not load your event calendar. Please try again.",
+      "ICS_EMPTY": "The calendar file was empty. Please try again.",
+      "ICS_MISSING_DATE": "This event is missing a start date for calendar export.",
+      "ICS_NO_SHIFTS": "No scheduled shifts were found to export.",
+      "ICS_FAILED": "Could not download the calendar file. Please try again."
     }
   },
   "SHIFT_UI": {
