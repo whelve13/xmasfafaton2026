@@ -6,6 +6,12 @@ import { MatIconModule } from '@angular/material/icon';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { QrCodeComponent } from '../../../common/components/qr-code/qr-code';
+import { TranslatePipe } from '../../../common/pipes/translate-pipe';
+import { TranslationService } from '../../../service/translation.service';
+import {
+  CoordinatedEvent,
+  CoordinatorEventsComponent,
+} from '../coordinator-events/coordinator-events';
 import { SwapItem, SwapsService } from './swaps.service';
 
 export interface VolunteerShiftInfo {
@@ -49,7 +55,14 @@ function formatTotalMinutes(totalMinutes: number): string {
 @Component({
   selector: 'app-my-shifts',
   standalone: true,
-  imports: [CommonModule, RouterLink, MatIconModule, QrCodeComponent],
+  imports: [
+    CommonModule,
+    RouterLink,
+    MatIconModule,
+    QrCodeComponent,
+    TranslatePipe,
+    CoordinatorEventsComponent,
+  ],
   templateUrl: './my-shifts.html',
   styleUrl: './my-shifts.scss',
 })
@@ -57,6 +70,7 @@ export class MyShiftsComponent implements OnInit {
   private readonly http = inject(HttpClient);
   private readonly platformId = inject(PLATFORM_ID);
   private readonly swapsApi = inject(SwapsService);
+  private readonly i18n = inject(TranslationService);
 
   readonly loading = signal<boolean>(true);
   readonly errorMessage = signal<string | null>(null);
@@ -66,6 +80,9 @@ export class MyShiftsComponent implements OnInit {
   readonly swapRequiresApproval = signal<Record<string, boolean>>({});
   readonly swapBusy = signal<string | null>(null);
   readonly swapMessage = signal<string | null>(null);
+  /** Events this person coordinates; the tabs appear only when there is at least one. */
+  readonly coordinated = signal<CoordinatedEvent[]>([]);
+  readonly tab = signal<'personal' | 'coordinating'>('personal');
 
   readonly totalEvents = computed(() => this.events().length);
   readonly totalShifts = computed(() =>
@@ -80,6 +97,19 @@ export class MyShiftsComponent implements OnInit {
 
   ngOnInit(): void {
     void this.loadMyShifts();
+    void this.loadCoordinated();
+  }
+
+  /** Optional: a failure here leaves the personal view as it was, without tabs. */
+  async loadCoordinated(): Promise<void> {
+    try {
+      const data = await firstValueFrom(
+        this.http.get<CoordinatedEvent[]>(`${environment.apiUrl}/v1/shifts/coordinated`)
+      );
+      this.coordinated.set(data ?? []);
+    } catch {
+      this.coordinated.set([]);
+    }
   }
 
   async loadMyShifts(): Promise<void> {
@@ -92,7 +122,7 @@ export class MyShiftsComponent implements OnInit {
       this.events.set(data ?? []);
       await this.loadSwaps();
     } catch {
-      this.errorMessage.set('Could not load your assigned shifts right now. Please try again.');
+      this.errorMessage.set(this.i18n.translate('COORDINATOR.MY_SHIFTS.ERR_LOAD'));
     } finally {
       this.loading.set(false);
     }
@@ -146,7 +176,7 @@ export class MyShiftsComponent implements OnInit {
       await this.loadMyShifts();
     } catch (error) {
       const body = (error as { error?: { message?: string } })?.error;
-      this.swapMessage.set(body?.message ?? 'That swap could not be completed. Please refresh and try again.');
+      this.swapMessage.set(body?.message ?? this.i18n.translate('COORDINATOR.MY_SHIFTS.SWAP_ERR'));
       await this.loadSwaps();
     } finally {
       this.swapBusy.set(null);
@@ -157,7 +187,7 @@ export class MyShiftsComponent implements OnInit {
     return this.runSwap(
       `offer:${shiftId}`,
       () => firstValueFrom(this.swapsApi.offer(eventId, shiftId)),
-      'Your seat is offered. It stays yours until someone takes it.'
+      this.i18n.translate('COORDINATOR.MY_SHIFTS.SWAP_OFFERED')
     );
   }
 
@@ -165,7 +195,7 @@ export class MyShiftsComponent implements OnInit {
     return this.runSwap(
       `cancel:${swapId}`,
       () => firstValueFrom(this.swapsApi.cancel(eventId, swapId)),
-      'Offer withdrawn.'
+      this.i18n.translate('COORDINATOR.MY_SHIFTS.SWAP_WITHDRAWN')
     );
   }
 
@@ -174,28 +204,39 @@ export class MyShiftsComponent implements OnInit {
     return this.runSwap(
       `take:${swap.id}`,
       () => firstValueFrom(this.swapsApi.take(eventId, swap.id)),
-      approval ? 'Requested. A coordinator still has to approve it.' : 'The shift is yours now.'
+      this.i18n.translate(
+        approval ? 'COORDINATOR.MY_SHIFTS.SWAP_CLAIMED' : 'COORDINATOR.MY_SHIFTS.SWAP_TAKEN'
+      )
+    );
+  }
+
+  shiftCountLabel(count: number): string {
+    return this.i18n.translate(
+      count === 1 ? 'COORDINATOR.MY_SHIFTS.SHIFT_COUNT_ONE' : 'COORDINATOR.MY_SHIFTS.SHIFT_COUNT_OTHER',
+      { count }
     );
   }
 
   formatDay(day: string): string {
-    const clean = day.trim();
+    const clean = day.trim().toUpperCase();
     if (!clean) {
       return '';
     }
-    return clean.charAt(0).toUpperCase() + clean.slice(1).toLowerCase();
+    const key = `COORDINATOR.DAY.${clean}`;
+    const label = this.i18n.translate(key);
+    return label === key ? clean.charAt(0) + clean.slice(1).toLowerCase() : label;
   }
 
   statusLabel(status: string): string {
     switch (status.toUpperCase()) {
       case 'PRESENT':
-        return 'Present';
+        return this.i18n.translate('COORDINATOR.MY_SHIFTS.STATUS_PRESENT');
       case 'LATE':
-        return 'Late';
+        return this.i18n.translate('COORDINATOR.MY_SHIFTS.STATUS_LATE');
       case 'ABSENT':
-        return 'Absent';
+        return this.i18n.translate('COORDINATOR.MY_SHIFTS.STATUS_ABSENT');
       default:
-        return 'Scheduled';
+        return this.i18n.translate('COORDINATOR.MY_SHIFTS.STATUS_SCHEDULED');
     }
   }
 

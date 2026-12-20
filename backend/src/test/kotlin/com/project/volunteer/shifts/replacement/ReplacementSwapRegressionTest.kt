@@ -2,7 +2,6 @@ package com.project.volunteer.shifts.replacement
 
 import com.project.volunteer.shifts.intake.IntakeError
 import com.project.volunteer.shifts.planner.Assignment
-import com.project.volunteer.shifts.planner.Coordinator
 import com.project.volunteer.shifts.planner.LinkRequest
 import com.project.volunteer.shifts.planner.MarkRequest
 import com.project.volunteer.shifts.planner.PlanState
@@ -28,7 +27,7 @@ class ReplacementSwapRegressionTest {
                 markOf("S1", h.maria.personId, Status.PRESENT),
                 markOf("S1", h.alex.personId, Status.ABSENT)
             ),
-            coordinators = listOf(Coordinator("coord", listOf("S1")))
+            coordinators = listOf(coordinatorGrant("S1"))
         )
         h.planStore.save(h.eventId, 0, h.intake.read(h.eventId).revision, state)
         return h.planStore.read(h.eventId)
@@ -82,7 +81,7 @@ class ReplacementSwapRegressionTest {
             version = 0,
             assignments = people.map { Assignment("S2", it) },
             attendance = marks,
-            coordinators = listOf(Coordinator("coord", listOf("S2"))),
+            coordinators = listOf(coordinatorGrant("S2")),
             replacements = replacements
         )
         h.planStore.save(h.eventId, 0, h.intake.read(h.eventId).revision, state)

@@ -1063,16 +1063,55 @@
 
       .non-volunteer-hint {
         display: inline-flex;
-        align-items: center;
-        gap: 6px;
+        align-items: flex-start;
+        gap: 8px;
         font-size: 0.85rem;
+        line-height: 1.4;
         color: var(--color-medium-grey);
-        padding: 8px 12px;
+        padding: 6px 10px;
+        max-width: 320px;
 
         mat-icon {
           font-size: 18px;
           width: 18px;
           height: 18px;
+          flex-shrink: 0;
+          margin-top: 2px;
+          color: var(--color-blue, #0067cc);
+        }
+      }
+
+      .modal-force-remove-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        height: 42px;
+        padding: 0 18px;
+        border-radius: 10px;
+        border: 1px solid var(--color-danger-border, #fecaca);
+        background-color: var(--color-danger-soft, #fef2f2);
+        color: var(--color-danger, #dc2626);
+        font-size: 0.88rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+
+        mat-icon {
+          font-size: 18px;
+          width: 18px;
+          height: 18px;
+          flex-shrink: 0;
+        }
+
+        &:hover:not(:disabled) {
+          background-color: var(--color-danger, #dc2626);
+          border-color: var(--color-danger, #dc2626);
+          color: #ffffff;
+        }
+
+        &:disabled {
+          opacity: 0.65;
+          cursor: not-allowed;
         }
       }
 
@@ -1153,4 +1192,121 @@
 @keyframes slideUp {
   from { opacity: 0; transform: translateY(20px) scale(0.98); }
   to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.confirm-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: rgba(11, 22, 65, 0.58);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: fadeIn 0.15s ease-out;
+}
+
+.confirm-dialog-panel {
+  background: #ffffff;
+  border-radius: 18px;
+  max-width: 440px;
+  width: 100%;
+  padding: 28px 26px 24px;
+  text-align: center;
+  box-shadow: 0 24px 60px rgba(11, 22, 65, 0.28);
+  animation: slideUp 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+
+  .confirm-icon-wrap {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    margin: 0 auto 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    &.danger {
+      background: #fef2f2;
+      color: #dc2626;
+      border: 1px solid #fecaca;
+    }
+
+    mat-icon {
+      font-size: 26px;
+      width: 26px;
+      height: 26px;
+    }
+  }
+
+  .confirm-title {
+    margin: 0 0 6px;
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: var(--color-ink, #0b1641);
+  }
+
+  .confirm-project-name {
+    margin: 0 0 10px;
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--color-blue, #0067cc);
+  }
+
+  .confirm-desc {
+    margin: 0 0 22px;
+    font-size: 0.9rem;
+    line-height: 1.55;
+    color: var(--color-muted, #4b4c52);
+  }
+
+  .confirm-actions {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+
+    .confirm-cancel-btn {
+      flex: 1;
+      height: 42px;
+      border-radius: 10px;
+    }
+
+    .confirm-danger-btn {
+      flex: 1;
+      height: 42px;
+      padding: 0 16px;
+      border-radius: 10px;
+      border: none;
+      background: #dc2626;
+      color: #ffffff;
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+
+      mat-icon {
+        font-size: 18px;
+        width: 18px;
+        height: 18px;
+        flex-shrink: 0;
+
+        &.spin {
+          animation: spin 1s linear infinite;
+        }
+      }
+
+      &:hover:not(:disabled) {
+        background: #b91c1c;
+      }
+
+      &:disabled {
+        opacity: 0.65;
+        cursor: not-allowed;
+      }
+    }
+  }
 }

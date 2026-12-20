@@ -53,7 +53,7 @@ class ShiftNotifyTest {
     private val mail = FakeEmails()
     private val notifications = ShiftNotifications(mail, { "Demo <event>" })
     private val kit = PlanKit(h.intake, h.store, notifications)
-    private val access = PlanAccess(h.intake, h.store, h.accounts, kit)
+    private val access = PlanAccess(h.intake, h.store, h.accounts, kit, h.memberships)
     private val plans = PlanService(kit, access)
     private val shifts = ShiftService(kit, access)
 
@@ -156,7 +156,8 @@ class ShiftNotifyTest {
     @Test fun disabledSendsNothing() {
         val off = ShiftNotifications(mail, { "x" }, enabled = false)
         val k = PlanKit(h.intake, h.store, off)
-        PlanService(k, PlanAccess(h.intake, h.store, h.accounts, k)).generate("E1", "owner", GenerateRequest())
+        val access = PlanAccess(h.intake, h.store, h.accounts, k, h.memberships)
+        PlanService(k, access).generate("E1", "owner", GenerateRequest())
         assertTrue(mail.sent.isEmpty())
     }
 

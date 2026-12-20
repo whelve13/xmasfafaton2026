@@ -2,19 +2,66 @@ import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, OnDestroy, OnInit, PLATFORM_ID, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
+import { TranslatePipe } from '../../../common/pipes/translate-pipe';
+import { TranslationService } from '../../../service/translation.service';
+import { scopeLabel } from '../coordinator-events/coordinator-events';
 import { ShiftWorkflowNavComponent } from '../shift-workflow-nav.component';
 import { SwapPanelComponent } from '../swaps/swap-panel';
 import {
   AttendanceStatus,
   CheckInService,
+  EventCapabilities,
   HoursView,
+  LiveCoverage,
   ReplacementCandidate,
   RosterEntry,
   RosterRow,
   RosterView,
 } from './check-in.service';
+
+/** The absent volunteer whose seat is being filled. */
+export interface ReplaceTarget {
+  shiftId: string;
+  personId: string;
+  label: string;
+}
+
+/** Server codes after which the absence or the candidate list changed: reload, then say why. */
+const REPLACE_CONFLICTS: Record<string, string> = {
+  VACANCY_ALREADY_FILLED: 'COORDINATOR.REPLACE.ALREADY_COVERED',
+  NOT_ABSENT: 'COORDINATOR.REPLACE.NOT_ABSENT',
+  NO_REPLACEMENT_NEEDED: 'COORDINATOR.REPLACE.FULL',
+  CAPACITY_EXCEEDED_WITH_REPLACEMENT: 'COORDINATOR.REPLACE.FULL',
+  NOT_ELIGIBLE: 'COORDINATOR.REPLACE.NOT_ELIGIBLE',
+  NOT_AVAILABLE: 'COORDINATOR.REPLACE.NOT_ELIGIBLE',
+  ALREADY_ASSIGNED: 'COORDINATOR.REPLACE.NOT_ELIGIBLE',
+  ALREADY_REPLACING: 'COORDINATOR.REPLACE.NOT_ELIGIBLE',
+  MARKED_ABSENT: 'COORDINATOR.REPLACE.NOT_ELIGIBLE',
+  STALE_PLAN: 'COORDINATOR.REPLACE.STALE',
+  STALE_REVISION: 'COORDINATOR.REPLACE.STALE',
+};
+
+/** Codes that close the panel: the absence itself is no longer open. */
+const ABSENCE_CLOSED = new Set([
+  'VACANCY_ALREADY_FILLED',
+  'NOT_ABSENT',
+  'NO_REPLACEMENT_NEEDED',
+  'CAPACITY_EXCEEDED_WITH_REPLACEMENT',
+]);
+
+function errorCode(err: unknown): string | undefined {
+  if (err instanceof HttpErrorResponse) {
+    const body = err.error as { code?: string } | null;
+    return body && typeof body === 'object' ? body.code : undefined;
+  }
+  return undefined;
+}
+
+function isForbidden(err: unknown): boolean {
+  return err instanceof HttpErrorResponse && err.status === 403;
+}
 
 export type StatusFilter = 'ALL' | AttendanceStatus;
 
@@ -54,7 +101,14 @@ export function suggestLateTime(shiftStart: string): string {
 @Component({
   selector: 'app-check-in',
   standalone: true,
-  imports: [CommonModule, FormsModule, ShiftWorkflowNavComponent, SwapPanelComponent],
+  imports: [
+    CommonModule,
+    FormsModule,
+    RouterLink,
+    TranslatePipe,
+    ShiftWorkflowNavComponent,
+    SwapPanelComponent,
+  ],
   templateUrl: './check-in.html',
   styleUrl: './check-in.scss',
 })
@@ -62,6 +116,7 @@ export class CheckInComponent implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly api = inject(CheckInService);
   private readonly platformId = inject(PLATFORM_ID);
+  private readonly i18n = inject(TranslationService);
 
   readonly eventId = signal<string>('');
   readonly loadingShifts = signal<boolean>(true);
@@ -93,10 +148,62 @@ export class CheckInComponent implements OnInit, OnDestroy {
   private scanner: { stop(): Promise<void>; clear(): void; isScanning: boolean } | null = null;
   private lastScan: { code: string; at: number } | null = null;
 
-  readonly replacementsShiftId = signal<string | null>(null);
+  /** What the server lets this person do here; organizer tools stay hidden until it says so. */
+  readonly capabilities = signal<EventCapabilities | null>(null);
+  /** Set when the server refuses access: the coordinator grant was revoked or never existed. */
+  readonly accessEnded = signal<'revoked' | 'none' | null>(null);
+  readonly coverage = signal<LiveCoverage | null>(null);
+
+  readonly replaceTarget = signal<ReplaceTarget | null>(null);
   readonly loadingReplacements = signal<boolean>(false);
   readonly replacements = signal<ReplacementCandidate[]>([]);
   readonly coveringId = signal<string | null>(null);
+  private replaceRequest = 0;
+
+  readonly coordinatorMode = computed(() => this.capabilities()?.role === 'COORDINATOR');
+  readonly scopeText = computed(() => {
+    const caps = this.capabilities();
+    if (!caps) return '';
+    const { key, params } = scopeLabel(caps);
+    return this.i18n.translate(key, params);
+  });
+  readonly coverageNow = computed(() => this.coverage()?.expectedEffectiveStaffing ?? 0);
+  readonly checkedInCount = computed(() => {
+    const cov = this.coverage();
+    if (!cov) return 0;
+    return cov.actualAttendanceCount ?? cov.presentCount + cov.lateCount;
+  });
+  readonly pendingArrivalsCount = computed(() => {
+    const cov = this.coverage();
+    if (!cov) return 0;
+    return cov.pendingCount + (cov.replacementsAwaitingCheckIn ?? 0);
+  });
+  readonly understaffed = computed(() => (this.coverage()?.remainingReplacementNeed ?? 0) > 0);
+
+  statusText(status: string): string {
+    return this.i18n.translate(`COORDINATOR.CHECKIN.STATUS_${status.toUpperCase()}`);
+  }
+
+  tabCheckedInLabel(entry: RosterEntry): string {
+    return this.i18n.translate('COORDINATOR.CHECKIN.TAB_CHECKED_IN', {
+      present: entry.counts.present + entry.counts.late,
+      total: entry.expectedStaffing ?? entry.assigned,
+    });
+  }
+
+  understaffedText(count: number): string {
+    return this.i18n.translate(
+      count === 1 ? 'COORDINATOR.CHECKIN.UNDERSTAFFED_ONE' : 'COORDINATOR.CHECKIN.UNDERSTAFFED_OTHER',
+      { count }
+    );
+  }
+
+  uncoveredText(count: number): string {
+    return this.i18n.translate(
+      count === 1 ? 'COORDINATOR.CHECKIN.UNCOVERED_ONE' : 'COORDINATOR.CHECKIN.UNCOVERED_OTHER',
+      { count }
+    );
+  }
 
   readonly filteredRows = computed(() => {
     const view = this.roster();
@@ -135,13 +242,29 @@ export class CheckInComponent implements OnInit, OnDestroy {
       void this.loadInitialData(id);
     } else {
       this.loadingShifts.set(false);
-      this.errorMessage.set('Missing event ID in route.');
+      this.errorMessage.set(this.i18n.translate('COORDINATOR.CHECKIN.ERR_MISSING_EVENT'));
     }
   }
 
   async loadInitialData(eventId: string): Promise<void> {
     this.loadingShifts.set(true);
     this.errorMessage.set(null);
+    try {
+      const caps = await firstValueFrom(this.api.getCapabilities(eventId));
+      this.capabilities.set(caps);
+      if (!caps.recordAttendance) {
+        this.endAccess('none');
+        return;
+      }
+    } catch (err) {
+      if (isForbidden(err)) {
+        this.endAccess('none');
+        this.loadingShifts.set(false);
+        return;
+      }
+      // Unknown rights: keep check-in, leave every organizer tool hidden.
+      this.capabilities.set(null);
+    }
     try {
       const entries = await firstValueFrom(this.api.getRoster(eventId));
       this.shifts.set(entries);
@@ -152,7 +275,9 @@ export class CheckInComponent implements OnInit, OnDestroy {
         this.roster.set(null);
       }
     } catch (err) {
-      this.errorMessage.set(this.extractError(err, 'Could not load shifts for check-in.'));
+      if (!this.lostAccess(err)) {
+        this.errorMessage.set(this.extractError(err, this.i18n.translate('COORDINATOR.CHECKIN.ERR_LOAD_SHIFTS')));
+      }
     } finally {
       this.loadingShifts.set(false);
     }
@@ -165,17 +290,44 @@ export class CheckInComponent implements OnInit, OnDestroy {
     }
     this.selectedShiftId.set(shiftId);
     this.latePickerPersonId.set(null);
-    this.replacementsShiftId.set(null);
-    this.replacements.set([]);
+    this.closeReplacements();
+    this.coverage.set(null);
     this.loadingRoster.set(true);
     this.errorMessage.set(null);
     try {
       const view = await firstValueFrom(this.api.getShiftRoster(id, shiftId));
       this.applyRosterUpdate(view);
+      void this.refreshCoverage(shiftId);
     } catch (err) {
-      this.errorMessage.set(this.extractError(err, 'Could not load shift roster.'));
+      if (!this.lostAccess(err)) {
+        this.errorMessage.set(this.extractError(err, this.i18n.translate('COORDINATOR.CHECKIN.ERR_LOAD_ROSTER')));
+      }
     } finally {
       this.loadingRoster.set(false);
+    }
+  }
+
+  /** Reloads the roster and coverage of the open shift without the loading state. */
+  async refreshShift(shiftId: string): Promise<void> {
+    const id = this.eventId();
+    if (!id || this.selectedShiftId() !== shiftId) return;
+    try {
+      const view = await firstValueFrom(this.api.getShiftRoster(id, shiftId));
+      if (this.selectedShiftId() === shiftId) this.applyRosterUpdate(view);
+    } catch (err) {
+      this.lostAccess(err);
+    }
+    await this.refreshCoverage(shiftId);
+  }
+
+  async refreshCoverage(shiftId: string): Promise<void> {
+    const id = this.eventId();
+    if (!id) return;
+    try {
+      const view = await firstValueFrom(this.api.getLiveCoverage(id, shiftId));
+      if (this.selectedShiftId() === shiftId) this.coverage.set(view);
+    } catch (err) {
+      if (!this.lostAccess(err) && this.selectedShiftId() === shiftId) this.coverage.set(null);
     }
   }
 
@@ -201,7 +353,7 @@ export class CheckInComponent implements OnInit, OnDestroy {
     }
     const value = (departure ?? '').trim();
     if (value && !/^\d{2}:\d{2}$/.test(value)) {
-      this.errorMessage.set('Please enter a valid departure time (HH:mm).');
+      this.errorMessage.set(this.i18n.translate('COORDINATOR.CHECKIN.ERR_INVALID_TIME'));
       return;
     }
     this.setRowSaving(row.personId, true);
@@ -219,14 +371,20 @@ export class CheckInComponent implements OnInit, OnDestroy {
       );
       this.applyRowUpdate(updatedRow);
       this.departurePickerPersonId.set(null);
-      this.noticeMessage.set(value ? `Saved departure ${value} for ${row.label}.` : `Cleared departure for ${row.label}.`);
+      this.noticeMessage.set(
+        value
+          ? this.i18n.translate('COORDINATOR.CHECKIN.DEPARTURE_SAVED', { time: value, name: row.label })
+          : this.i18n.translate('COORDINATOR.CHECKIN.DEPARTURE_CLEARED', { name: row.label })
+      );
       void this.refreshEventHours(id);
     } catch (err) {
-      if (err instanceof HttpErrorResponse && err.status === 409) {
-        this.noticeMessage.set('This row was updated elsewhere. Reloaded latest attendance.');
+      if (this.lostAccess(err)) {
+        return;
+      } else if (err instanceof HttpErrorResponse && err.status === 409) {
+        this.noticeMessage.set(this.i18n.translate('COORDINATOR.CHECKIN.CONFLICT_RELOADED'));
         await this.selectShift(shiftId);
       } else {
-        this.errorMessage.set(this.extractError(err, 'Could not save departure time.'));
+        this.errorMessage.set(this.extractError(err, this.i18n.translate('COORDINATOR.CHECKIN.ERR_SAVE_DEPARTURE')));
       }
     } finally {
       this.setRowSaving(row.personId, false);
@@ -240,7 +398,7 @@ export class CheckInComponent implements OnInit, OnDestroy {
       return;
     }
     this.scannerOpen.set(true);
-    this.scannerStatus.set('Starting camera...');
+    this.scannerStatus.set(this.i18n.translate('COORDINATOR.CHECKIN.SCANNER_STARTING'));
     if (!isPlatformBrowser(this.platformId)) {
       return;
     }
@@ -256,10 +414,10 @@ export class CheckInComponent implements OnInit, OnDestroy {
         (text) => void this.submitCode(text),
         () => undefined
       );
-      this.scannerStatus.set('Point the camera at the volunteer QR code.');
+      this.scannerStatus.set(this.i18n.translate('COORDINATOR.CHECKIN.SCANNER_HINT'));
     } catch {
       this.scanner = null;
-      this.scannerStatus.set('Camera is not available. Enter the code below instead (HTTPS is needed for the camera).');
+      this.scannerStatus.set(this.i18n.translate('COORDINATOR.CHECKIN.SCANNER_UNAVAILABLE'));
     }
   }
 
@@ -291,11 +449,19 @@ export class CheckInComponent implements OnInit, OnDestroy {
     try {
       const row = await firstValueFrom(this.api.scanCode(id, shiftId, code));
       this.applyRowUpdate(row);
-      this.noticeMessage.set(`${row.label} is checked in (${row.status.toLowerCase()}).`);
+      this.noticeMessage.set(
+        this.i18n.translate('COORDINATOR.CHECKIN.SCANNER_OK', {
+          name: row.label,
+          status: this.statusText(row.status),
+        })
+      );
       void this.refreshEventHours(id);
+      void this.refreshCoverage(shiftId);
       return true;
     } catch (err) {
-      this.errorMessage.set(this.extractError(err, 'Could not check in with this code.'));
+      if (!this.lostAccess(err)) {
+        this.errorMessage.set(this.extractError(err, this.i18n.translate('COORDINATOR.CHECKIN.ERR_SCAN')));
+      }
       return false;
     } finally {
       this.scanBusy.set(false);
@@ -341,7 +507,7 @@ export class CheckInComponent implements OnInit, OnDestroy {
     }
 
     if (status === 'LATE' && (!arrival || !/^\d{2}:\d{2}$/.test(arrival.trim()))) {
-      this.errorMessage.set('Please enter a valid arrival time (HH:mm) for a late check-in.');
+      this.errorMessage.set(this.i18n.translate('COORDINATOR.CHECKIN.ERR_INVALID_LATE'));
       return;
     }
 
@@ -373,13 +539,26 @@ export class CheckInComponent implements OnInit, OnDestroy {
       if (status !== 'PENDING') {
         this.undoAction.set(previous);
       }
+      // The person being replaced came back: their absence is no longer open.
+      if (this.replaceTarget()?.personId === row.personId && status !== 'ABSENT') {
+        this.closeReplacements();
+      }
       void this.refreshEventHours(id);
+      // Absences and replacements change who covers whom on other rows: read them back.
+      if (row.replacing || row.coveredBy || status === 'ABSENT' || row.status === 'ABSENT') {
+        void this.refreshShift(shiftId);
+      } else {
+        void this.refreshCoverage(shiftId);
+      }
     } catch (err) {
+      if (this.lostAccess(err)) {
+        return;
+      }
       if (err instanceof HttpErrorResponse && err.status === 409) {
-        this.noticeMessage.set('This row was updated elsewhere. Reloaded latest attendance.');
+        this.noticeMessage.set(this.i18n.translate('COORDINATOR.CHECKIN.CONFLICT_RELOADED'));
         await this.selectShift(shiftId);
       } else {
-        this.errorMessage.set(this.extractError(err, 'Could not update attendance.'));
+        this.errorMessage.set(this.extractError(err, this.i18n.translate('COORDINATOR.CHECKIN.ERR_UPDATE')));
       }
     } finally {
       this.setRowSaving(row.personId, false);
@@ -402,48 +581,104 @@ export class CheckInComponent implements OnInit, OnDestroy {
     await this.markStatus(currentRow, action.previousStatus, action.previousArrival);
   }
 
-  async openReplacements(): Promise<void> {
-    const id = this.eventId();
-    const shiftId = this.selectedShiftId();
-    if (!id || !shiftId) {
-      return;
-    }
-    this.replacementsShiftId.set(shiftId);
-    this.loadingReplacements.set(true);
-    this.errorMessage.set(null);
-    try {
-      const list = await firstValueFrom(this.api.getReplacements(id, shiftId));
-      this.replacements.set(list);
-    } catch (err) {
-      this.errorMessage.set(this.extractError(err, 'Could not load eligible replacements.'));
-    } finally {
-      this.loadingReplacements.set(false);
-    }
-  }
-
-  closeReplacements(): void {
-    this.replacementsShiftId.set(null);
-  }
-
-  async assignReplacement(candidate: ReplacementCandidate): Promise<void> {
+  /** Opens the ranked list for one absent volunteer. Several absences are handled one at a time. */
+  async openReplacements(absent: { personId: string; label: string }): Promise<void> {
     const id = this.eventId();
     const shiftId = this.selectedShiftId();
     if (!id || !shiftId || this.coveringId()) {
       return;
     }
+    const request = ++this.replaceRequest;
+    this.replaceTarget.set({ shiftId, personId: absent.personId, label: absent.label });
+    this.replacements.set([]);
+    this.loadingReplacements.set(true);
+    this.errorMessage.set(null);
+    try {
+      const list = await firstValueFrom(this.api.getReplacements(id, shiftId, absent.personId));
+      if (request === this.replaceRequest) {
+        // Kept in the server's order: it is the ranking, not an alphabetical list.
+        this.replacements.set(list);
+      }
+    } catch (err) {
+      if (request === this.replaceRequest) await this.replacementFailed(err, shiftId);
+    } finally {
+      if (request === this.replaceRequest) this.loadingReplacements.set(false);
+    }
+  }
+
+  /** The understaffed banner opens the first absence that still has no replacement. */
+  async findFirstReplacement(): Promise<void> {
+    const first = this.coverage()?.uncoveredAbsentVolunteers[0];
+    if (!first) return;
+    this.statusFilter.set('ALL');
+    this.searchQuery.set('');
+    await this.openReplacements(first);
+    if (isPlatformBrowser(this.platformId)) {
+      document.getElementById(`row-${first.personId}`)?.scrollIntoView({ block: 'center' });
+    }
+  }
+
+  closeReplacements(): void {
+    this.replaceRequest++;
+    this.replaceTarget.set(null);
+    this.replacements.set([]);
+    this.loadingReplacements.set(false);
+  }
+
+  async assignReplacement(candidate: ReplacementCandidate): Promise<void> {
+    const id = this.eventId();
+    const target = this.replaceTarget();
+    if (!id || !target || this.coveringId()) {
+      return;
+    }
     this.coveringId.set(candidate.personId);
     this.errorMessage.set(null);
     try {
-      const updated = await firstValueFrom(this.api.coverAbsence(id, shiftId, candidate.personId));
-      this.applyRosterUpdate(updated);
-      this.replacementsShiftId.set(null);
-      this.noticeMessage.set(`Added ${candidate.name ?? candidate.label ?? 'volunteer'} to cover this shift.`);
+      const updated = await firstValueFrom(
+        this.api.coverAbsence(id, target.shiftId, candidate.personId, target.personId)
+      );
+      if (this.selectedShiftId() === target.shiftId) this.applyRosterUpdate(updated);
+      this.closeReplacements();
+      this.noticeMessage.set(
+        this.i18n.translate('COORDINATOR.REPLACE.DONE', { name: candidate.label, absent: target.label })
+      );
       void this.refreshEventHours(id);
+      void this.refreshCoverage(target.shiftId);
     } catch (err) {
-      this.errorMessage.set(this.extractError(err, 'Could not assign replacement.'));
+      this.coveringId.set(null);
+      await this.replacementFailed(err, target.shiftId);
     } finally {
       this.coveringId.set(null);
     }
+  }
+
+  private async replacementFailed(err: unknown, shiftId: string): Promise<void> {
+    if (this.lostAccess(err)) return;
+    const code = errorCode(err);
+    const key = code ? REPLACE_CONFLICTS[code] : undefined;
+    if (!key) {
+      this.errorMessage.set(this.extractError(err, this.i18n.translate('COORDINATOR.REPLACE.FAILED')));
+      return;
+    }
+    this.noticeMessage.set(this.i18n.translate(key));
+    const target = this.replaceTarget();
+    if (code && ABSENCE_CLOSED.has(code)) {
+      this.closeReplacements();
+      await this.refreshShift(shiftId);
+    } else {
+      await this.refreshShift(shiftId);
+      if (target) await this.openReplacements(target);
+    }
+  }
+
+  dayName(day: string): string {
+    const key = `COORDINATOR.DAY.${day}`;
+    const label = this.i18n.translate(key);
+    return label === key ? day : label;
+  }
+
+  reasonKey(code: string): string {
+    return `COORDINATOR.REPLACE.REASON.${code}`;
   }
 
   async downloadHoursCsv(): Promise<void> {
@@ -461,7 +696,7 @@ export class CheckInComponent implements OnInit, OnDestroy {
       anchor.click();
       URL.revokeObjectURL(url);
     } catch (err) {
-      this.errorMessage.set(this.extractError(err, 'Could not export hours CSV.'));
+      this.errorMessage.set(this.extractError(err, this.i18n.translate('COORDINATOR.CHECKIN.ERR_EXPORT')));
     }
   }
 
@@ -492,11 +727,41 @@ export class CheckInComponent implements OnInit, OnDestroy {
   }
 
   private async refreshEventHours(eventId: string): Promise<void> {
+    if (!this.capabilities()?.eventHours) {
+      this.eventHours.set(null);
+      return;
+    }
     try {
       const hours = await firstValueFrom(this.api.getHours(eventId));
       this.eventHours.set(hours);
     } catch {
       this.eventHours.set(null);
+    }
+  }
+
+  /** A 403 means the grant is gone: drop everything shown and say so. Returns true when it was one. */
+  private lostAccess(err: unknown): boolean {
+    if (!isForbidden(err)) return false;
+    this.endAccess(this.capabilities()?.role === 'COORDINATOR' ? 'revoked' : 'none');
+    return true;
+  }
+
+  private endAccess(reason: 'revoked' | 'none'): void {
+    this.accessEnded.set(reason);
+    this.closeReplacements();
+    this.shifts.set([]);
+    this.roster.set(null);
+    this.coverage.set(null);
+    this.eventHours.set(null);
+    this.undoAction.set(null);
+    this.selectedShiftId.set(null);
+    this.errorMessage.set(null);
+    this.noticeMessage.set(null);
+    this.loadingShifts.set(false);
+    this.loadingRoster.set(false);
+    if (this.scannerOpen()) {
+      this.scannerOpen.set(false);
+      void this.stopScanner();
     }
   }
 

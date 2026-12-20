@@ -38,7 +38,7 @@ class PlannerIntegrationTest {
         val access = PlanAccess(intake, plans, object : Accounts {
             override fun byEmail(email: String): Account? = null
             override fun byId(id: String): Account? = null
-        }, kit)
+        }, kit, { _, _ -> null })
         val planner = PlanService(kit, access)
         val attendance = AttendanceService(kit, access, plans, { "Demo" })
         val publication = PublicationService(kit, access, plans, { "Demo" })

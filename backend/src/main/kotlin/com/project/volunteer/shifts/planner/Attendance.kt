@@ -3,9 +3,12 @@ package com.project.volunteer.shifts.planner
 import com.project.volunteer.shifts.contracts.Shift
 import com.project.volunteer.shifts.intake.IntakeError
 import com.project.volunteer.shifts.replacement.CoverageInput
+import com.project.volunteer.shifts.replacement.LiveCoverageView
+import com.project.volunteer.shifts.replacement.computeLiveCoverage
 import com.project.volunteer.shifts.replacement.validateAbsenceCorrection
 import java.nio.charset.StandardCharsets
 import java.time.Clock
+import java.time.Instant
 import java.time.ZoneId
 
 data class MarkRequest(
@@ -31,13 +34,37 @@ data class MyEvent(
     val location: String? = null
 )
 
+// Counters only, over the shifts the coordinator may open. No names, contacts or ids of people.
+data class CoverageSummary(
+    val shifts: Int, val understaffedShifts: Int, val missingPeople: Int, val assigned: Int,
+    val present: Int, val late: Int, val absent: Int, val pending: Int,
+    val expectedStaffing: Int = assigned, val replacements: Int = 0
+)
+
+data class NextShift(val shift: Shift, val date: String?, val assigned: Int, val missing: Int)
+
+// One card of the coordinator dashboard. planReady is false while the organizer has not imported
+// shifts yet; the counters are then left out.
 data class CoordinatedEvent(
     val eventId: String,
     val title: String?,
     val allShifts: Boolean,
     val shiftIds: List<String>,
     val startDate: String? = null,
-    val location: String? = null
+    val location: String? = null,
+    val planReady: Boolean = false,
+    val shiftCount: Int = 0,
+    val nextShift: NextShift? = null,
+    val coverage: CoverageSummary? = null
+)
+
+// What the caller may do in this event, from the same checks the endpoints use. Lets the check-in
+// page leave out organizer tools instead of collecting 403s.
+data class EventCapabilities(
+    val eventId: String, val title: String?, val role: Role, val allShifts: Boolean, val shiftIds: List<String>,
+    val recordAttendance: Boolean, val scanCodes: Boolean, val coverAbsences: Boolean,
+    val approveSwaps: Boolean, val eventHours: Boolean, val exportHours: Boolean, val manageAccess: Boolean,
+    val publish: Boolean, val editShifts: Boolean, val configureSwaps: Boolean
 )
 
 private const val CLEAR = "PENDING"
@@ -52,7 +79,8 @@ private fun parseStatus(text: String): Status? {
         ?: throw IntakeError("INVALID_INPUT", "Status must be PRESENT, LATE, ABSENT or PENDING.", HTTP_BAD_REQUEST)
 }
 
-// Phone check-in, worked hours and the volunteer's own view.
+// Phone check-in, worked hours, the volunteer's own view and the coordinator's dashboard.
+@Suppress("TooManyFunctions")
 class AttendanceService(
     private val kit: PlanKit, private val access: PlanAccess, private val store: PlanStore,
     private val titles: (String) -> String?, private val clock: Clock = Clock.systemUTC(),
@@ -78,6 +106,8 @@ class AttendanceService(
         if (!operator.covers(shiftId)) forbidden()
         val status = parseStatus(required(request.status, "status"))
         return kit.update(event) { plan ->
+            // Checked again on the plan being changed, so a revoke between the two reads still wins.
+            if (!access.operatorIn(plan, actor).covers(shiftId)) forbidden()
             val shift = plan.shifts[shiftId] ?: notFound("shift")
             val seat = plan.allAssignments().firstOrNull { it.shiftId == shiftId && it.personId == personId }
                 ?: conflict("NOT_ASSIGNED", "That person is not assigned to this shift.")
@@ -181,22 +211,76 @@ class AttendanceService(
         }
     }
 
+    // Events where the caller holds a working coordinator grant, with counters for the shifts in scope.
+    // Grants that lost their enrollment or account are left out, exactly like the endpoints refuse them.
     fun coordinated(actor: String): List<CoordinatedEvent> = store.coordinatedEvents(actor).mapNotNull { event ->
-        val own = store.read(event).coordinators.filter { it.userId == actor }
-        if (own.isEmpty()) {
-            null
+        val grant = access.grantOf(event, actor) ?: return@mapNotNull null
+        val meta = eventMeta(event)
+        val ids = if (grant.allShifts) emptyList() else grant.shiftIds.distinct().sorted()
+        val card = CoordinatedEvent(event, meta.title ?: titles(event), grant.allShifts, ids,
+            meta.startDate?.toString(), meta.location)
+        val plan = runCatching { kit.load(event) }.getOrNull() ?: return@mapNotNull card
+        val scoped = plan.shifts.values.filter { grant.allShifts || it.shiftId in grant.shiftIds }
+            .sortedWith(compareBy({ it.day }, { it.start }, { it.shiftId }))
+        val live = scoped.map { it to liveCoverage(plan, it) }
+        card.copy(planReady = true, shiftCount = scoped.size, nextShift = nextShift(live, meta),
+            coverage = summary(live))
+    }.sortedWith(compareBy({ it.startDate ?: "9999" }, { it.title.orEmpty().lowercase() }, { it.eventId }))
+
+    private fun liveCoverage(plan: Plan, shift: Shift): LiveCoverageView = computeLiveCoverage(
+        CoverageInput(plan.event, shift, plan.assignments, plan.state.attendance, plan.replacements, plan.labels,
+            plan.snapshot.revision, plan.state.version)
+    )
+
+    private fun summary(live: List<Pair<Shift, LiveCoverageView>>): CoverageSummary {
+        val views = live.map { it.second }
+        return CoverageSummary(views.size, views.count { it.remainingReplacementNeed > 0 },
+            views.sumOf { it.remainingReplacementNeed },
+            views.sumOf { it.expectedEffectiveStaffing },
+            views.sumOf { it.presentCount }, views.sumOf { it.lateCount }, views.sumOf { it.absentCount },
+            views.sumOf { it.pendingCount + it.replacementsAwaitingCheckIn },
+            views.sumOf { it.expectedEffectiveStaffing },
+            views.sumOf { it.confirmedReplacements })
+    }
+
+    // The first shift in scope that has not ended. Without an event date the first one still waiting
+    // for check-ins is shown instead.
+    private fun nextShift(live: List<Pair<Shift, LiveCoverageView>>, meta: CalendarEventMeta): NextShift? {
+        val now = Instant.now(clock)
+        val dated = live.map { (shift, view) ->
+            Triple(shift, view, resolveShiftInstants(shift.day, shift.start, shift.end, meta.startDate, zone))
+        }
+        val pick = if (dated.all { it.third != null }) {
+            dated.filter { it.third!!.second.isAfter(now) }.minByOrNull { it.third!!.first }
         } else {
-            val meta = eventMeta(event)
-            val all = own.any { it.shiftIds.isEmpty() }
-            val shiftIds = if (all) emptyList() else own.flatMap { it.shiftIds }.distinct().sorted()
-            CoordinatedEvent(
-                event,
-                meta.title ?: titles(event),
-                all,
-                shiftIds,
-                meta.startDate?.toString(),
-                meta.location
-            )
+            dated.firstOrNull { it.second.pendingCount + it.second.replacementsAwaitingCheckIn > 0 }
+                ?: dated.firstOrNull()
+        } ?: return null
+        val (shift, view, span) = pick
+        val date = span?.first?.atZone(zone)?.toLocalDate()?.toString()
+        return NextShift(shift, date, view.expectedEffectiveStaffing, view.remainingReplacementNeed)
+    }
+
+    fun capabilities(event: String, actor: String): EventCapabilities {
+        val title = { eventMeta(event).title ?: titles(event) }
+        return when (access.roleOf(event, actor)) {
+            Role.ORGANIZER -> EventCapabilities(event, title(), Role.ORGANIZER, true, emptyList(),
+                recordAttendance = true, scanCodes = true, coverAbsences = true, approveSwaps = true,
+                eventHours = true, exportHours = true, manageAccess = true, publish = true, editShifts = true,
+                configureSwaps = true)
+            Role.COORDINATOR -> {
+                val grant = access.grantOf(event, actor) ?: forbidden()
+                EventCapabilities(event, title(), Role.COORDINATOR, grant.allShifts,
+                    if (grant.allShifts) emptyList() else grant.shiftIds.distinct().sorted(),
+                    recordAttendance = true, scanCodes = true, coverAbsences = true, approveSwaps = true,
+                    eventHours = false, exportHours = false, manageAccess = false, publish = false,
+                    editShifts = false, configureSwaps = false)
+            }
+            Role.VOLUNTEER -> EventCapabilities(event, title(), Role.VOLUNTEER, false, emptyList(),
+                recordAttendance = false, scanCodes = false, coverAbsences = false, approveSwaps = false,
+                eventHours = false, exportHours = false, manageAccess = false, publish = false,
+                editShifts = false, configureSwaps = false)
+            Role.NONE -> forbidden()
         }
     }
 }
