@@ -1,7 +1,6 @@
 {
   "0": "services.private.ts",
   "2": "HomeAuthComponent",
-  "3": "Principal",
   "4": "LoginFormAuthenticatorFactory",
   "5": "types.ts",
   "6": "EventServiceImpl.kt",
@@ -27,7 +26,6 @@
   "51": "EnrollmentService",
   "54": "MyProjectsNgoComponent",
   "56": "Enrollment",
-  "58": "EnrollmentService",
   "62": "ResetCredentialsAuthenticator.kt",
   "64": "SwaggerConfig.kt",
   "68": "production",

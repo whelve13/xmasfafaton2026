@@ -99,6 +99,105 @@
     </div>
   }
 
+  @if (eventId()) {
+    <section class="ai-planner-card" aria-label="AI Shift Planner">
+      <div class="ai-planner-head">
+        <div>
+          <span class="ai-badge">{{ 'SHIFT_PLAN.AI_BADGE' | translate }}</span>
+          <h2>{{ 'SHIFT_PLAN.AI_TITLE' | translate }}</h2>
+          <p class="ai-subtitle">{{ 'SHIFT_PLAN.AI_SUBTITLE' | translate }}</p>
+        </div>
+      </div>
+
+      <div class="ai-presets">
+        <button
+          type="button"
+          class="filter-pill"
+          [disabled]="isBusy()"
+          (click)="useAiPreset('Create Saturday and Sunday Registration (09:00-13:00, min 2, max 4) and Info (13:00-17:00, min 1, max 3) shifts, then arrange all volunteers.')"
+        >
+          {{ 'SHIFT_PLAN.AI_PRESET_MAKE' | translate }}
+        </button>
+        <button
+          type="button"
+          class="filter-pill"
+          [disabled]="isBusy() || !plan()"
+          (click)="useAiPreset('Arrange unassigned volunteers across existing shifts and fill open seats without conflicts.')"
+        >
+          {{ 'SHIFT_PLAN.AI_PRESET_ARRANGE' | translate }}
+        </button>
+        <button
+          type="button"
+          class="filter-pill"
+          [disabled]="isBusy() || !plan()"
+          (click)="useAiPreset('Add extra shifts for uncovered gaps and rebalance everyone so minimums are met.')"
+        >
+          {{ 'SHIFT_PLAN.AI_PRESET_REBALANCE' | translate }}
+        </button>
+      </div>
+
+      <div class="ai-input-row">
+        <textarea
+          class="ai-prompt-input"
+          rows="2"
+          [attr.aria-label]="'SHIFT_PLAN.AI_PROMPT_LABEL' | translate"
+          [placeholder]="'SHIFT_PLAN.AI_PLACEHOLDER' | translate"
+          [value]="aiPrompt()"
+          [disabled]="isBusy()"
+          (input)="setAiPrompt($event)"
+        ></textarea>
+        <button
+          type="button"
+          class="action-btn action-primary ai-run-btn"
+          [disabled]="isBusy() || !aiPrompt().trim()"
+          (click)="runAiPlanner()"
+        >
+          @if (isAiRunning()) {
+            <span class="spinner" aria-hidden="true"></span>
+            <span>{{ 'SHIFT_PLAN.AI_RUNNING' | translate }}</span>
+          } @else {
+            <span>{{ 'SHIFT_PLAN.AI_RUN' | translate }}</span>
+          }
+        </button>
+      </div>
+
+      @if (aiError()) {
+        <div class="ai-feedback ai-feedback-error" role="alert">{{ aiError() }}</div>
+      }
+
+      @if (aiResult(); as res) {
+        <div class="ai-feedback ai-feedback-success" role="status">
+          <div class="ai-result-header">
+            <div>
+              <strong>{{ res.summary }}</strong>
+              <span class="ai-model-tag">{{ res.model }}</span>
+            </div>
+            <button type="button" class="banner-close" aria-label="Dismiss AI summary" (click)="dismissAiResult()">
+              ×
+            </button>
+          </div>
+          @if (res.actions.length > 0) {
+            <ul class="ai-actions-list">
+              @for (act of res.actions; track $index) {
+                <li>
+                  <span class="ai-action-type">{{ act.type }}</span>
+                  <span>{{ act.detail }}</span>
+                </li>
+              }
+            </ul>
+          }
+          @if (res.warnings.length > 0) {
+            <ul class="ai-warnings-list">
+              @for (warn of res.warnings; track $index) {
+                <li>{{ warn }}</li>
+              }
+            </ul>
+          }
+        </div>
+      }
+    </section>
+  }
+
   @if (loading() && !plan()) {
     <section class="state-card" aria-live="polite">
       <span class="spinner spinner-lg" aria-hidden="true"></span>

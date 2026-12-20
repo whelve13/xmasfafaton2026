@@ -19,6 +19,7 @@ import {
   SmartTagId,
 } from './organizer-insights';
 import {
+  AiPlanResult,
   ApiErrorBody,
   Candidate,
   PersonRecord,
@@ -83,6 +84,11 @@ export class ShiftsComponent {
   readonly search = signal('');
   readonly shirtScope = signal<'all' | 'assigned'>('all');
   readonly activeTagFilter = signal<SmartTagId | 'minor' | null>(null);
+
+  readonly aiPrompt = signal('');
+  readonly aiResult = signal<AiPlanResult | null>(null);
+  readonly aiError = signal('');
+  readonly isAiRunning = computed(() => this.activeAction() === 'ai-assist');
 
   readonly moveDraft = signal<MoveDraft | null>(null);
   readonly selectedPeople = signal<Readonly<Partial<Record<string, string>>>>({});
@@ -374,6 +380,58 @@ export class ShiftsComponent {
         },
         error: (err: unknown) => this.handleMutationError(err),
       });
+  }
+
+  setAiPrompt(event: Event): void {
+    this.aiPrompt.set((event.target as HTMLTextAreaElement).value);
+  }
+
+  useAiPreset(preset: string): void {
+    this.aiPrompt.set(preset);
+    this.aiError.set('');
+  }
+
+  runAiPlanner(): void {
+    const id = this.eventId();
+    const prompt = this.aiPrompt().trim();
+    if (!id || !prompt || this.isBusy()) return;
+
+    const current = this.plan();
+    this.aiError.set('');
+    this.beginMutation('ai-assist');
+    this.api
+      .aiAssist(id, {
+        prompt,
+        expectedVersion: current?.version,
+      })
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.endMutation()),
+      )
+      .subscribe({
+        next: (result) => {
+          this.aiResult.set(result);
+          this.plan.set(result.plan);
+          this.noPlan.set(false);
+          this.moveDraft.set(null);
+          if (this.people().length === 0) {
+            this.loadPeople(id);
+          }
+          this.statusMessage.set(result.summary);
+        },
+        error: (err: unknown) => {
+          const parsed = this.extractError(err);
+          if (parsed.status === 409) {
+            this.handleMutationError(err);
+            return;
+          }
+          this.aiError.set(parsed.message);
+        },
+      });
+  }
+
+  dismissAiResult(): void {
+    this.aiResult.set(null);
   }
 
   assignVolunteer(shiftId: string, personId: string, personName?: string): void {

@@ -3,19 +3,11 @@ package com.project.volunteer.shifts.intake
 import tools.jackson.core.JacksonException
 import tools.jackson.databind.JsonNode
 import tools.jackson.databind.json.JsonMapper
-import java.io.IOException
 import java.net.HttpURLConnection
-import java.net.URI
-import java.net.http.HttpClient
-import java.net.http.HttpRequest
-import java.net.http.HttpResponse
-import java.time.Duration
 
 private const val DEFAULT_TIMEOUT_SEC = 30L
 private const val DEFAULT_MAX_TOKENS = 1600
 private const val BATCH_SIZE = 8
-private const val HTTP_OK_MIN = 200
-private const val HTTP_OK_MAX = 299
 
 data class AiPhraseInput(val id: Int, val text: String, val notes: String)
 data class AiPhraseOutput(val id: Int, val status: String, val windows: List<Window>, val reason: String)
@@ -180,57 +172,24 @@ internal fun suggestForPreview(
 class HttpAiAvailabilityClient(
     baseUrl: String,
     override val modelName: String,
-    private val apiKey: String = "",
+    apiKey: String = "",
     timeoutSeconds: Long = DEFAULT_TIMEOUT_SEC
 ) : AiAvailabilityClient {
-    private val endpoint = baseUrl.trimEnd('/') + "/chat/completions"
-    private val http = HttpClient.newBuilder()
-        .version(HttpClient.Version.HTTP_1_1)
-        .connectTimeout(Duration.ofSeconds(timeoutSeconds))
-        .build()
-    private val timeout = Duration.ofSeconds(timeoutSeconds)
+    private val transport = AiChatTransport(baseUrl, modelName, apiKey, timeoutSeconds)
     private val mapper = JsonMapper.builder().build()
-
-    private fun aiUnavailable(message: String): Nothing =
-        throw IntakeError("AI_UNAVAILABLE", message, HttpURLConnection.HTTP_UNAVAILABLE)
 
     override fun suggest(items: List<AiPhraseInput>, bounds: Map<String, Window>): List<AiPhraseOutput> {
         if (items.isEmpty()) return emptyList()
-        val first = sendChat(buildPayload(items, bounds, strictSchema = true))
-        val response = if (first.statusCode() == HttpURLConnection.HTTP_BAD_REQUEST) {
-            sendChat(buildPayload(items, bounds, strictSchema = false))
-        } else {
-            first
-        }
-        if (response.statusCode() !in HTTP_OK_MIN..HTTP_OK_MAX) {
-            aiUnavailable("Serviciul AI a răspuns cu cod ${response.statusCode()}.")
-        }
-        return parseResponse(response.body())
+        val cleaned = transport.completeJson(
+            systemPrompt = systemPrompt(bounds),
+            userContent = mapper.writeValueAsString(items),
+            schema = responseSchema(),
+            maxTokens = DEFAULT_MAX_TOKENS
+        )
+        return parseResponse(cleaned)
     }
 
-    private fun sendChat(payload: Map<String, Any>): HttpResponse<String> {
-        val body = mapper.writeValueAsString(payload)
-        val builder = HttpRequest.newBuilder(URI.create(endpoint))
-            .timeout(timeout)
-            .header("Content-Type", "application/json")
-            .POST(HttpRequest.BodyPublishers.ofString(body))
-        if (apiKey.isNotBlank()) {
-            builder.header("Authorization", "Bearer $apiKey")
-        }
-        return try {
-            http.send(builder.build(), HttpResponse.BodyHandlers.ofString())
-        } catch (ex: IOException) {
-            aiUnavailable("Serviciul AI local nu răspunde (${ex.message ?: "conexiune eșuată"}).")
-        } catch (ex: InterruptedException) {
-            Thread.currentThread().interrupt()
-            aiUnavailable("Analiza AI a fost întreruptă (${ex.message ?: "întrerupt"}).").also { }
-        }
-    }
-
-    private fun parseResponse(json: String): List<AiPhraseOutput> = try {
-        val root = mapper.readTree(json)
-        val content = root["choices"]?.get(0)?.get("message")?.get("content")?.asString().orEmpty()
-        val cleaned = stripThinkAndFences(content)
+    private fun parseResponse(cleaned: String): List<AiPhraseOutput> = try {
         val node = mapper.readTree(cleaned)
         val arrayNode: JsonNode = when {
             node.has("items") && node["items"].isArray -> node["items"]
@@ -250,29 +209,12 @@ class HttpAiAvailabilityClient(
             AiPhraseOutput(id, status, windows, reason)
         }
     } catch (ex: JacksonException) {
-        aiUnavailable("Răspunsul AI nu a putut fi citit (${ex.originalMessage ?: "JSON invalid"}).").also { }
+        throw IntakeError(
+            "AI_UNAVAILABLE",
+            "Răspunsul AI nu a putut fi citit (${ex.originalMessage ?: "JSON invalid"}).",
+            HttpURLConnection.HTTP_UNAVAILABLE
+        ).apply { initCause(ex) }
     }
-
-    private fun stripThinkAndFences(raw: String): String {
-        val noThink = raw.replace(Regex("""<think>.*?</think>""", RegexOption.DOT_MATCHES_ALL), "").trim()
-        val fenced = Regex("""```(?:json)?\s*(.*?)```""", RegexOption.DOT_MATCHES_ALL).find(noThink)
-        return fenced?.groupValues?.get(1)?.trim() ?: noThink
-    }
-
-    private fun buildPayload(
-        items: List<AiPhraseInput>,
-        bounds: Map<String, Window>,
-        strictSchema: Boolean
-    ): Map<String, Any> = mapOf(
-        "model" to modelName,
-        "temperature" to 0,
-        "max_tokens" to DEFAULT_MAX_TOKENS,
-        "response_format" to if (strictSchema) responseSchema() else mapOf("type" to "json_object"),
-        "messages" to listOf(
-            mapOf("role" to "system", "content" to systemPrompt(bounds)),
-            mapOf("role" to "user", "content" to mapper.writeValueAsString(items))
-        )
-    )
 
     private fun systemPrompt(bounds: Map<String, Window>): String {
         val sat = bounds["SAT"]

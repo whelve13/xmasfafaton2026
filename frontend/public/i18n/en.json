@@ -1478,7 +1478,17 @@
     "EXPORTING": "Exporting...",
     "MIN_COVERAGE": "Minimum coverage",
     "SEATS_FILLED": "Seats filled",
-    "FILTER_ALL": "All"
+    "FILTER_ALL": "All",
+    "AI_BADGE": "Local AI",
+    "AI_TITLE": "AI Shift Maker & Arranger",
+    "AI_SUBTITLE": "Describe the shifts you want to create or change and how volunteers should be arranged.",
+    "AI_PROMPT_LABEL": "Instruction for AI shift planner",
+    "AI_PLACEHOLDER": "e.g. Create 2 Saturday Registration shifts (09:00-13:00, min 2, max 4) and arrange everyone.",
+    "AI_RUN": "Apply with AI",
+    "AI_RUNNING": "Applying...",
+    "AI_PRESET_MAKE": "Create weekend shifts & arrange",
+    "AI_PRESET_ARRANGE": "Arrange unassigned volunteers",
+    "AI_PRESET_REBALANCE": "Cover gaps & rebalance"
   },
   "PUBLISH_PANEL": {
     "TITLE": "Public schedule",
