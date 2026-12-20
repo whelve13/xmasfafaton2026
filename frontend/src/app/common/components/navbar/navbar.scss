@@ -405,6 +405,14 @@
   font-weight: 500;
   animation: authNoticeIn 0.2s ease-out;
 
+  @media (max-width: 480px) {
+    top: calc(84px + var(--safe-area-top, 0px));
+    width: calc(100vw - 24px);
+    flex-wrap: wrap;
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
   .auth-notice-icon {
     font-size: 20px;
     width: 20px;

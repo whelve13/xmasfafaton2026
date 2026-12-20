@@ -69,10 +69,6 @@
               <mat-icon>person</mat-icon>
               <span>{{ 'NAV.MY_PROFILE' | translate }}</span>
             </button>
-            <button mat-menu-item routerLink="/calendar">
-              <mat-icon>calendar_month</mat-icon>
-              <span>{{ 'NAV.CALENDAR' | translate }}</span>
-            </button>
             @if (authService.hasRole(USER_ROLES.MODERATOR) || authService.hasRole(USER_ROLES.ADMIN)) {
               <button mat-menu-item routerLink="/moderare">
                 <mat-icon>shield</mat-icon>
@@ -165,9 +161,8 @@
     <span>{{ 'NAV.SHIFTS' | translate }}</span>
   </button>
 
-  <mat-divider></mat-divider>
-
   @if (!authService.isAuthenticated()) {
+    <mat-divider></mat-divider>
     <button mat-menu-item (click)="login()">
       <mat-icon>login</mat-icon>
       <span>{{ 'NAV.LOGIN' | translate }}</span>
@@ -176,49 +171,12 @@
       <mat-icon>person_add</mat-icon>
       <span>{{ 'NAV.BECOME_VOLUNTEER' | translate }}</span>
     </a>
-  } @else {
-    @if (authService.hasRole(USER_ROLES.MODERATOR) || authService.hasRole(USER_ROLES.ADMIN)) {
-      <a mat-menu-item routerLink="/moderare">
-        <mat-icon>shield</mat-icon>
-        <span>{{ 'NAV.MODERATOR_DASHBOARD' | translate }}</span>
-      </a>
-    }
-    @if (authService.canManageEvents()) {
-      <a mat-menu-item routerLink="/adauga-eveniment">
-        <mat-icon>add_circle</mat-icon>
-        <span>{{ 'NAV.ADD_EVENT' | translate }}</span>
-      </a>
-      <a mat-menu-item routerLink="/administrare-eveniment">
-        <mat-icon>dashboard_customize</mat-icon>
-        <span>{{ 'NAV.MANAGE_PROJECTS_NGO' | translate }}</span>
-      </a>
-      <a mat-menu-item routerLink="/scanare-prezenta">
-        <mat-icon>qr_code_scanner</mat-icon>
-        <span>{{ 'NAV.SCAN_PRESENCE' | translate }}</span>
-      </a>
-    } @else {
-      <a mat-menu-item routerLink="/proiecte">
-        <mat-icon>list_alt</mat-icon>
-        <span>{{ 'NAV.MY_PROJECTS' | translate }}</span>
-      </a>
-      <a mat-menu-item routerLink="/my-shifts">
-        <mat-icon>schedule</mat-icon>
-        <span>{{ 'NAV.MY_SHIFTS' | translate }}</span>
-      </a>
-      <a mat-menu-item routerLink="/coordinator">
-        <mat-icon>how_to_reg</mat-icon>
-        <span>{{ 'NAV.COORDINATOR' | translate }}</span>
-      </a>
-    }
-    <a mat-menu-item routerLink="/profil">
-      <mat-icon>person</mat-icon>
-      <span>{{ 'NAV.MY_PROFILE' | translate }}</span>
-    </a>
+  } @else if (authService.canManageEvents()) {
     <mat-divider></mat-divider>
-    <button mat-menu-item (click)="logout()" class="logout-menu-item">
-      <mat-icon color="warn">logout</mat-icon>
-      <span>{{ 'NAV.LOGOUT' | translate }}</span>
-    </button>
+    <a mat-menu-item routerLink="/adauga-eveniment">
+      <mat-icon>add_circle</mat-icon>
+      <span>{{ addEventMenuLabel() }}</span>
+    </a>
   }
 </mat-menu>
 

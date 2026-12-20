@@ -54,7 +54,7 @@ export type ShiftWorkflowStep = 'volunteers' | 'import' | 'shifts' | 'check-in';
   styles: `
     .workflow-bar {
       position: sticky;
-      top: 0;
+      top: calc(80px + var(--safe-area-top, 0px));
       z-index: 20;
       display: flex;
       flex-wrap: wrap;
@@ -123,24 +123,46 @@ export type ShiftWorkflowStep = 'volunteers' | 'import' | 'shifts' | 'check-in';
 
     @media (max-width: 640px) {
       .workflow-bar {
+        position: static;
         flex-direction: column;
         align-items: stretch;
         gap: 0.5rem;
+        padding: 0.65rem;
+      }
+
+      .workflow-back {
+        min-height: 44px;
+        align-self: flex-start;
+        padding: 0 0.45rem;
       }
 
       .workflow-nav {
-        display: flex;
-        flex-wrap: nowrap;
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
-        gap: 0.2rem;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.375rem;
+        width: 100%;
       }
 
       .workflow-tab {
-        flex: 0 0 auto;
+        width: 100%;
+        min-height: 44px;
         justify-content: center;
-        padding: 0.4rem 0.7rem;
-        font-size: 0.8rem;
+        text-align: center;
+        padding: 0.45rem 0.5rem;
+        font-size: 0.82rem;
+        line-height: 1.2;
+        white-space: normal;
+        background: var(--surface-subtle, #f5f7fa);
+      }
+
+      .workflow-tab.active {
+        background: var(--primary-color, #0067cc);
+      }
+    }
+
+    @media (max-width: 340px) {
+      .workflow-nav {
+        grid-template-columns: 1fr;
       }
     }
   `,
