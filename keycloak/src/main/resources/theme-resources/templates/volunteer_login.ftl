@@ -2,7 +2,6 @@
 <@layout.registrationLayout displayMessage="<#if messagesPerField.existsError('username','password')??>false<#else>true</#if>" displayInfo=realm.password && realm.registrationAllowed && !registrationDisabled??; section>
     <form novalidate="novalidate" id="vol-form-login" class="vol-login-wrapper"
           action="${url.loginAction}" method="post">
-        <h4 class="vol-subtitle">${msg("volLogin")}</h4>
         <h1 class="vol-title">${msg("volLoginSubtitle")}</h1>
         <div class="vol-column">
             <div class="vol-field">
@@ -53,6 +52,7 @@
             <button class="vol-button" type="submit"> ${msg("volLoginButton")} </button>
         </div>
         <div class="vol-column">
+            <a class="vol-link vol-mt-16" id="resume-registration" hidden>${msg("volResumeRegistration")}</a>
             <#if realm.resetPasswordAllowed>
                 <a class="vol-link vol-mt-16" href="${url.loginResetCredentialsUrl}">${msg("volResetPassword")}</a>
             </#if>

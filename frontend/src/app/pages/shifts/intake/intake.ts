@@ -1,8 +1,13 @@
-import { Component, computed, DestroyRef, inject, output, signal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, OnInit, output, signal } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute } from '@angular/router';
+import { environment } from '../../../../environments/environment';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { INTAKE_RO } from './labels.ro';
+import { ShiftWorkflowNavComponent } from '../../shift-planning/shift-workflow-nav.component';
+import { TranslatePipe } from '../../../common/pipes/translate-pipe';
 
 export type IntakeFilter = 'all' | 'ready' | 'blocking' | 'warnings' | 'merged' | 'skipped';
 export type VolunteerStatus = 'ready' | 'warning' | 'blocking' | 'skipped';
@@ -59,6 +64,18 @@ interface Preview {
 interface Editable extends Review {
   skip: boolean;
   edited: boolean;
+  aiNote?: string;
+}
+interface AiSuggestion {
+  personId: string;
+  status: 'OK' | 'INFERRED_REVIEW' | 'AMBIGUOUS_REVIEW';
+  windows: Slot[];
+  reason: string;
+}
+interface AiSuggestResponse {
+  suggestions: AiSuggestion[];
+  analyzedCount: number;
+  model: string;
 }
 interface Result {
   revision: number;
@@ -93,20 +110,29 @@ const BLOCKING_SERVER_WARNINGS = new Set([
 @Component({
   selector: 'app-intake',
   standalone: true,
+  imports: [CommonModule, FormsModule, ShiftWorkflowNavComponent, TranslatePipe],
   templateUrl: './intake.html',
   styleUrl: './intake.scss',
 })
-export class IntakePage {
+export class IntakePage implements OnInit {
   readonly labels = INTAKE_RO;
   private readonly http = inject(HttpClient);
   private readonly destroy = inject(DestroyRef);
   private readonly route = inject(ActivatedRoute);
+  readonly currentEventId = computed(() =>
+    [...this.route.snapshot.pathFromRoot]
+      .reverse()
+      .map((s) => s.paramMap.get('id') || s.paramMap.get('eventId'))
+      .find(Boolean) ?? ''
+  );
   readonly committed = output<number>();
   readonly files = signal<{ volunteers?: File; shifts?: File }>({});
   readonly preview = signal<Preview | null>(null);
   readonly people = signal<Editable[]>([]);
   readonly result = signal<Result | null>(null);
   readonly busy = signal(false);
+  readonly aiBusy = signal(false);
+  readonly aiMessage = signal('');
   readonly error = signal('');
   readonly filter = signal<IntakeFilter>('all');
   readonly search = signal('');
@@ -114,6 +140,184 @@ export class IntakePage {
   readonly pinnedEdits = signal<Readonly<Record<string, { filter: IntakeFilter; search: string }>>>(
     {},
   );
+  readonly savedRoster = signal<
+    Array<{
+      personId?: string;
+      displayName: string;
+      email: string;
+      phone: string;
+      preferredPost: string;
+      shirtSize: string;
+      notes: string;
+    }>
+  >([]);
+  readonly rosterLoading = signal(false);
+  readonly rosterSaving = signal(false);
+  readonly rosterMessage = signal('');
+  readonly rosterSearch = signal('');
+  readonly rosterPage = signal(0);
+  readonly rosterShowAll = signal(false);
+  readonly rosterPageSize = 25;
+
+  readonly filteredRosterRows = computed(() => {
+    const query = this.rosterSearch().trim().toLowerCase();
+    return this.savedRoster()
+      .map((row, originalIndex) => ({ row, originalIndex }))
+      .filter(({ row }) => {
+        if (!query) return true;
+        return (
+          row.displayName.toLowerCase().includes(query) ||
+          row.email.toLowerCase().includes(query) ||
+          row.phone.toLowerCase().includes(query) ||
+          row.preferredPost.toLowerCase().includes(query)
+        );
+      });
+  });
+
+  readonly rosterTotalPages = computed(() =>
+    Math.max(1, Math.ceil(this.filteredRosterRows().length / this.rosterPageSize)),
+  );
+
+  readonly pagedRosterRows = computed(() => {
+    const rows = this.filteredRosterRows();
+    if (this.rosterShowAll()) return rows;
+    const page = Math.min(this.rosterPage(), Math.max(0, this.rosterTotalPages() - 1));
+    const start = page * this.rosterPageSize;
+    return rows.slice(start, start + this.rosterPageSize);
+  });
+
+  setRosterSearch(value: string): void {
+    this.rosterSearch.set(value);
+    this.rosterPage.set(0);
+  }
+
+  prevRosterPage(): void {
+    this.rosterPage.update((p) => Math.max(0, p - 1));
+  }
+
+  nextRosterPage(): void {
+    this.rosterPage.update((p) => Math.min(this.rosterTotalPages() - 1, p + 1));
+  }
+
+  toggleRosterShowAll(): void {
+    this.rosterShowAll.update((v) => !v);
+    this.rosterPage.set(0);
+  }
+
+  ngOnInit(): void {
+    this.loadSavedRoster();
+  }
+
+  loadSavedRoster(): void {
+    const base = this.base();
+    if (!base) return;
+    this.rosterLoading.set(true);
+    this.http
+      .get<
+        Array<{
+          personId: string;
+          displayName: string;
+          email?: string | null;
+          phone?: string | null;
+          preferredPost?: string | null;
+          shirtSize?: string | null;
+          notes?: string | null;
+        }>
+      >(base + '/roster-data')
+      .pipe(takeUntilDestroyed(this.destroy))
+      .subscribe({
+        next: (list) => {
+          this.rosterLoading.set(false);
+          this.savedRoster.set(
+            (list ?? []).map((p) => ({
+              personId: p.personId,
+              displayName: p.displayName ?? '',
+              email: p.email ?? '',
+              phone: p.phone ?? '',
+              preferredPost: p.preferredPost ?? '',
+              shirtSize: p.shirtSize ?? '',
+              notes: p.notes ?? '',
+            }))
+          );
+        },
+        error: () => {
+          this.rosterLoading.set(false);
+        },
+      });
+  }
+
+  addManualVolunteer(): void {
+    this.rosterMessage.set('');
+    this.savedRoster.update((rows) => [
+      {
+        displayName: '',
+        email: '',
+        phone: '',
+        preferredPost: '',
+        shirtSize: '',
+        notes: '',
+      },
+      ...rows,
+    ]);
+    this.rosterPage.set(0);
+  }
+
+  removeManualVolunteer(index: number): void {
+    this.rosterMessage.set('');
+    this.savedRoster.update((rows) => rows.filter((_, i) => i !== index));
+  }
+
+  updateRosterField(
+    index: number,
+    field: 'displayName' | 'email' | 'phone' | 'preferredPost' | 'shirtSize' | 'notes',
+    value: string
+  ): void {
+    this.savedRoster.update((rows) =>
+      rows.map((r, i) => (i === index ? { ...r, [field]: value } : r))
+    );
+  }
+
+  saveManualRoster(): void {
+    const base = this.base();
+    if (!base || this.rosterSaving()) return;
+    this.rosterSaving.set(true);
+    this.error.set('');
+    this.rosterMessage.set('');
+    this.http
+      .put<
+        Array<{
+          personId: string;
+          displayName: string;
+          email?: string | null;
+          phone?: string | null;
+          preferredPost?: string | null;
+          shirtSize?: string | null;
+          notes?: string | null;
+        }>
+      >(base + '/roster-data', { people: this.savedRoster() })
+      .pipe(takeUntilDestroyed(this.destroy))
+      .subscribe({
+        next: (saved) => {
+          this.rosterSaving.set(false);
+          this.savedRoster.set(
+            (saved ?? []).map((p) => ({
+              personId: p.personId,
+              displayName: p.displayName ?? '',
+              email: p.email ?? '',
+              phone: p.phone ?? '',
+              preferredPost: p.preferredPost ?? '',
+              shirtSize: p.shirtSize ?? '',
+              notes: p.notes ?? '',
+            }))
+          );
+          this.rosterMessage.set('UPDATED');
+        },
+        error: (e) => {
+          this.rosterSaving.set(false);
+          this.failed(e);
+        },
+      });
+  }
 
   readonly totalRowsCount = computed(() => this.preview()?.counts.rows ?? 0);
   readonly uniqueCount = computed(() => this.people().length);
@@ -130,6 +334,15 @@ export class IntakePage {
     () => this.people().filter((p) => p.sources.length > 1).length,
   );
   readonly manualSkippedCount = computed(() => this.people().filter((p) => p.skip).length);
+  readonly aiCandidateCount = computed(
+    () =>
+      this.people().filter(
+        (p) =>
+          !p.skip &&
+          (p.availability ?? '').trim().length > 0 &&
+          (p.windows.length === 0 || p.warnings.some((w) => w.includes('Disponibilitate dedusă'))),
+      ).length,
+  );
 
   readonly filterOptions = computed(() => [
     { id: 'all' as const, label: this.labels.filters.all, count: this.uniqueCount() },
@@ -196,7 +409,7 @@ export class IntakePage {
       this.error.set(this.labels.invalidEvent);
       return null;
     }
-    return '/api/v1/events/' + encodeURIComponent(id) + '/shifts';
+    return `${environment.apiUrl}/v1/events/${encodeURIComponent(id)}/shifts`;
   }
 
   isValidEmail(value: string): boolean {
@@ -403,6 +616,7 @@ export class IntakePage {
           this.search.set('');
           this.openIds.set(new Set());
           this.pinnedEdits.set({});
+          this.aiMessage.set('');
           this.busy.set(false);
         },
         error: (e) => this.failed(e),
@@ -470,6 +684,66 @@ export class IntakePage {
           this.reset();
           this.result.set(result);
           this.committed.emit(result.revision);
+          this.loadSavedRoster();
+        },
+        error: (e) => this.failed(e),
+      });
+  }
+
+  analyzeWithAi() {
+    const d = this.preview();
+    const base = this.base();
+    if (!base || !d || this.busy() || this.aiBusy() || !this.aiCandidateCount()) return;
+    this.aiBusy.set(true);
+    this.aiMessage.set('');
+    this.error.set('');
+    this.http
+      .post<AiSuggestResponse>(`${base}/preview/${encodeURIComponent(d.previewId)}/ai-suggest`, {})
+      .pipe(takeUntilDestroyed(this.destroy))
+      .subscribe({
+        next: (res) => {
+          const byId = new Map((res.suggestions ?? []).map((s) => [s.personId, s]));
+          let applied = 0;
+          let clarify = 0;
+          this.people.update((rows) =>
+            rows.map((row) => {
+              const s = byId.get(row.personId);
+              if (!s) return row;
+              if (s.windows && s.windows.length > 0) {
+                applied += 1;
+                return { ...row, windows: s.windows, edited: true, aiNote: s.reason || s.status };
+              }
+              clarify += 1;
+              return { ...row, aiNote: s.reason || 'Necesită clarificare.' };
+            }),
+          );
+          this.aiBusy.set(false);
+          this.aiMessage.set(
+            `AI a analizat ${res.analyzedCount} voluntari: ${applied} intervale sugerate, ${clarify} necesită clarificare.`,
+          );
+        },
+        error: (e) => {
+          this.aiBusy.set(false);
+          this.failed(e);
+        },
+      });
+  }
+
+  downloadIssues() {
+    const d = this.preview();
+    const base = this.base();
+    if (!base || !d || this.busy()) return;
+    this.http
+      .get(`${base}/preview/${encodeURIComponent(d.previewId)}/issues.csv`, { responseType: 'blob' })
+      .pipe(takeUntilDestroyed(this.destroy))
+      .subscribe({
+        next: (blob) => {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'import-issues.csv';
+          a.click();
+          URL.revokeObjectURL(url);
         },
         error: (e) => this.failed(e),
       });
@@ -483,6 +757,8 @@ export class IntakePage {
   reset() {
     this.files.set({});
     this.error.set('');
+    this.aiMessage.set('');
+    this.aiBusy.set(false);
     this.people.set([]);
     this.preview.set(null);
     this.result.set(null);

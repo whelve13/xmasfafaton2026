@@ -128,7 +128,7 @@ class PermissionTest {
     private val mapper = JsonMapper.builder().build()
 
     private fun grantAndLink() {
-        h.access.grant("E1", "owner", CoordinatorRequest("Coord@Example.invalid"))
+        h.access.grant("E1", "owner", CoordinatorRequest("Coord@Example.invalid", allShifts = true))
         h.access.link("E1", "owner", h.personId("Sam"), LinkRequest("vol@example.invalid"))
         h.plans.generate("E1", "owner", GenerateRequest())
     }
@@ -139,7 +139,8 @@ class PermissionTest {
             assertEquals(403, code { h.plans.view("E1", actor) }.status)
             assertEquals(403, code { h.plans.generate("E1", actor, GenerateRequest()) }.status)
             assertEquals(403, code { h.plans.assign("E1", actor, SeatRequest("S1", h.personId("Sam"))) }.status)
-            assertEquals(403, code { h.access.grant("E1", actor, CoordinatorRequest("vol@example.invalid")) }.status)
+            val request = CoordinatorRequest("vol@example.invalid", allShifts = true)
+            assertEquals(403, code { h.access.grant("E1", actor, request) }.status)
             assertEquals(403, code { h.publication.publish("E1", actor) }.status)
             assertEquals(403, code { h.attendance.hours("E1", actor) }.status)
         }
@@ -215,7 +216,7 @@ class AttendanceAndPublicTest {
     private val rae get() = h.personId("Rae")
 
     private fun checkIn() {
-        h.access.grant("E1", "owner", CoordinatorRequest("coord@example.invalid"))
+        h.access.grant("E1", "owner", CoordinatorRequest("coord@example.invalid", allShifts = true))
         h.plans.generate("E1", "owner", GenerateRequest())
         h.attendance.mark("E1", "coord", MarkRequest("S1", sam, "PRESENT"))
         h.attendance.mark("E1", "coord", MarkRequest("S2", alex, "LATE", arrival = "09:15"))

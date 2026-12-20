@@ -11,7 +11,6 @@
         <span class="topbar-title">
           {{ (isEditMode() ? 'ADD_EVENT.TOPBAR_TITLE_EDIT' : 'ADD_EVENT.TOPBAR_TITLE') | translate }}
         </span>
-        <span class="badge-ngo">NGO</span>
       </div>
     </div>
 
@@ -32,89 +31,28 @@
 
         <!-- 1. BASIC INFORMATION -->
         <div class="form-card">
-          <!-- Card Header with Language Toggle in Top-Right -->
-          <div class="card-header-row">
-            <span class="section-badge">{{ 'ADD_EVENT.SECTION_BASIC' | translate }}</span>
-            <div class="lang-switcher-pills">
-              <button
-                type="button"
-                class="lang-pill"
-                [class.active]="activeLang() === 'ro'"
-                (click)="activeLang.set('ro')"
-              >
-                RO
-              </button>
-              <button
-                type="button"
-                class="lang-pill"
-                [class.active]="activeLang() === 'en'"
-                (click)="activeLang.set('en')"
-              >
-                EN
-              </button>
-              <button
-                type="button"
-                class="lang-pill"
-                [class.active]="activeLang() === 'ru'"
-                (click)="activeLang.set('ru')"
-              >
-                RU
-              </button>
-            </div>
-          </div>
+          <span class="section-badge">{{ 'ADD_EVENT.SECTION_BASIC' | translate }}</span>
           <!-- TITLE -->
           <div class="field-group">
             <label>{{ 'ADD_EVENT.TITLE_LABEL' | translate }}</label>
             <span class="field-hint">{{ 'ADD_EVENT.TITLE_HINT' | translate }}</span>
-            @if (activeLang() === 'ro') {
-              <input
-                type="text"
-                formControlName="titleRo"
-                [placeholder]="'ADD_EVENT.TITLE_PLACEHOLDER' | translate"
-                class="form-input"
-              />
-            } @else if (activeLang() === 'en') {
-              <input
-                type="text"
-                formControlName="titleEn"
-                placeholder="Event Title (English)"
-                class="form-input"
-              />
-            } @else if (activeLang() === 'ru') {
-              <input
-                type="text"
-                formControlName="titleRu"
-                placeholder="Название события (Русский)"
-                class="form-input"
-              />
-            }
+            <input
+              type="text"
+              formControlName="titleRo"
+              [placeholder]="'ADD_EVENT.TITLE_PLACEHOLDER' | translate"
+              class="form-input"
+            />
           </div>
-          <!-- DESCRIPTION (Switches together with Title) -->
+          <!-- DESCRIPTION -->
           <div class="field-group">
             <label>{{ 'ADD_EVENT.DESC_LABEL' | translate }}</label>
             <span class="field-hint">{{ 'ADD_EVENT.DESC_HINT' | translate }}</span>
-            @if (activeLang() === 'ro') {
-              <textarea
-                formControlName="descriptionRo"
-                rows="4"
-                [placeholder]="'ADD_EVENT.DESC_PLACEHOLDER' | translate"
-                class="form-input textarea"
-              ></textarea>
-            } @else if (activeLang() === 'en') {
-              <textarea
-                formControlName="descriptionEn"
-                rows="4"
-                placeholder="Event Description (English)"
-                class="form-input textarea"
-              ></textarea>
-            } @else if (activeLang() === 'ru') {
-              <textarea
-                formControlName="descriptionRu"
-                rows="4"
-                placeholder="Описание события (Русский)"
-                class="form-input textarea"
-              ></textarea>
-            }
+            <textarea
+              formControlName="descriptionRo"
+              rows="4"
+              [placeholder]="'ADD_EVENT.DESC_PLACEHOLDER' | translate"
+              class="form-input textarea"
+            ></textarea>
           </div>
         </div>
 
@@ -398,20 +336,17 @@
         }
 
         <!-- 7. ACTIONS -->
-                <div class="form-actions">
-          <button 
-          type="button" 
-          class="btn-primary submit-btn" 
-          (click)="onSubmit(CreateEventStatus.PendingApproval)"
-          [disabled]="isSubmitting()">
+        <div class="form-actions">
+          <button
+            type="button"
+            class="btn-primary submit-btn"
+            (click)="onSubmit(CreateEventStatus.PendingApproval)"
+            [disabled]="isSubmitting()">
             @if (isSubmitting()) {
               <span>Se procesează...</span>
             } @else {
               {{ (isEditMode() ? 'ADD_EVENT.SAVE_BTN' : 'ADD_EVENT.SUBMIT_BTN') | translate }}
             }
-          </button>
-          <button type="button" class="btn-outline draft-btn" (click)="onSubmit(CreateEventStatus.Draft)" [disabled]="isSubmitting()">
-            {{ 'ADD_EVENT.DRAFT_BTN' | translate }}
           </button>
         </div>
         </div>

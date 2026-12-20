@@ -38,6 +38,9 @@ spring:
           auth: true
           starttls:
             enable: true
+          connectiontimeout: 10000
+          timeout: 30000
+          writetimeout: 30000
   messages:
     basename: templates/i18n/messages
     encoding: UTF-8
@@ -76,9 +79,10 @@ users:
       password: ${LOCAL_ACCOUNT_4_PASSWORD}
       roles: NGO
 
-google:
-  drive:
-    application-name: volunteer-platform
-    #    root-folder-id: ${GOOGLE_DRIVE_ROOT_FOLDER_ID}
-    credentials-path: ${GOOGLE_DRIVE_CREDENTIALS_PATH}
-    tokens-path: ${GOOGLE_DRIVE_TOKENS_PATH}
+shifts:
+  ai:
+    enabled: ${SHIFTS_AI_ENABLED:false}
+    base-url: ${SHIFTS_AI_BASE_URL:http://localhost:1234/v1}
+    model: ${SHIFTS_AI_MODEL:qwen/qwen3-1.7b}
+    api-key: ${SHIFTS_AI_API_KEY:}
+    timeout-seconds: ${SHIFTS_AI_TIMEOUT_SECONDS:30}

@@ -56,19 +56,24 @@ private data class EventContext(
     }
 }
 
+// Organizers and coordinators inside their scope. Everyone else gets the same 403.
+private fun requireScope(access: PlanAccess, eventId: String, shiftId: String, actor: String) {
+    if (!access.operator(eventId, actor).covers(shiftId)) {
+        throw IntakeError("FORBIDDEN", "Nu aveți acces la această tură.", HTTP_FORBIDDEN)
+    }
+}
+
 class ReplacementService(
     private val kit: PlanKit,
     private val access: PlanAccess,
     private val clock: Clock = Clock.systemUTC()
 ) {
     fun liveCoverage(eventId: String, shiftId: String, actor: String): LiveCoverageView {
-        val operator = access.operator(eventId, actor)
-        if (!operator.covers(shiftId)) {
-            throw IntakeError("FORBIDDEN", "Nu aveți acces la această tură.", HTTP_FORBIDDEN)
-        }
+        requireScope(access, eventId, shiftId, actor)
         return toContext(kit.load(eventId)).coverage(shiftId)
     }
 
+    // Organizers only, the replacement screen. Coordinators cover absences through ShiftExtras.
     fun recommendCandidates(
         eventId: String,
         shiftId: String,
@@ -76,6 +81,15 @@ class ReplacementService(
         query: RecommendationQuery = RecommendationQuery()
     ): ReplacementRecommendationsView {
         access.organizer(eventId, actor)
+        return candidates(eventId, shiftId, query)
+    }
+
+    // Callers have already checked the actor's scope.
+    internal fun candidates(
+        eventId: String,
+        shiftId: String,
+        query: RecommendationQuery = RecommendationQuery()
+    ): ReplacementRecommendationsView {
         val limit = query.limit ?: DEFAULT_RECOMMENDATION_LIMIT
         if (limit <= 0) {
             throw IntakeError("INVALID_INPUT", "Limita trebuie să fie pozitivă.", HTTP_BAD_REQUEST)
@@ -110,10 +124,23 @@ class ReplacementService(
         body: ConfirmReplacementBody
     ): ReplacementConfirmationView {
         access.organizer(eventId, actor)
+        return confirm(eventId, shiftId, actor, body) { access.organizer(eventId, actor) }
+    }
+
+    // Callers have already checked the actor's scope. authorize runs again on every attempt against the
+    // plan about to change, so access lost between the check and the save is still refused.
+    internal fun confirm(
+        eventId: String,
+        shiftId: String,
+        actor: String,
+        body: ConfirmReplacementBody,
+        authorize: (Plan) -> Unit = {}
+    ): ReplacementConfirmationView {
         val targetShiftId = requireText(shiftId, "shiftId")
         val absentId = requireText(body.absentPersonId, "absentPersonId")
         val candidateId = requireText(body.replacementPersonId, "replacementPersonId")
         return kit.update(eventId) { plan ->
+            authorize(plan)
             val ctx = toContext(plan)
             verifyVersions(ctx, body.expectedVersion, body.expectedIntakeRevision)
             val coverage = ctx.coverage(targetShiftId)

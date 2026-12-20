@@ -14,6 +14,8 @@ import org.springframework.data.mongodb.core.query.Criteria
 import org.springframework.data.mongodb.core.query.Query
 import org.springframework.data.mongodb.core.query.Update
 
+// Match EventService.update. Even admins must own the event to access private signups.
+private val organizerRoles = setOf(UserRole.NGO, UserRole.MODERATOR, UserRole.ADMIN)
 
 // Keep the persistence adapter replaceable when the shared shift repository lands.
 // Planner reads the flat Person fields. Private import details stay within the people section.
@@ -23,11 +25,12 @@ data class StoredPerson(
     val notes: String?, val sourceRows: List<Int>, val review: List<ReviewFlag>,
     val intake: PersonReview?, val skipped: Boolean = false,
     // Null on records written before these flags existed.
-    val manualWindows: Boolean? = null, val manualSkip: Boolean? = null
+    val manualWindows: Boolean? = null, val manualSkip: Boolean? = null,
+    val shirtSize: String? = null
 ) {
     constructor(p: Person, original: PersonReview, skip: Boolean, manualWindows: Boolean, manualSkip: Boolean) : this(
         p.personId, p.displayName, p.preferredPost, p.windows, p.email, p.phone, p.age,
-        p.notes, p.sourceRows, p.review, original, skip, manualWindows, manualSkip
+        p.notes, p.sourceRows, p.review, original, skip, manualWindows, manualSkip, p.shirtSize
     )
 }
 
@@ -46,7 +49,7 @@ class MongoIntakeStore(
 ) : IntakeStore {
     override fun requireOrganizer(event: String, actor: String) {
         val user = users.findById(actor).orElse(null)
-        if (user?.role != UserRole.NGO || user.status != UserStatus.ACTIVE ||
+        if (user?.status != UserStatus.ACTIVE || user.role !in organizerRoles ||
             events.findByIdAndCreatedBy(event, actor).isEmpty) {
             throw IntakeError("FORBIDDEN", "Doar organizatorul evenimentului poate importa date.",
                 java.net.HttpURLConnection.HTTP_FORBIDDEN)

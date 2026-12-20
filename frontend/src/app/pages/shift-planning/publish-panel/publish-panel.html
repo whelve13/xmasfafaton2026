@@ -1,0 +1,83 @@
+<section class="publish-panel" aria-label="Public schedule publication">
+  <header class="pp-head">
+    <div>
+      <h3>Public schedule</h3>
+      @if (loading() && !publication()) {
+        <span class="pp-status">Loading...</span>
+      } @else if (isActive()) {
+        <span class="pp-status pp-live">Published · v{{ publication()?.version }} · {{ publishedLabel() }}</span>
+      } @else if (publication()?.published) {
+        <span class="pp-status pp-off">Withdrawn · the link is offline</span>
+      } @else {
+        <span class="pp-status pp-off">Not published yet</span>
+      }
+    </div>
+    <button type="button" class="pp-btn pp-ghost" (click)="load()" [disabled]="loading() || busy()">Reload</button>
+  </header>
+
+  @if (error()) {
+    <div class="pp-error" role="alert">{{ error() }}</div>
+  }
+
+  @if (isActive()) {
+    <div class="pp-link">
+      <input type="text" readonly [value]="link()" aria-label="Public schedule link" (focus)="$any($event.target).select()" />
+      <button type="button" class="pp-btn" (click)="copyLink()">{{ copied() ? 'Copied!' : 'Copy link' }}</button>
+      <a class="pp-btn pp-ghost" [href]="link()" target="_blank" rel="noopener noreferrer">Open</a>
+    </div>
+  }
+
+  @if (isActive()) {
+    @if (changes().length > 0) {
+      <div class="pp-changes">
+        <div class="pp-changes-bar">
+          <strong>Published v{{ publication()?.version }} • {{ changes().length }} change{{ changes().length === 1 ? '' : 's' }} since last publish</strong>
+          <button
+            type="button"
+            class="pp-changes-toggle"
+            [attr.aria-expanded]="changesExpanded()"
+            (click)="changesExpanded.set(!changesExpanded())"
+          >
+            {{ changesExpanded() ? 'Ascunde' : 'Vezi modificările (' + changes().length + ')' }}
+          </button>
+        </div>
+        @if (changesExpanded()) {
+          <ul class="pp-changes-list">
+            @for (c of changes(); track $index) {
+              <li>
+                @if (c.shiftId) {
+                  <span class="pp-shift-id">{{ c.shiftId }}</span>
+                }
+                <span class="pp-kind">{{ kindLabel(c.kind) }}</span> {{ c.detail }}
+              </li>
+            }
+          </ul>
+        }
+      </div>
+    } @else {
+      <p class="pp-note">The public schedule is up to date.</p>
+    }
+  }
+
+  <div class="pp-actions">
+    <button type="button" class="pp-btn pp-primary" [disabled]="busy() || loading()" (click)="publish()">
+      @if (busy()) {
+        Working...
+      } @else if (isActive()) {
+        Republish{{ changes().length ? ' (' + changes().length + ')' : '' }}
+      } @else {
+        Publish schedule
+      }
+    </button>
+
+    @if (isActive()) {
+      @if (confirmingWithdraw()) {
+        <span class="pp-confirm">The public link will stop working.</span>
+        <button type="button" class="pp-btn pp-danger" [disabled]="busy()" (click)="withdraw()">Yes, withdraw</button>
+        <button type="button" class="pp-btn pp-ghost" (click)="confirmingWithdraw.set(false)">Cancel</button>
+      } @else {
+        <button type="button" class="pp-btn pp-ghost" [disabled]="busy()" (click)="confirmingWithdraw.set(true)">Withdraw</button>
+      }
+    }
+  </div>
+</section>

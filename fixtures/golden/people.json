@@ -12,7 +12,8 @@
   "age" : 22,
   "notes" : null,
   "sourceRows" : [ 2, 3, 4 ],
-  "review" : [ ]
+  "review" : [ ],
+  "shirtSize" : null
 }, {
   "personId" : "p_f67ee222-53c0-3e84-b285-112f3cfd7822",
   "displayName" : "Sam",
@@ -27,7 +28,8 @@
   "age" : 31,
   "notes" : null,
   "sourceRows" : [ 5 ],
-  "review" : [ ]
+  "review" : [ ],
+  "shirtSize" : null
 }, {
   "personId" : "p_0a974c02-10c3-30d0-b85c-02016a5b3975",
   "displayName" : "Rae",
@@ -42,7 +44,8 @@
   "age" : 26,
   "notes" : null,
   "sourceRows" : [ 6 ],
-  "review" : [ ]
+  "review" : [ ],
+  "shirtSize" : null
 }, {
   "personId" : "p_1eac5e99-929d-35bd-b3dd-fa4d728b764b",
   "displayName" : "Kim",
@@ -57,7 +60,8 @@
     "code" : "UNKNOWN_AVAILABILITY",
     "message" : "Confirmați disponibilitatea.",
     "field" : "windows"
-  } ]
+  } ],
+  "shirtSize" : null
 }, {
   "personId" : "p_269c091f-ad81-305d-bdc2-eb741601e4e8",
   "displayName" : "No contact, Pat",
@@ -72,5 +76,6 @@
     "code" : "MISSING_CONTACT",
     "message" : "Lipsește un contact valid.",
     "field" : "email"
-  } ]
+  } ],
+  "shirtSize" : null
 } ]

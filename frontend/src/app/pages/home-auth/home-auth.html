@@ -215,17 +215,6 @@
                 >
                   {{ 'HOME_AUTH.VIEW_PROJECT' | translate }}
                 </button>
-                @if (authService.canManageEvents()) {
-                  <button
-                    type="button"
-                    class="card-footer-edit-btn"
-                    (click)="administerProject(project.id, $event)"
-                    [title]="'HOME_AUTH.ADMINISTER_PROJECT' | translate"
-                    aria-label="Administer event"
-                  >
-                    <mat-icon>manage_accounts</mat-icon>
-                  </button>
-                }
               </div>
             </div>
           </article>
@@ -436,6 +425,16 @@
                   </span>
                 </button>
               }
+            } @else if (isModerator()) {
+              <button
+                type="button"
+                class="modal-force-remove-btn"
+                [disabled]="isForceRemoving()"
+                (click)="requestForceRemove(modalProject)"
+              >
+                <mat-icon>gavel</mat-icon>
+                <span>{{ 'HOME_AUTH.MODAL.FORCE_REMOVE_BTN' | translate }}</span>
+              </button>
             } @else {
               <div class="non-volunteer-hint">
                 <mat-icon>info</mat-icon>
@@ -443,6 +442,42 @@
               </div>
             }
           </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- 5. Moderator Force-Remove Confirmation Dialog -->
+  @if (confirmForceRemove(); as targetProject) {
+    <div class="confirm-dialog-backdrop" (click)="cancelForceRemove()">
+      <div class="confirm-dialog-panel" role="alertdialog" aria-modal="true" (click)="$event.stopPropagation()">
+        <div class="confirm-icon-wrap danger">
+          <mat-icon>gavel</mat-icon>
+        </div>
+        <h3 class="confirm-title">{{ 'HOME_AUTH.MODAL.FORCE_REMOVE_CONFIRM_TITLE' | translate }}</h3>
+        <p class="confirm-project-name">{{ targetProject.title }}</p>
+        <p class="confirm-desc">{{ 'HOME_AUTH.MODAL.FORCE_REMOVE_CONFIRM_DESC' | translate }}</p>
+
+        <div class="confirm-actions">
+          <button
+            type="button"
+            class="btn-outline confirm-cancel-btn"
+            [disabled]="isForceRemoving()"
+            (click)="cancelForceRemove()"
+          >
+            {{ 'HOME_AUTH.MODAL.CANCEL_BTN' | translate }}
+          </button>
+          <button
+            type="button"
+            class="confirm-danger-btn"
+            [disabled]="isForceRemoving()"
+            (click)="confirmForceRemoveProject()"
+          >
+            <mat-icon [class.spin]="isForceRemoving()">
+              {{ isForceRemoving() ? 'sync' : 'remove_circle_outline' }}
+            </mat-icon>
+            <span>{{ 'HOME_AUTH.MODAL.FORCE_REMOVE_CONFIRM_BTN' | translate }}</span>
+          </button>
         </div>
       </div>
     </div>

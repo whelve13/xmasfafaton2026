@@ -3,6 +3,20 @@ import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { finalize } from 'rxjs';
+import { GetEventByIdGQL } from '../../../core/graphql/services.private';
+import { AccessPanelComponent } from '../organizer-console/access-panel';
+import { OrganizerConsoleService } from '../organizer-console/organizer-console.service';
+import { ShiftEditorComponent } from '../organizer-console/shift-editor';
+import { PublishPanelComponent } from '../publish-panel/publish-panel';
+import { ShiftWorkflowNavComponent } from '../shift-workflow-nav.component';
+import {
+  computePreferenceMatchRate,
+  computeShirtSummary,
+  extractSmartTags,
+  matchPreference,
+  SmartTag,
+  SmartTagId,
+} from './organizer-insights';
 import {
   ApiErrorBody,
   Candidate,
@@ -27,17 +41,27 @@ const CANDIDATE_PREVIEW_LIMIT = 8;
 @Component({
   selector: 'app-shifts',
   standalone: true,
+  imports: [
+    ShiftWorkflowNavComponent,
+    PublishPanelComponent,
+    ShiftEditorComponent,
+    AccessPanelComponent,
+  ],
   templateUrl: './shifts.html',
   styleUrl: './shifts.scss',
 })
 export class ShiftsComponent {
   private readonly api = inject(ShiftPlanService);
+  private readonly console = inject(OrganizerConsoleService);
+  private readonly eventQuery = this.injectEventQuery();
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly eventId = signal('');
+  readonly eventTitle = signal('');
   readonly plan = signal<PlanView | null>(null);
   readonly people = signal<PersonRecord[]>([]);
+  readonly exportingHours = signal(false);
 
   readonly loading = signal(false);
   readonly reloading = signal(false);
@@ -53,7 +77,10 @@ export class ShiftsComponent {
   readonly keepManual = signal(true);
   readonly fillOptional = signal(true);
   readonly filter = signal<ShiftFilter>('all');
+  readonly dayFilter = signal<string>('all');
   readonly search = signal('');
+  readonly shirtScope = signal<'all' | 'assigned'>('all');
+  readonly activeTagFilter = signal<SmartTagId | 'minor' | null>(null);
 
   readonly moveDraft = signal<MoveDraft | null>(null);
   readonly selectedPeople = signal<Readonly<Partial<Record<string, string>>>>({});
@@ -68,7 +95,71 @@ export class ShiftsComponent {
   readonly missingSeatsCount = computed(() => this.plan()?.summary.missingSeats ?? 0);
   readonly assignedSeatsCount = computed(() => this.plan()?.summary.assignedSeats ?? 0);
   readonly requiredSeatsCount = computed(() => this.plan()?.summary.requiredSeats ?? 0);
+  readonly minSeatsCount = computed(() =>
+    (this.plan()?.shifts ?? []).reduce((sum, sv) => sum + sv.shift.min, 0),
+  );
+  readonly maxSeatsCount = computed(() =>
+    (this.plan()?.shifts ?? []).reduce((sum, sv) => sum + sv.shift.max, 0),
+  );
+  readonly requiredFilledCount = computed(() =>
+    (this.plan()?.shifts ?? []).reduce((sum, sv) => sum + Math.min(sv.volunteers.length, sv.shift.min), 0),
+  );
+  readonly totalAssignedCount = computed(() =>
+    (this.plan()?.shifts ?? []).reduce((sum, sv) => sum + sv.volunteers.length, 0),
+  );
+  readonly availableDays = computed(() => {
+    const days = new Set<string>();
+    for (const sv of this.plan()?.shifts ?? []) {
+      if (sv.shift.day) days.add(sv.shift.day);
+    }
+    return Array.from(days);
+  });
   readonly unassignedCount = computed(() => this.plan()?.unassigned.length ?? 0);
+
+  readonly shiftList = computed(() => (this.plan()?.shifts ?? []).map((sv) => sv.shift));
+
+  readonly peopleById = computed(() => {
+    const map = new Map<string, PersonRecord>();
+    for (const p of this.people()) {
+      map.set(p.personId, p);
+    }
+    return map;
+  });
+
+  readonly preferenceMatch = computed(() =>
+    computePreferenceMatchRate(this.plan()?.shifts ?? [], this.peopleById())
+  );
+
+  readonly shirtSummary = computed(() => {
+    const all = this.people();
+    if (this.shirtScope() === 'all') {
+      return computeShirtSummary(all);
+    }
+    const assignedIds = new Set(
+      (this.plan()?.shifts ?? []).flatMap((sv) => sv.volunteers.map((v) => v.personId))
+    );
+    return computeShirtSummary(all.filter((p) => assignedIds.has(p.personId)));
+  });
+
+  readonly shirtTotalCount = computed(() =>
+    this.shirtSummary().reduce((sum, b) => sum + b.count, 0)
+  );
+
+  tagsForPerson(personId: string): SmartTag[] {
+    return extractSmartTags(this.peopleById().get(personId));
+  }
+
+  preferenceFor(personId: string, shiftPost: string): 'MATCHED' | 'NEUTRAL' | 'MISMATCHED' {
+    return matchPreference(this.peopleById().get(personId)?.preferredPost, shiftPost);
+  }
+
+  preferredPostOf(personId: string): string | null {
+    return this.peopleById().get(personId)?.preferredPost ?? null;
+  }
+
+  toggleTagFilter(tag: SmartTagId | 'minor'): void {
+    this.activeTagFilter.set(this.activeTagFilter() === tag ? null : tag);
+  }
 
   readonly filteredShifts = computed(() => {
     const current = this.plan();
@@ -76,10 +167,29 @@ export class ShiftsComponent {
 
     const query = this.search().trim().toLowerCase();
     const activeFilter = this.filter();
+    const activeDay = this.dayFilter();
+    const tagFilter = this.activeTagFilter();
 
     return current.shifts.filter((sv) => {
+      if (activeDay !== 'all' && sv.shift.day !== activeDay) return false;
       if (activeFilter === 'shortage' && sv.covered) return false;
       if (activeFilter === 'covered' && !sv.covered) return false;
+
+      if (tagFilter) {
+        const peopleIds = [
+          ...sv.volunteers.map((v) => v.personId),
+          ...sv.candidates.map((c) => c.personId),
+        ];
+        const hasTag = peopleIds.some((pid) => {
+          const tags = this.tagsForPerson(pid);
+          if (tagFilter === 'minor') {
+            return tags.some((t) => t.id === 'minor-consent' || t.id === 'minor-no-consent');
+          }
+          return tags.some((t) => t.id === tagFilter);
+        });
+        if (!hasTag) return false;
+      }
+
       if (!query) return true;
 
       return (
@@ -123,9 +233,30 @@ export class ShiftsComponent {
       if (id !== this.eventId()) {
         this.eventId.set(id);
         this.resetTransientState();
+        this.loadEventTitle(id);
         this.loadInitialData();
       }
     });
+  }
+
+  /** The title is a nicety: without Apollo (unit tests) the page falls back to the id. */
+  private injectEventQuery(): GetEventByIdGQL | null {
+    try {
+      return inject(GetEventByIdGQL);
+    } catch {
+      return null;
+    }
+  }
+
+  private loadEventTitle(id: string): void {
+    this.eventTitle.set('');
+    this.eventQuery
+      ?.fetch({ variables: { id } })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (res) => this.eventTitle.set(res.data?.getEventById?.details.title ?? ''),
+        error: () => this.eventTitle.set(''),
+      });
   }
 
   private resetTransientState(): void {
@@ -550,6 +681,36 @@ export class ShiftsComponent {
       };
     }
     return { status: 0, message: 'An unexpected error occurred. Please try again.' };
+  }
+
+  /** The shift editor answers with the fresh plan, so the page never shows stale seats. */
+  onPlanChanged(updated: PlanView): void {
+    this.plan.set(updated);
+    this.moveDraft.set(null);
+    this.conflictBanner.set('');
+  }
+
+  exportHours(): void {
+    const id = this.eventId();
+    if (!id || this.exportingHours()) return;
+    this.exportingHours.set(true);
+    this.console
+      .hoursCsv(id)
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.exportingHours.set(false)),
+      )
+      .subscribe({
+        next: (blob) => {
+          const url = URL.createObjectURL(blob);
+          const anchor = document.createElement('a');
+          anchor.href = url;
+          anchor.download = `hours-${id}.csv`;
+          anchor.click();
+          URL.revokeObjectURL(url);
+        },
+        error: (err: unknown) => this.errorBanner.set(this.extractError(err).message),
+      });
   }
 
   private shiftLabel(view: PlanView, shiftId: string): string {

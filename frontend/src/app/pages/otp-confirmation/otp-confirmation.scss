@@ -136,6 +136,13 @@
       border-radius: 8px;
       font-size: 1.2rem;
       letter-spacing: 3px;
+
+      &[type='email'] {
+        font-size: 1rem;
+        letter-spacing: normal;
+        text-align: left;
+        min-width: 0;
+      }
       text-align: center;
       outline: none;
       transition: border-color 0.2s, box-shadow 0.2s;

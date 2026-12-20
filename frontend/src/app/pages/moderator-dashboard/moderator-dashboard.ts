@@ -1,12 +1,14 @@
 import { Component, computed, inject, OnInit, signal, DestroyRef } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
+import { RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { firstValueFrom } from 'rxjs';
 
 import { TranslatePipe } from '../../common/pipes/translate-pipe';
-import { QrScannerComponent } from '../event-management/qr-scanner/qr-scanner.component';
+import { ROUTE_HELPERS } from '../../config/routes.config';
 
 import {
   ApproveEventGQL,
@@ -28,10 +30,10 @@ export type EventItem = GetFilteredEventsQuery['getFilteredEvents']['events'][nu
   imports: [
     CommonModule,
     DatePipe,
+    RouterLink,
     MatIconModule,
     MatProgressSpinnerModule,
     TranslatePipe,
-    QrScannerComponent,
   ],
   templateUrl: './moderator-dashboard.html',
   styleUrl: './moderator-dashboard.scss',
@@ -40,10 +42,11 @@ export class ModeratorDashboardComponent implements OnInit {
   private readonly getFilteredEventsGQL = inject(GetFilteredEventsGQL);
   private readonly approveEventGQL = inject(ApproveEventGQL);
   private readonly rejectEventGQL = inject(RejectEventGQL);
+  private readonly http = inject(HttpClient);
+  readonly routeHelpers = ROUTE_HELPERS;
   private readonly destroyRef = inject(DestroyRef);
 
   readonly EventStatus = EventStatus;
-  readonly activeTab = signal<'pending' | 'scanner'>('pending');
   readonly isLoading = signal<boolean>(true);
   readonly isProcessing = signal<string | null>(null);
   readonly actionError = signal<string | null>(null);
@@ -56,6 +59,7 @@ export class ModeratorDashboardComponent implements OnInit {
   readonly totalEvents = signal<number>(0);
   readonly events = signal<EventItem[]>([]);
   readonly selectedEvent = signal<EventItem | null>(null);
+  readonly confirmAction = signal<{ event: EventItem; type: 'approve' | 'reject' | 'delete' } | null>(null);
 
   readonly totalPages = computed(() =>
     Math.ceil(this.totalEvents() / this.pageSize()) || 1
@@ -129,6 +133,65 @@ export class ModeratorDashboardComponent implements OnInit {
   prevPage(): void {
     if (this.currentPage() > 0) {
       this.loadEvents(this.currentPage() - 1);
+    }
+  }
+
+  requestAction(event: EventItem, type: 'approve' | 'reject' | 'delete'): void {
+    if (this.isProcessing()) return;
+    this.confirmAction.set({ event, type });
+  }
+
+  cancelConfirmAction(): void {
+    if (this.isProcessing()) return;
+    this.confirmAction.set(null);
+  }
+
+  async executeConfirmedAction(): Promise<void> {
+    const pending = this.confirmAction();
+    if (!pending) return;
+
+    this.confirmAction.set(null);
+    if (pending.type === 'delete') {
+      await this.deleteEventPermanently(pending.event);
+    } else if (pending.type === 'approve') {
+      await this.updateEventStatus(pending.event, EventStatus.Published);
+    } else {
+      await this.updateEventStatus(pending.event, EventStatus.Rejected);
+    }
+  }
+
+  async deleteEventPermanently(event: EventItem): Promise<void> {
+    if (!event.id) return;
+    this.isProcessing.set(event.id);
+    this.actionError.set(null);
+    this.successMessage.set(null);
+
+    try {
+      await firstValueFrom(
+        this.http.delete(`${environment.apiUrl}/v1/events/${event.id}`)
+      );
+
+      this.events.update((list) => list.filter((e) => e.id !== event.id));
+      this.totalEvents.update((tot) => Math.max(0, tot - 1));
+
+      if (this.selectedEvent()?.id === event.id) {
+        this.selectedEvent.set(null);
+      }
+
+      this.successMessage.set('MODERATOR_DASHBOARD.NOTIFICATIONS.DELETED');
+      setTimeout(() => {
+        this.successMessage.set(null);
+      }, 4000);
+
+      if (this.events().length === 0 && this.currentPage() > 0) {
+        this.loadEvents(this.currentPage() - 1);
+      } else if (this.events().length === 0 && this.totalEvents() > 0) {
+        this.loadEvents(0);
+      }
+    } catch {
+      this.actionError.set('MODERATOR_DASHBOARD.ERRORS.DELETE_FAILED');
+    } finally {
+      this.isProcessing.set(null);
     }
   }
 

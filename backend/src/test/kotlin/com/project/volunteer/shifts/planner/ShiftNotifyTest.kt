@@ -13,6 +13,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZoneOffset
+import java.util.concurrent.CompletableFuture
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -29,9 +30,10 @@ private class FakeEmails(var fail: Boolean = false) : EmailService {
     override fun sendShiftNotification(
         to: String, kind: ShiftNoticeKind, eventTitle: String, shifts: List<ShiftLine>,
         previous: List<ShiftLine>, language: LanguageApi
-    ) {
-        if (fail) error("smtp down")
+    ): CompletableFuture<Unit> {
+        if (fail) return CompletableFuture.failedFuture(IllegalStateException("smtp down"))
         sent += Sent(to, kind, eventTitle, shifts, previous)
+        return CompletableFuture.completedFuture(Unit)
     }
 
     override fun sendEnrollmentConfirmation(enrollmentId: String, email: String, language: LanguageApi) = Unit
@@ -51,7 +53,9 @@ class ShiftNotifyTest {
     private val mail = FakeEmails()
     private val notifications = ShiftNotifications(mail, { "Demo <event>" })
     private val kit = PlanKit(h.intake, h.store, notifications)
-    private val plans = PlanService(kit, PlanAccess(h.intake, h.store, h.accounts, kit))
+    private val access = PlanAccess(h.intake, h.store, h.accounts, kit, h.memberships)
+    private val plans = PlanService(kit, access)
+    private val shifts = ShiftService(kit, access)
 
     private fun email(name: String) = h.intake.snapshot.people().first { it.displayName == name }.email
 
@@ -97,12 +101,39 @@ class ShiftNotifyTest {
                 else -> it
             }
         }
-        notifications.assignmentsChanged("E1", before, after, h.intake.snapshot)
+        kit.update("E1") { plan -> Change(plan.state.copy(assignments = after), Unit) }
         val msgs = mail.sent
         assertEquals(setOf(email("Sam"), email("Rae")), msgs.map { it.to }.toSet())
         assertTrue(msgs.all { it.kind == ShiftNoticeKind.CHANGED && it.previous.size == 1 && it.shifts.size >= 1 })
         val text = msgs.joinToString { it.shifts.toString() + it.previous.toString() + it.title }
         assertFalse("Alex" in text || "alex@" in text)
+    }
+
+    @Test fun organizerCreatedShiftIsIncludedWhenAssignedAndRemoved() {
+        shifts.save("E1", "owner", "custom", ShiftRequest("SAT", "09:00", "10:00", "Help desk", 1, 1))
+        plans.assign("E1", "owner", SeatRequest("custom", h.personId("Sam")))
+        assertEquals("Help desk", to("Sam").single().shifts.single().post)
+        mail.sent.clear()
+
+        shifts.remove("E1", "owner", "custom", true)
+        val removed = to("Sam").single()
+        assertEquals(ShiftNoticeKind.REMOVED, removed.kind)
+        assertEquals("Help desk", removed.shifts.single().post)
+    }
+
+    @Test fun changingShiftPostNotifiesOnlyItsVolunteersAndChangingLimitsDoesNot() {
+        plans.generate("E1", "owner", GenerateRequest())
+        mail.sent.clear()
+        shifts.save("E1", "owner", "S1", ShiftRequest("SAT", "09:00", "10:00", "Welcome desk", 1, 1))
+        val changed = to("Sam").single()
+        assertEquals(ShiftNoticeKind.CHANGED, changed.kind)
+        assertEquals("Welcome desk", changed.shifts.single().post)
+        assertEquals("Înregistrare", changed.previous.single().post)
+        assertEquals(1, mail.sent.size)
+
+        mail.sent.clear()
+        shifts.save("E1", "owner", "S1", ShiftRequest("SAT", "09:00", "10:00", "Welcome desk", 1, 2))
+        assertTrue(mail.sent.isEmpty())
     }
 
     @Test fun peopleWithoutAnAddressAreSkipped() {
@@ -125,7 +156,8 @@ class ShiftNotifyTest {
     @Test fun disabledSendsNothing() {
         val off = ShiftNotifications(mail, { "x" }, enabled = false)
         val k = PlanKit(h.intake, h.store, off)
-        PlanService(k, PlanAccess(h.intake, h.store, h.accounts, k)).generate("E1", "owner", GenerateRequest())
+        val access = PlanAccess(h.intake, h.store, h.accounts, k, h.memberships)
+        PlanService(k, access).generate("E1", "owner", GenerateRequest())
         assertTrue(mail.sent.isEmpty())
     }
 
@@ -146,6 +178,20 @@ class ShiftNotifyTest {
         assertEquals(3, reminders("2026-12-18T20:00:00Z", log).sendDue())
         assertTrue(mail.sent.all { it.kind == ShiftNoticeKind.REMINDER })
         assertEquals(0, reminders("2026-12-18T21:00:00Z", log).sendDue())
+    }
+
+    @Test fun failedRemindersCanBeRetriedAndSuccessfulOnesAreNotResent() {
+        plans.generate("E1", "owner", GenerateRequest())
+        mail.sent.clear()
+        mail.fail = true
+        val log = MemoryReminderLog()
+        assertEquals(0, reminders("2026-12-18T20:00:00Z", log).sendDue())
+        assertTrue(mail.sent.isEmpty())
+
+        mail.fail = false
+        assertEquals(3, reminders("2026-12-18T21:00:00Z", log).sendDue())
+        assertEquals(3, mail.sent.size)
+        assertEquals(0, reminders("2026-12-18T22:00:00Z", log).sendDue())
     }
 
     @Test fun noReminderAfterTheShiftStartedOrWithoutAnEventDate() {

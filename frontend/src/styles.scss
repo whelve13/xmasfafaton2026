@@ -74,6 +74,22 @@ html {
   --color-info-soft: #f0f9ff;
   --color-info-border: #bae6fd;
 
+  // Semantic alias tokens used across operational pages
+  --text-primary: #0b1641;
+  --text-muted: #4b4c52;
+  --border-color: #e0e0e1;
+  --surface-bg: #ffffff;
+  --surface-subtle: #f5f7fa;
+  --primary-color: #0067cc;
+  --cl-success: #15803d;
+  --cl-success-soft: #ecfdf5;
+  --cl-warning: #b45309;
+  --cl-warning-soft: #fffbeb;
+  --cl-danger: #dc2626;
+  --cl-danger-soft: #fef2f2;
+  --cl-info: #0284c7;
+  --cl-info-soft: #f0f9ff;
+
   // Surfaces and borders
   --color-bg-subtle: #f5f7fa;
   --color-bg-hover: #f2f6fa;
@@ -135,9 +151,11 @@ html {
   box-sizing: border-box;
 }
 
-// Enforce 16px minimum font size on form inputs to prevent iOS Safari auto-zoom
-input, select, textarea {
-  font-size: 16px !important;
+// Enforce 16px minimum font size on touch inputs to prevent iOS Safari auto-zoom
+@media (pointer: coarse) {
+  input, select, textarea {
+    font-size: 16px !important;
+  }
 }
 
 // Prevent images, video, svg from overflowing their containers
@@ -301,15 +319,15 @@ a.btn-soft {
   }
 }
 
-// Variant 1: Primary action (#111111 -> #0007cb on hover per Design.md)
+// Variant 1: Primary action (cobalt #0067cc -> #00398f on hover)
 .btn-primary {
-  background-color: var(--color-ink) !important;
+  background-color: var(--color-blue) !important;
   color: var(--color-canvas) !important;
-  border-color: var(--color-ink) !important;
+  border-color: var(--color-blue) !important;
 
   &:hover {
-    background-color: var(--color-blue) !important;
-    border-color: var(--color-blue) !important;
+    background-color: var(--color-blue-deep) !important;
+    border-color: var(--color-blue-deep) !important;
   }
 }
 

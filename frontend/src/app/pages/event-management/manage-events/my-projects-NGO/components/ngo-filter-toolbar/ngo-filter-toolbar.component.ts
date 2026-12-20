@@ -15,11 +15,14 @@ export class NgoFilterToolbarComponent {
   readonly searchQuery = input<string>('');
   readonly selectedStatus = input<EventStatus | 'ALL'>('ALL');
   readonly selectedCategory = input<EventCategory | 'ALL'>('ALL');
+  readonly showTrash = input<boolean>(false);
+  readonly trashCount = input<number>(0);
 
   readonly searchChange = output<string>();
   readonly statusChange = output<EventStatus | 'ALL'>();
   readonly categoryChange = output<EventCategory | 'ALL'>();
   readonly clearFilters = output<void>();
+  readonly toggleTrash = output<void>();
 
   readonly availableCategories = Object.values(EventCategory);
   readonly availableStatuses = Object.values(EventStatus);

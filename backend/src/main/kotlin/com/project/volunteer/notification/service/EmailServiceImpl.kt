@@ -14,9 +14,12 @@ import jakarta.mail.MessagingException
 import jakarta.mail.internet.MimeMessage
 import java.io.StringWriter
 import java.nio.charset.StandardCharsets
+import java.util.concurrent.CompletableFuture
+import java.util.concurrent.Executor
 import org.apache.velocity.VelocityContext
 import org.apache.velocity.app.VelocityEngine
 import org.slf4j.LoggerFactory
+import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.core.io.ByteArrayResource
 import org.springframework.core.io.ClassPathResource
@@ -28,7 +31,6 @@ import org.springframework.stereotype.Service
 import org.springframework.util.MimeTypeUtils.IMAGE_PNG_VALUE
 
 private const val HEADER_LOGO_PATH = "templates/assets/favicon.ico"
-private const val X_ICON_CONTENT_TYPE = "image/x-icon"
 
 @Service
 class EmailServiceImpl(
@@ -38,7 +40,9 @@ class EmailServiceImpl(
     private val emailLogRepository: EmailLogRepository,
     @Value("\${spring.mail.sender}")
     private val defaultFromAddress: String,
-    private val qrService: QrService
+    private val qrService: QrService,
+    @Qualifier("shiftMailExecutor")
+    private val shiftMailExecutor: Executor
 ) : EmailService {
 
     private val log = LoggerFactory.getLogger(EmailServiceImpl::class.java)
@@ -164,7 +168,6 @@ class EmailServiceImpl(
         )
     }
 
-    @Async
     override fun sendShiftNotification(
         to: String,
         kind: ShiftNoticeKind,
@@ -172,7 +175,7 @@ class EmailServiceImpl(
         shifts: List<ShiftLine>,
         previous: List<ShiftLine>,
         language: LanguageApi
-    ) {
+    ): CompletableFuture<Unit> = CompletableFuture.supplyAsync({
         val templateName = TemplateName.SHIFT_NOTIFICATION.value
         val content = renderContent(
             templateName = templateName,
@@ -186,7 +189,28 @@ class EmailServiceImpl(
         )
         val subject = messageResolver.get("email.shift.${kind.key}.title", language.value)
 
-        dispatchEmail(to = to, subject = subject, content = content, templateName = templateName)
+        dispatchShiftEmail(to, subject, content, templateName)
+    }, shiftMailExecutor)
+
+    // A completed future means SMTP accepted the message. A failed audit write must not cause a resend.
+    @Suppress("TooGenericExceptionCaught")
+    private fun dispatchShiftEmail(to: String, subject: String, content: String, templateName: String) {
+        var status = EmailStatus.SENT
+        var failure: String? = null
+        try {
+            sendEmail(to, subject, content)
+        } catch (ex: Exception) {
+            status = EmailStatus.FAILED
+            failure = ex.javaClass.simpleName
+            throw ex
+        } finally {
+            runCatching {
+                emailLogRepository.save(EmailLog(
+                    recipient = to, subject = subject, content = content, templateName = templateName,
+                    status = status, errorMessage = failure
+                ))
+            }.onFailure { log.warn("Shift email audit write failed: {}", it.javaClass.simpleName) }
+        }
     }
 
     private fun renderContent(templateName: String, model: Map<String, Any>? = null, language: LanguageApi): String {
@@ -228,11 +252,11 @@ class EmailServiceImpl(
 
         val logoResource = ClassPathResource(HEADER_LOGO_PATH)
         if (logoResource.exists()) {
-            helper.addInline(TemplateKeys.APP_LOGO.value, logoResource, X_ICON_CONTENT_TYPE)
+            helper.addInline(TemplateKeys.APP_LOGO.value, logoResource, IMAGE_PNG_VALUE)
         }
 
         mailSender.send(message)
-        log.info("Email sent successfully to: {} with subject: '{}'", to, subject)
+        log.info("Email sent successfully")
     }
 
     private fun dispatchEmail(

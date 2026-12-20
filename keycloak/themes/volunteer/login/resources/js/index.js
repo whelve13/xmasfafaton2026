@@ -1,5 +1,33 @@
 initDropdown(document.getElementById('langSelect'));
+initBrandHomeLinks();
 handleInputs();
+
+function initBrandHomeLinks() {
+    const allowedOrigins = [
+        'http://localhost:4200',
+        'http://localhost:4201',
+        'https://cluster.iustinr3.workers.dev'
+    ];
+    const recovery = document.getElementById('resume-registration');
+    if (recovery) {
+        const fallback = window.location.hostname === 'localhost' ? allowedOrigins[0] : allowedOrigins[2];
+        recovery.href = fallback + '/confirmare-otp';
+        recovery.hidden = false;
+    }
+    try {
+        const redirectUri = new URLSearchParams(window.location.search).get('redirect_uri');
+        if (!redirectUri) return;
+        const origin = new URL(redirectUri).origin;
+        if (!allowedOrigins.includes(origin)) return;
+        if (recovery) recovery.href = origin + '/confirmare-otp';
+        const homeUrl = origin + '/guest';
+        document.querySelectorAll('.vol-header-brand, .vol-footer-brand').forEach((el) => {
+            el.setAttribute('href', homeUrl);
+        });
+    } catch {
+        // Keep the server-rendered fallback href
+    }
+}
 
 function initDropdown(dropdown) {
     // Skip bellow if no language dropdown present

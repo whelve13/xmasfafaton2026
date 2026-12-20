@@ -10,43 +10,46 @@
     <div class="tab-controls">
       <button
         type="button"
-        class="tab-btn"
-        [class.active]="activeTab() === 'pending'"
-        (click)="activeTab.set('pending')"
+        class="tab-btn active"
       >
         <mat-icon>pending_actions</mat-icon>
         <span>{{ 'MODERATOR_DASHBOARD.TABS.PENDING' | translate }}</span>
         <span class="count-pill">{{ totalEvents() }}</span>
       </button>
-
-      <button
-        type="button"
-        class="tab-btn"
-        [class.active]="activeTab() === 'scanner'"
-        (click)="activeTab.set('scanner')"
-      >
-        <mat-icon>qr_code_scanner</mat-icon>
-        <span>{{ 'MODERATOR_DASHBOARD.TABS.SCANNER' | translate }}</span>
-      </button>
     </div>
   </header>
 
   @if (actionError()) {
-    <div class="alert-banner">
+    <div class="alert-banner" role="alert">
       <mat-icon>error_outline</mat-icon>
-      <span>{{ actionError()! | translate }}</span>
+      <span class="alert-text">{{ actionError()! | translate }}</span>
+      <button
+        type="button"
+        class="alert-close"
+        (click)="actionError.set(null)"
+        [attr.aria-label]="'MY_PROJECTS_NGO.PREVIEW_MODAL.CLOSE_ARIA' | translate"
+      >
+        <mat-icon>close</mat-icon>
+      </button>
     </div>
   }
 
   @if (successMessage()) {
-    <div class="alert-banner success">
+    <div class="alert-banner success" role="status">
       <mat-icon>check_circle</mat-icon>
-      <span>{{ successMessage()! | translate }}</span>
+      <span class="alert-text">{{ successMessage()! | translate }}</span>
+      <button
+        type="button"
+        class="alert-close"
+        (click)="successMessage.set(null)"
+        [attr.aria-label]="'MY_PROJECTS_NGO.PREVIEW_MODAL.CLOSE_ARIA' | translate"
+      >
+        <mat-icon>close</mat-icon>
+      </button>
     </div>
   }
 
-  @if (activeTab() === 'pending') {
-    <section class="tab-content">
+  <section class="tab-content">
       <div class="toolbar">
         <button type="button" class="refresh-btn" (click)="loadEvents()" [disabled]="isLoading()">
           <mat-icon [class.spin]="isLoading()">refresh</mat-icon>
@@ -97,33 +100,52 @@
               </div>
 
               <div class="card-actions">
+                <div class="card-actions-secondary">
+                  <button type="button" class="btn-preview" (click)="selectedEvent.set(item)">
+                    <mat-icon>visibility</mat-icon>
+                    <span>{{ 'MODERATOR_DASHBOARD.ACTIONS.DETAILS' | translate }}</span>
+                  </button>
+
+                  <a class="btn-preview" [routerLink]="routeHelpers.eventVolunteers(item.id)" [queryParams]="{ from: 'moderation' }">
+                    <mat-icon>groups</mat-icon>
+                    <span>{{ 'SHIFT_UI.VOLUNTEERS' | translate }}</span>
+                  </a>
+                </div>
+
+                <div class="card-actions-primary">
+                  <button
+                    type="button"
+                    class="btn-reject"
+                    [disabled]="isProcessing() === item.id"
+                    (click)="requestAction(item, 'reject')"
+                  >
+                    <mat-icon>close</mat-icon>
+                    <span>{{ 'MODERATOR_DASHBOARD.ACTIONS.REJECT' | translate }}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    class="btn-approve"
+                    [disabled]="isProcessing() === item.id"
+                    (click)="requestAction(item, 'approve')"
+                  >
+                    @if (isProcessing() === item.id) {
+                      <mat-spinner diameter="18"></mat-spinner>
+                    } @else {
+                      <mat-icon>check</mat-icon>
+                    }
+                    <span>{{ 'MODERATOR_DASHBOARD.ACTIONS.APPROVE' | translate }}</span>
+                  </button>
+                </div>
+
                 <button
                   type="button"
-                  class="btn-reject"
+                  class="btn-delete-forever"
                   [disabled]="isProcessing() === item.id"
-                  (click)="updateEventStatus(item, EventStatus.Rejected)"
+                  (click)="requestAction(item, 'delete')"
                 >
-                  <mat-icon>close</mat-icon>
-                  <span>{{ 'MODERATOR_DASHBOARD.ACTIONS.REJECT' | translate }}</span>
-                </button>
-
-                <button type="button" class="btn-preview" (click)="selectedEvent.set(item)">
-                  <mat-icon>visibility</mat-icon>
-                  <span>{{ 'MODERATOR_DASHBOARD.ACTIONS.DETAILS' | translate }}</span>
-                </button>
-
-                <button
-                  type="button"
-                  class="btn-approve"
-                  [disabled]="isProcessing() === item.id"
-                  (click)="updateEventStatus(item, EventStatus.Published)"
-                >
-                  @if (isProcessing() === item.id) {
-                    <mat-spinner diameter="18"></mat-spinner>
-                  } @else {
-                    <mat-icon>check</mat-icon>
-                  }
-                  <span>{{ 'MODERATOR_DASHBOARD.ACTIONS.APPROVE' | translate }}</span>
+                  <mat-icon>delete_forever</mat-icon>
+                  <span>{{ 'MODERATOR_DASHBOARD.ACTIONS.DELETE_FOREVER' | translate }}</span>
                 </button>
               </div>
             </article>
@@ -159,15 +181,6 @@
         }
       }
     </section>
-  }
-
-  @if (activeTab() === 'scanner') {
-    <section class="tab-content scanner-tab-wrapper">
-      <div class="scanner-card">
-        <app-qr-scanner></app-qr-scanner>
-      </div>
-    </section>
-  }
 </div>
 
 @if (selectedEvent(); as selected) {
@@ -184,93 +197,173 @@
       </header>
 
       <div class="modal-body">
-        <div class="modal-image" [style.background-image]="'url(' + getImageUrl(selected) + ')'"></div>
-
-        <div class="modal-details-grid">
-          <div class="detail-item">
-            <mat-icon>calendar_today</mat-icon>
-            <div>
-              <strong>{{ 'MODERATOR_DASHBOARD.MODAL.START_DATE' | translate }}</strong>
-              <p>{{ selected.details.startTime | date: 'dd MMMM yyyy, HH:mm' }}</p>
-            </div>
+        <div class="modal-layout">
+          <div class="modal-media-col">
+            <div class="modal-image" [style.background-image]="'url(' + getImageUrl(selected) + ')'"></div>
           </div>
 
-          @if (selected.details.endTime) {
-            <div class="detail-item">
-              <mat-icon>alarm_on</mat-icon>
-              <div>
-                <strong>{{ 'MODERATOR_DASHBOARD.MODAL.END_DATE' | translate }}</strong>
-                <p>{{ selected.details.endTime | date: 'dd MMMM yyyy, HH:mm' }}</p>
+          <div class="modal-info-col">
+            <div class="modal-details-grid">
+              <div class="detail-item">
+                <mat-icon>calendar_today</mat-icon>
+                <div>
+                  <strong>{{ 'MODERATOR_DASHBOARD.MODAL.START_DATE' | translate }}</strong>
+                  <p>{{ selected.details.startTime | date: 'dd MMMM yyyy, HH:mm' }}</p>
+                </div>
               </div>
-            </div>
-          }
 
-          @if (selected.details.location) {
-            <div class="detail-item">
-              <mat-icon>location_on</mat-icon>
-              <div>
-                <strong>{{ 'MODERATOR_DASHBOARD.MODAL.LOCATION' | translate }}</strong>
-                <p>{{ selected.details.location }}</p>
+              @if (selected.details.endTime) {
+                <div class="detail-item">
+                  <mat-icon>alarm_on</mat-icon>
+                  <div>
+                    <strong>{{ 'MODERATOR_DASHBOARD.MODAL.END_DATE' | translate }}</strong>
+                    <p>{{ selected.details.endTime | date: 'dd MMMM yyyy, HH:mm' }}</p>
+                  </div>
+                </div>
+              }
+
+              @if (selected.details.location) {
+                <div class="detail-item">
+                  <mat-icon>location_on</mat-icon>
+                  <div>
+                    <strong>{{ 'MODERATOR_DASHBOARD.MODAL.LOCATION' | translate }}</strong>
+                    <p>{{ selected.details.location }}</p>
+                  </div>
+                </div>
+              }
+
+              <div class="detail-item">
+                <mat-icon>group</mat-icon>
+                <div>
+                  <strong>{{ 'MODERATOR_DASHBOARD.MODAL.CAPACITY' | translate }}</strong>
+                  <p>{{ 'MODERATOR_DASHBOARD.VOLUNTEERS_NEEDED' | translate: { count: selected.details.nrVolunteers } }}</p>
+                </div>
               </div>
-            </div>
-          }
 
-          <div class="detail-item">
-            <mat-icon>group</mat-icon>
-            <div>
-              <strong>{{ 'MODERATOR_DASHBOARD.MODAL.CAPACITY' | translate }}</strong>
-              <p>{{ 'MODERATOR_DASHBOARD.VOLUNTEERS_NEEDED' | translate: { count: selected.details.nrVolunteers } }}</p>
+              @if (selected.details.contactEmail) {
+                <div class="detail-item">
+                  <mat-icon>email</mat-icon>
+                  <div>
+                    <strong>{{ 'MODERATOR_DASHBOARD.MODAL.EMAIL' | translate }}</strong>
+                    <p>{{ selected.details.contactEmail }}</p>
+                  </div>
+                </div>
+              }
+
+              @if (selected.details.contactPhone) {
+                <div class="detail-item">
+                  <mat-icon>phone</mat-icon>
+                  <div>
+                    <strong>{{ 'MODERATOR_DASHBOARD.MODAL.PHONE' | translate }}</strong>
+                    <p>{{ selected.details.contactPhone }}</p>
+                  </div>
+                </div>
+              }
+            </div>
+
+            <div class="modal-description">
+              <h3>{{ 'MODERATOR_DASHBOARD.MODAL.DESCRIPTION_TITLE' | translate }}</h3>
+              <p>{{ selected.details.description }}</p>
             </div>
           </div>
-
-          @if (selected.details.contactEmail) {
-            <div class="detail-item">
-              <mat-icon>email</mat-icon>
-              <div>
-                <strong>{{ 'MODERATOR_DASHBOARD.MODAL.EMAIL' | translate }}</strong>
-                <p>{{ selected.details.contactEmail }}</p>
-              </div>
-            </div>
-          }
-
-          @if (selected.details.contactPhone) {
-            <div class="detail-item">
-              <mat-icon>phone</mat-icon>
-              <div>
-                <strong>{{ 'MODERATOR_DASHBOARD.MODAL.PHONE' | translate }}</strong>
-                <p>{{ selected.details.contactPhone }}</p>
-              </div>
-            </div>
-          }
-        </div>
-
-        <div class="modal-description">
-          <h3>{{ 'MODERATOR_DASHBOARD.MODAL.DESCRIPTION_TITLE' | translate }}</h3>
-          <p>{{ selected.details.description }}</p>
         </div>
       </div>
 
       <footer class="modal-footer">
         <button
           type="button"
-          class="btn-reject"
+          class="btn-delete-forever modal-delete-btn"
           [disabled]="isProcessing() === selected.id"
-          (click)="updateEventStatus(selected, EventStatus.Rejected)"
+          (click)="requestAction(selected, 'delete')"
         >
-          <mat-icon>close</mat-icon>
-          <span>{{ 'MODERATOR_DASHBOARD.ACTIONS.REJECT_EVENT' | translate }}</span>
+          <mat-icon>delete_forever</mat-icon>
+          <span>{{ 'MODERATOR_DASHBOARD.ACTIONS.DELETE_FOREVER' | translate }}</span>
+        </button>
+
+        <div class="modal-footer-right">
+          <button
+            type="button"
+            class="btn-reject"
+            [disabled]="isProcessing() === selected.id"
+            (click)="requestAction(selected, 'reject')"
+          >
+            <mat-icon>close</mat-icon>
+            <span>{{ 'MODERATOR_DASHBOARD.ACTIONS.REJECT_EVENT' | translate }}</span>
+          </button>
+
+          <button
+            type="button"
+            class="btn-approve"
+            [disabled]="isProcessing() === selected.id"
+            (click)="requestAction(selected, 'approve')"
+          >
+            <mat-icon>check</mat-icon>
+            <span>{{ 'MODERATOR_DASHBOARD.ACTIONS.APPROVE_AND_PUBLISH' | translate }}</span>
+          </button>
+        </div>
+      </footer>
+    </div>
+  </div>
+}
+
+@if (confirmAction(); as pending) {
+  <div class="confirm-backdrop" (click)="cancelConfirmAction()">
+    <div class="confirm-panel" role="alertdialog" aria-modal="true" (click)="$event.stopPropagation()">
+      <div class="confirm-icon" [class.approve]="pending.type === 'approve'" [class.danger]="pending.type !== 'approve'">
+        <mat-icon>
+          @if (pending.type === 'approve') {
+            check_circle
+          } @else if (pending.type === 'delete') {
+            delete_forever
+          } @else {
+            block
+          }
+        </mat-icon>
+      </div>
+
+      <h3 class="confirm-title">
+        @if (pending.type === 'approve') {
+          {{ 'MODERATOR_DASHBOARD.CONFIRM.APPROVE_TITLE' | translate }}
+        } @else if (pending.type === 'delete') {
+          {{ 'MODERATOR_DASHBOARD.CONFIRM.DELETE_TITLE' | translate }}
+        } @else {
+          {{ 'MODERATOR_DASHBOARD.CONFIRM.REJECT_TITLE' | translate }}
+        }
+      </h3>
+
+      <p class="confirm-event-name">{{ pending.event.details.title }}</p>
+
+      <p class="confirm-desc">
+        @if (pending.type === 'approve') {
+          {{ 'MODERATOR_DASHBOARD.CONFIRM.APPROVE_DESC' | translate }}
+        } @else if (pending.type === 'delete') {
+          {{ 'MODERATOR_DASHBOARD.CONFIRM.DELETE_DESC' | translate }}
+        } @else {
+          {{ 'MODERATOR_DASHBOARD.CONFIRM.REJECT_DESC' | translate }}
+        }
+      </p>
+
+      <div class="confirm-actions">
+        <button type="button" class="confirm-cancel" (click)="cancelConfirmAction()">
+          {{ 'MODERATOR_DASHBOARD.CONFIRM.CANCEL' | translate }}
         </button>
 
         <button
           type="button"
-          class="btn-approve"
-          [disabled]="isProcessing() === selected.id"
-          (click)="updateEventStatus(selected, EventStatus.Published)"
+          class="confirm-submit"
+          [class.approve]="pending.type === 'approve'"
+          [class.danger]="pending.type !== 'approve'"
+          (click)="executeConfirmedAction()"
         >
-          <mat-icon>check</mat-icon>
-          <span>{{ 'MODERATOR_DASHBOARD.ACTIONS.APPROVE_AND_PUBLISH' | translate }}</span>
+          @if (pending.type === 'approve') {
+            {{ 'MODERATOR_DASHBOARD.ACTIONS.APPROVE' | translate }}
+          } @else if (pending.type === 'delete') {
+            {{ 'MODERATOR_DASHBOARD.ACTIONS.DELETE_FOREVER' | translate }}
+          } @else {
+            {{ 'MODERATOR_DASHBOARD.ACTIONS.REJECT' | translate }}
+          }
         </button>
-      </footer>
+      </div>
     </div>
   </div>
 }

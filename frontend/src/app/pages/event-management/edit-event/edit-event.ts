@@ -12,7 +12,8 @@ import { TranslationService } from '../../../service/translation.service';
 import { GetEventByIdGQL, UpdateEventGQL } from '../../../core/graphql/services.private';
 import { EventCategory, EventDressCode, EventStatus, UpdateEventInput, UpdateEventStatus } from '../../../core/graphql/types';
 import { environment } from '../../../../environments/environment';
-import { of, switchMap, Observable, forkJoin } from 'rxjs';
+import { from, of, switchMap, Observable, forkJoin } from 'rxjs';
+import { compressImageFile } from '../../../core/utils/image-compressor';
 
 export enum EventFileType {
   ATTACHMENT = 'ATTACHMENT',
@@ -315,11 +316,16 @@ export class EditEvent {
     if (!files || files.length === 0) {
       return of(null);
     }
-    const formData = new FormData();
-    files.forEach((file) => formData.append('files', file));
-    return this.http.post(
-      `${environment.apiUrl}/v1/events/${eventId}/files/batch?type=${type}`,
-      formData
+
+    return from(Promise.all(files.map((file) => compressImageFile(file)))).pipe(
+      switchMap((preparedFiles) => {
+        const formData = new FormData();
+        preparedFiles.forEach((file) => formData.append('files', file));
+        return this.http.post(
+          `${environment.apiUrl}/v1/events/${eventId}/files/batch?type=${type}`,
+          formData
+        );
+      })
     );
   }
 
@@ -453,7 +459,7 @@ export class EditEvent {
   }
 
   goBack(): void {
-    this.router.navigate(['/']);
+    this.router.navigate(['/administrare-eveniment']);
   }
 
 }

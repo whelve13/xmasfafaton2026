@@ -3,6 +3,9 @@ package com.project.volunteer.shifts.planner
 import com.project.volunteer.config.jwt.Principal
 import com.project.volunteer.shifts.intake.IntakeError
 import org.springframework.http.CacheControl
+import org.springframework.http.ContentDisposition
+import org.springframework.http.HttpHeaders
+import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
 import org.springframework.http.converter.HttpMessageNotReadableException
 import org.springframework.web.bind.annotation.DeleteMapping
@@ -45,6 +48,13 @@ class PlanController(private val plans: PlanService, private val shifts: ShiftSe
         @PathVariable eventId: String, @RequestBody(required = false) request: GenerateRequest?,
         principal: JavaPrincipal?
     ) = fresh(plans.generate(eventId, actorOf(principal), request ?: GenerateRequest()))
+
+    // Read-only: minimum staffing against optional seats filled, from one plan version.
+    @PostMapping("/plan/compare")
+    fun compare(
+        @PathVariable eventId: String, @RequestBody(required = false) request: GenerateRequest?,
+        principal: JavaPrincipal?
+    ) = fresh(plans.compare(eventId, actorOf(principal), request ?: GenerateRequest()))
 
     @PostMapping("/plan/assignments")
     fun assign(@PathVariable eventId: String, @RequestBody request: SeatRequest, principal: JavaPrincipal?) =
@@ -121,6 +131,11 @@ class AccessController(private val access: PlanAccess) {
 @RestController
 @RequestMapping("/api/v1/events/{eventId}/shifts")
 class AttendanceController(private val attendance: AttendanceService, private val publication: PublicationService) {
+    // The caller's own role and allowed actions in this event. 403 for anyone without a role here.
+    @GetMapping("/access/me")
+    fun capabilities(@PathVariable eventId: String, principal: JavaPrincipal?) =
+        fresh(attendance.capabilities(eventId, actorOf(principal)))
+
     @GetMapping("/roster")
     fun shifts(@PathVariable eventId: String, principal: JavaPrincipal?) =
         fresh(attendance.roster(eventId, actorOf(principal)))
@@ -161,14 +176,19 @@ class AttendanceController(private val attendance: AttendanceService, private va
 @RequestMapping("/api/v1/events/{eventId}/shifts")
 class ExtrasController(private val extras: ShiftExtras) {
     @GetMapping("/roster/{shiftId}/replacements")
-    fun replacements(@PathVariable eventId: String, @PathVariable shiftId: String, principal: JavaPrincipal?) =
-        fresh(extras.replacements(eventId, actorOf(principal), shiftId))
+    fun replacements(
+        @PathVariable eventId: String, @PathVariable shiftId: String,
+        @RequestParam(required = false) absentPersonId: String?, principal: JavaPrincipal?
+    ) = fresh(extras.replacements(eventId, actorOf(principal), shiftId, absentPersonId))
 
     @PostMapping("/roster/{shiftId}/cover")
     fun cover(
-        @PathVariable eventId: String, @PathVariable shiftId: String, @RequestBody request: SeatRequest,
+        @PathVariable eventId: String, @PathVariable shiftId: String, @RequestBody request: CoverRequest,
         principal: JavaPrincipal?
-    ) = fresh(extras.cover(eventId, actorOf(principal), shiftId, required(request.personId, "personId")))
+    ) = fresh(
+        extras.cover(eventId, actorOf(principal), shiftId, required(request.personId, "personId"),
+            request.absentPersonId)
+    )
 
     @PostMapping("/roster/{shiftId}/scan")
     fun scan(
@@ -196,8 +216,31 @@ class MyShiftsController(private val attendance: AttendanceService) {
     @GetMapping("/mine")
     fun mine(principal: JavaPrincipal?) = fresh(attendance.mine(actorOf(principal)))
 
+    @GetMapping("/mine.ics", produces = [ICS_MEDIA_TYPE])
+    fun mineCalendar(principal: JavaPrincipal?) =
+        icsResponse(attendance.calendar(actorOf(principal)))
+
+    @GetMapping("/mine/{eventId}.ics", produces = [ICS_MEDIA_TYPE])
+    fun eventCalendar(@PathVariable eventId: String, principal: JavaPrincipal?) =
+        icsResponse(attendance.calendar(actorOf(principal), eventId = eventId))
+
+    @GetMapping("/mine/{eventId}/{shiftId}.ics", produces = [ICS_MEDIA_TYPE])
+    fun shiftCalendar(
+        @PathVariable eventId: String, @PathVariable shiftId: String, principal: JavaPrincipal?
+    ) = icsResponse(attendance.calendar(actorOf(principal), eventId = eventId, shiftId = shiftId))
+
     @GetMapping("/coordinated")
     fun coordinated(principal: JavaPrincipal?) = fresh(attendance.coordinated(actorOf(principal)))
+
+    private fun icsResponse(file: Pair<String, ByteArray>): ResponseEntity<ByteArray> = ResponseEntity.ok()
+        .cacheControl(CacheControl.noStore())
+        .contentType(MediaType.parseMediaType(ICS_MEDIA_TYPE))
+        .header(
+            HttpHeaders.CONTENT_DISPOSITION,
+            ContentDisposition.attachment().filename(file.first).build().toString()
+        )
+        .header("X-Content-Type-Options", "nosniff")
+        .body(file.second)
 
     @ExceptionHandler(IntakeError::class)
     fun failure(error: IntakeError) = problem(error)

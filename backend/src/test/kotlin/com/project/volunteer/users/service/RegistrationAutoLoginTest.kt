@@ -1,10 +1,15 @@
 package com.project.volunteer.users.service
 
+import com.project.volunteer.BusinessException
+import com.project.volunteer.config.LanguageApi
 import com.project.volunteer.config.SecurityConfig
 import com.project.volunteer.notification.service.EmailService
 import com.project.volunteer.notification.service.OtpGenerator
+import com.project.volunteer.users.CreateUserApi
+import com.project.volunteer.users.CreateUserRoleApi
 import com.project.volunteer.users.User
 import com.project.volunteer.users.UserInvalidCredentialsException
+import com.project.volunteer.users.UserNotFoundException
 import com.project.volunteer.users.UserRole
 import com.project.volunteer.users.UserStatus
 import com.project.volunteer.users.repository.UserRepository
@@ -90,6 +95,37 @@ class RegistrationAutoLoginTest {
         assertEquals(sha256(confirmation.loginToken), saved.registrationLoginTokenHash)
         assertNotNull(saved.registrationLoginTokenExpiresAt)
         assertTrue(saved.registrationLoginTokenExpiresAt.isAfter(Instant.now()))
+    }
+
+    @Test
+    fun repeatedSignupResumesOnlyPendingRegistrationsAndKeepsTheOriginalCode() {
+        val pending = inactiveUser("ana@example.test", "123456")
+        val input = CreateUserApi(
+            "Ana", "Test", pending.email, "Secret123!", "+37360000000", CreateUserRoleApi.VOLUNTEER
+        )
+        for ((account, code) in listOf(
+            pending to "409-005",
+            pending.copy(status = UserStatus.ACTIVE) to "409-001",
+            pending.copy(registrationOtpHash = null, registrationExpiresAt = null) to "409-001"
+        )) {
+            `when`(userRepository.findByEmail(input.email)).thenReturn(Optional.of(account))
+            val error = assertFailsWith<BusinessException> { service.selfRegister(input, LanguageApi.RO) }
+            assertEquals(code, error.errorCode)
+        }
+        verify(userRepository, org.mockito.Mockito.never()).save(any(User::class.java))
+    }
+
+    @Test
+    fun resendDoesNotStartRegistrationForDisabledAccounts() {
+        val disabled = inactiveUser("ana@example.test", "123456").copy(
+            registrationOtpHash = null,
+            registrationExpiresAt = null
+        )
+        `when`(userRepository.findByEmailAndStatus(disabled.email, UserStatus.INACTIVE))
+            .thenReturn(Optional.of(disabled))
+        assertFailsWith<UserNotFoundException> {
+            service.resendRegistrationOtp(disabled.email, LanguageApi.RO)
+        }
     }
 
     @Test

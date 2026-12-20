@@ -17,35 +17,29 @@
       <!-- Navigation Links (Desktop Centered) -->
       <nav class="nav-links">
         <a [routerLink]="projectsRoute()" class="nav-link">{{ 'NAV.PROJECTS' | translate }}</a>
-        <a routerLink="/despre" class="nav-link">{{ 'NAV.ABOUT' | translate }}</a>
+        <a
+          href="/calendar"
+          class="nav-link"
+          (click)="onProtectedNavClick($event, '/calendar')"
+        >
+          {{ 'NAV.CALENDAR' | translate }}
+        </a>
+        <a
+          [href]="shiftsRoute()"
+          class="nav-link"
+          (click)="onProtectedNavClick($event, shiftsRoute())"
+        >
+          {{ 'NAV.SHIFTS' | translate }}
+        </a>
       </nav>
 
       <!-- Action Buttons & Language Switcher -->
       <div class="header-actions">
-        <!-- 1. Language Dropdown -->
-        <button mat-button [matMenuTriggerFor]="langMenu" class="lang-selector-btn">
-          <mat-icon class="lang-icon">language</mat-icon>
-          <span class="lang-code">{{ translationService.currentLang() | uppercase }}</span>
-          <mat-icon class="arrow-icon">arrow_drop_down</mat-icon>
-        </button>
-
-        <mat-menu #langMenu="matMenu" class="lang-dropdown-menu">
-          <button mat-menu-item (click)="changeLanguage('ro')">
-            <span>Română (RO)</span>
-          </button>
-          <button mat-menu-item (click)="changeLanguage('en')">
-            <span>English (EN)</span>
-          </button>
-          <button mat-menu-item (click)="changeLanguage('ru')">
-            <span>Русский (RU)</span>
-          </button>
-        </mat-menu>
-
         @if (!authService.isAuthenticated()) {
-          <!-- 3. Login Button (Desktop) -->
+          <!-- 1. Login Button (Desktop) -->
           <button mat-button class="btn-outline desktop-only-action" (click)="login()">{{ 'NAV.LOGIN' | translate }}</button>
 
-          <!-- 4. Become Volunteer / Sign Up Button (Desktop) -->
+          <!-- 2. Become Volunteer / Sign Up Button (Desktop) -->
           <button mat-button routerLink="/inregistrare" class="btn-primary desktop-only-action">
             {{ 'NAV.BECOME_VOLUNTEER' | translate }}
           </button>
@@ -75,7 +69,11 @@
               <mat-icon>person</mat-icon>
               <span>{{ 'NAV.MY_PROFILE' | translate }}</span>
             </button>
-            @if (authService.hasRole(USER_ROLES.MODERATOR)) {
+            <button mat-menu-item routerLink="/calendar">
+              <mat-icon>calendar_month</mat-icon>
+              <span>{{ 'NAV.CALENDAR' | translate }}</span>
+            </button>
+            @if (authService.hasRole(USER_ROLES.MODERATOR) || authService.hasRole(USER_ROLES.ADMIN)) {
               <button mat-menu-item routerLink="/moderare">
                 <mat-icon>shield</mat-icon>
                 <span>{{ 'NAV.MODERATOR_DASHBOARD' | translate }}</span>
@@ -95,6 +93,14 @@
                 <mat-icon>list_alt</mat-icon>
                 <span>{{ 'NAV.MY_PROJECTS' | translate }}</span>
               </button>
+              <button mat-menu-item routerLink="/my-shifts">
+                <mat-icon>schedule</mat-icon>
+                <span>{{ 'NAV.MY_SHIFTS' | translate }}</span>
+              </button>
+              <button mat-menu-item routerLink="/coordinator">
+                <mat-icon>how_to_reg</mat-icon>
+                <span>{{ 'NAV.COORDINATOR' | translate }}</span>
+              </button>
             }
             <mat-divider></mat-divider>
             <button mat-menu-item (click)="logout()" class="logout-menu-item">
@@ -103,6 +109,42 @@
             </button>
           </mat-menu>
         }
+
+        <!-- Language Dropdown (Stefanini style) -->
+        <div #langContainer class="lang" [class.active]="isLangMenuOpen()">
+          <button
+            type="button"
+            class="lang-trigger"
+            [attr.aria-expanded]="isLangMenuOpen()"
+            aria-haspopup="listbox"
+            aria-label="Select language"
+            (click)="toggleLangMenu($event)"
+          >
+            <span class="lang-code">{{ translationService.currentLang() | uppercase }}</span>
+            <svg class="lang-arrow" width="21" height="20" viewBox="0 0 21 20" fill="none" aria-hidden="true">
+              <path
+                d="M16.293 7.73271C16.5787 8.03263 16.5672 8.50737 16.2672 8.79306L11.0168 13.7944C10.7271 14.0703 10.2719 14.0703 9.9822 13.7944L4.73173 8.79306C4.43181 8.50737 4.42028 8.03263 4.70597 7.73271C4.99166 7.43279 5.46639 7.42125 5.76631 7.70694L10.4995 12.2155L15.2327 7.70694C15.5326 7.42125 16.0073 7.43279 16.293 7.73271Z"
+                fill="currentColor"
+              />
+            </svg>
+          </button>
+
+          <ul class="lang-dropdown" role="listbox" aria-label="Language">
+            @for (lang of otherLanguages(); track lang) {
+              <li class="lang-item">
+                <button
+                  type="button"
+                  role="option"
+                  class="lang-option"
+                  aria-selected="false"
+                  (click)="changeLanguage(lang)"
+                >
+                  {{ lang | uppercase }}
+                </button>
+              </li>
+            }
+          </ul>
+        </div>
       </div>
     </div>
   </mat-toolbar>
@@ -114,10 +156,14 @@
     <mat-icon>explore</mat-icon>
     <span>{{ 'NAV.PROJECTS' | translate }}</span>
   </a>
-  <a mat-menu-item routerLink="/despre">
-    <mat-icon>info</mat-icon>
-    <span>{{ 'NAV.ABOUT' | translate }}</span>
-  </a>
+  <button mat-menu-item type="button" (click)="onProtectedNavClick($event, '/calendar')">
+    <mat-icon>calendar_month</mat-icon>
+    <span>{{ 'NAV.CALENDAR' | translate }}</span>
+  </button>
+  <button mat-menu-item type="button" (click)="onProtectedNavClick($event, shiftsRoute())">
+    <mat-icon>schedule</mat-icon>
+    <span>{{ 'NAV.SHIFTS' | translate }}</span>
+  </button>
 
   <mat-divider></mat-divider>
 
@@ -131,6 +177,12 @@
       <span>{{ 'NAV.BECOME_VOLUNTEER' | translate }}</span>
     </a>
   } @else {
+    @if (authService.hasRole(USER_ROLES.MODERATOR) || authService.hasRole(USER_ROLES.ADMIN)) {
+      <a mat-menu-item routerLink="/moderare">
+        <mat-icon>shield</mat-icon>
+        <span>{{ 'NAV.MODERATOR_DASHBOARD' | translate }}</span>
+      </a>
+    }
     @if (authService.canManageEvents()) {
       <a mat-menu-item routerLink="/adauga-eveniment">
         <mat-icon>add_circle</mat-icon>
@@ -149,6 +201,14 @@
         <mat-icon>list_alt</mat-icon>
         <span>{{ 'NAV.MY_PROJECTS' | translate }}</span>
       </a>
+      <a mat-menu-item routerLink="/my-shifts">
+        <mat-icon>schedule</mat-icon>
+        <span>{{ 'NAV.MY_SHIFTS' | translate }}</span>
+      </a>
+      <a mat-menu-item routerLink="/coordinator">
+        <mat-icon>how_to_reg</mat-icon>
+        <span>{{ 'NAV.COORDINATOR' | translate }}</span>
+      </a>
     }
     <a mat-menu-item routerLink="/profil">
       <mat-icon>person</mat-icon>
@@ -161,3 +221,21 @@
     </button>
   }
 </mat-menu>
+
+@if (authNoticeVisible()) {
+  <div class="auth-notice-toast" role="alert" aria-live="polite">
+    <mat-icon class="auth-notice-icon">lock_outline</mat-icon>
+    <span class="auth-notice-text">{{ 'NAV.SIGN_IN_REQUIRED' | translate }}</span>
+    <button type="button" class="auth-notice-login" (click)="login()">
+      {{ 'NAV.LOGIN' | translate }}
+    </button>
+    <button
+      type="button"
+      class="auth-notice-close"
+      (click)="dismissAuthNotice()"
+      [attr.aria-label]="'MY_PROJECTS_NGO.PREVIEW_MODAL.CLOSE_ARIA' | translate"
+    >
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+}

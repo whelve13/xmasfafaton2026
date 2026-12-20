@@ -1,17 +1,25 @@
 package com.project.volunteer.shifts.intake
 
 import com.mongodb.client.MongoClients
-import com.project.volunteer.config.jwt.Principal
+import com.project.volunteer.config.jwt.CustomJwtConverter
+import com.project.volunteer.event.Event
 import com.project.volunteer.event.repository.EventRepository
+import com.project.volunteer.users.User
+import com.project.volunteer.users.UserRole
+import com.project.volunteer.users.UserStatus
 import com.project.volunteer.users.repository.UserRepository
 import java.nio.file.Files
 import java.nio.file.Path
+import java.util.Optional
 import java.util.UUID
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 import org.junit.jupiter.api.Assumptions.assumeTrue
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.EnumSource
 import org.mockito.Mockito
 import org.springframework.data.mongodb.core.MongoTemplate
 import org.springframework.http.MediaType
@@ -23,41 +31,60 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders
 import tools.jackson.databind.json.JsonMapper
 
 class IntakeHttpTest {
-    private val owner = Principal("owner", "owner@example.invalid", "Demo", "Owner",
-        Jwt.withTokenValue("synthetic").header("alg","none").subject("owner").build(), emptyList())
     private val root = Path.of("../fixtures")
     private val path = "/api/v1/events/E-DEMO/shifts"
+    private val users = Mockito.mock(UserRepository::class.java)
+    private val events = Mockito.mock(EventRepository::class.java)
+    private val access = MongoIntakeStore(Mockito.mock(MongoTemplate::class.java), events, users)
+    private val store = MemoryIntakeStore(access)
+    private val mvc = MockMvcBuilders.standaloneSetup(IntakeController(ImportService(store))).build()
+    private val mapper = JsonMapper.builder().build()
 
-    private class Memory : IntakeStore {
-        var state = IntakeSnapshot()
-        override fun requireOrganizer(event: String, actor: String) {
-            if (actor != "owner" || event != "E-DEMO") throw IntakeError("FORBIDDEN","Interzis",403)
-        }
-        override fun read(event: String) = state
-        override fun save(event: String, expected: Long, next: IntakeSnapshot) {
-            if (state.revision != expected) conflict()
-            state = next
-        }
+    private fun upload() = multipart("$path/preview")
+        .file(MockMultipartFile("volunteers", Files.readAllBytes(root.resolve("signup.csv"))))
+        .file(MockMultipartFile("shifts", Files.readAllBytes(root.resolve("intake/demo.csv"))))
+
+    private fun commit(previewId: String) = post("$path/import")
+        .contentType(MediaType.APPLICATION_JSON)
+        .content(mapper.writeValueAsBytes(CommitRequest(previewId, 0)))
+
+    private fun account(role: UserRole, status: UserStatus = UserStatus.ACTIVE) {
+        val user = Mockito.mock(User::class.java)
+        Mockito.`when`(user.role).thenReturn(role)
+        Mockito.`when`(user.status).thenReturn(status)
+        Mockito.`when`(users.findById("owner")).thenReturn(Optional.of(user))
     }
 
-    @Test fun multipartThenJson() {
-        val store = MemoryIntakeStore(Memory())
-        val mvc = MockMvcBuilders.standaloneSetup(IntakeController(ImportService(store))).build()
-        fun upload(base: String) = multipart("$base/preview")
-            .file(MockMultipartFile("volunteers", Files.readAllBytes(root.resolve("signup.csv"))))
-            .file(MockMultipartFile("shifts", Files.readAllBytes(root.resolve("intake/demo.csv"))))
-        assertEquals(401, mvc.perform(upload(path)).andReturn().response.status)
-        val denied = mvc.perform(upload(path.replace("E-DEMO", "other")).principal(owner)).andReturn().response
-        assertEquals(403, denied.status)
-        assertFalse(denied.contentAsString.contains("example.invalid"))
-        val response = mvc.perform(upload(path).principal(owner)).andReturn().response
+    private fun ownedEvent() {
+        val event = Mockito.mock(Event::class.java)
+        Mockito.`when`(events.findByIdAndCreatedBy("E-DEMO", "owner")).thenReturn(Optional.of(event))
+    }
+
+    private fun principal(role: UserRole) =
+        CustomJwtConverter().convert(
+            Jwt.withTokenValue("synthetic").header("alg", "none")
+                .subject("f:provider:owner").claim("external_id", "owner").claim("role", listOf(role.name))
+                .claim("email", "owner@example.invalid").claim("given_name", "Demo").claim("family_name", "Owner")
+                .build()
+        )
+
+    @ParameterizedTest
+    @EnumSource(UserRole::class, names = ["MODERATOR", "NGO", "ADMIN"])
+    fun eventOwnerCanPreviewAndCommitWithFederatedSubject(role: UserRole) {
+        account(role)
+        ownedEvent()
+        val actor = principal(role)
+        assertEquals("owner", actor.name)
+        assertTrue(actor.hasRealmRole(role.name))
+        val response = mvc.perform(upload().principal(actor)).andReturn().response
         assertEquals(200, response.status)
         assertEquals("no-store", response.getHeader("Cache-Control"))
-        val mapper = JsonMapper.builder().build()
         val id = mapper.readTree(response.contentAsByteArray)["previewId"].asString()
-        val body = mapper.writeValueAsBytes(CommitRequest(id,0))
-        fun send() = mvc.perform(post("$path/import").principal(owner)
-            .contentType(MediaType.APPLICATION_JSON).content(body)).andReturn().response
+        fun send() = mvc.perform(commit(id).principal(actor)).andReturn().response
+        account(role, UserStatus.SUSPENDED)
+        assertEquals(403, send().status)
+        assertEquals(0L, store.read("E-DEMO").revision)
+        account(role)
         val result = send()
         assertEquals(200, result.status)
         assertEquals(3, mapper.readTree(result.contentAsByteArray)["imported"].asInt())
@@ -66,8 +93,26 @@ class IntakeHttpTest {
         assertEquals(1, mapper.readTree(stale.contentAsByteArray)["revision"].asInt())
     }
 
+    @Test fun anonymousCannotPreviewOrCommit() {
+        assertEquals(401, mvc.perform(upload()).andReturn().response.status)
+        assertEquals(401, mvc.perform(commit("another-preview")).andReturn().response.status)
+    }
+
+    @ParameterizedTest
+    @EnumSource(UserRole::class)
+    fun nonOwnersCannotPreviewOrCommit(role: UserRole) {
+        account(role)
+        val actor = principal(role)
+        val denied = mvc.perform(upload().principal(actor)).andReturn().response
+        assertEquals(403, denied.status)
+        assertFalse(denied.contentAsString.contains("example.invalid"))
+        assertEquals(403, mvc.perform(commit("another-preview").principal(actor)).andReturn().response.status)
+        assertEquals(0L, store.read("E-DEMO").revision)
+    }
+
     @Test fun excelWindows1250UploadIsAcceptedOverHttp() {
-        val mvc = MockMvcBuilders.standaloneSetup(IntakeController(ImportService(MemoryIntakeStore(Memory())))).build()
+        account(UserRole.NGO)
+        ownedEvent()
         val ansi = charset("windows-1250")
         val volunteers = "name;email;phone;age;availability\nŞtefan Ţăran;stefan@example.invalid;;30;sâmbătă 9-12\n"
             .toByteArray(ansi)
@@ -75,28 +120,23 @@ class IntakeHttpTest {
             .toByteArray(Charsets.UTF_8)
         val response = mvc.perform(multipart("$path/preview")
             .file(MockMultipartFile("volunteers", volunteers)).file(MockMultipartFile("shifts", shifts))
-            .principal(owner)).andReturn().response
+            .principal(principal(UserRole.NGO))).andReturn().response
         assertEquals(200, response.status)
-        assertEquals(1, JsonMapper.builder().build().readTree(response.contentAsByteArray)["counts"]["rows"].asInt())
+        assertEquals(1, mapper.readTree(response.contentAsByteArray)["counts"]["rows"].asInt())
     }
 
-    @Test fun missingOrInactiveMembershipCannotReadContacts() {
-        val users = Mockito.mock(UserRepository::class.java)
-        val events = Mockito.mock(EventRepository::class.java)
-        val store = MongoIntakeStore(Mockito.mock(MongoTemplate::class.java), events, users)
-        val user = Mockito.mock(com.project.volunteer.users.User::class.java)
-        Mockito.`when`(users.findById("u")).thenReturn(java.util.Optional.of(user))
-        for (role in com.project.volunteer.users.UserRole.entries) {
-            Mockito.`when`(user.role).thenReturn(role)
-            Mockito.`when`(user.status).thenReturn(com.project.volunteer.users.UserStatus.ACTIVE)
-            assertEquals(403, assertFailsWith<IntakeError> { store.requireOrganizer("other", "u") }.status)
+    @Test fun missingInactiveAndVolunteerAccountsCannotImportEvenWithMatchingOwnerId() {
+        ownedEvent()
+        fun denied() {
+            assertEquals(403, assertFailsWith<IntakeError> { access.requireOrganizer("E-DEMO", "owner") }.status)
         }
-        Mockito.`when`(user.role).thenReturn(com.project.volunteer.users.UserRole.NGO)
-        val owned = Mockito.mock(com.project.volunteer.event.Event::class.java)
-        Mockito.`when`(events.findByIdAndCreatedBy("e", "u")).thenReturn(java.util.Optional.of(owned))
-        store.requireOrganizer("e","u")
-        Mockito.`when`(user.status).thenReturn(com.project.volunteer.users.UserStatus.SUSPENDED)
-        assertEquals(403, assertFailsWith<IntakeError> { store.requireOrganizer("e","u") }.status)
+        denied()
+        account(UserRole.VOLUNTEER)
+        denied()
+        for (role in UserRole.entries) {
+            account(role, UserStatus.INACTIVE)
+            denied()
+        }
     }
 
     @Test fun isolatedMongoRoundTrip() {

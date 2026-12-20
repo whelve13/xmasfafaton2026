@@ -1,5 +1,6 @@
 package com.project.volunteer.shifts.intake
 
+import java.net.HttpURLConnection
 import java.time.Clock
 import java.util.UUID
 
@@ -15,6 +16,18 @@ data class Correction(
 )
 data class CommitRequest(val previewId: String, val expectedRevision: Long,
     val corrections: List<Correction> = emptyList())
+data class ManualPersonInput(
+    val personId: String? = null,
+    val displayName: String = "",
+    val email: String? = null,
+    val phone: String? = null,
+    val preferredPost: String? = null,
+    val shirtSize: String? = null,
+    val notes: String? = null,
+    val age: Int? = null,
+    val windows: List<Window>? = null
+)
+data class UpdateRosterRequest(val people: List<ManualPersonInput> = emptyList())
 data class ImportResult(val revision: Long, val imported: Int, val added: Int, val skipped: Int, val shifts: Int)
 data class IntakePreview(
     val previewId: String, val revision: Long, val expiresAt: Long,
@@ -78,8 +91,10 @@ private fun PersonReview.correct(change: Correction?): PersonReview {
     val cleanPhone = phoneKey(number).orEmpty()
     val merged = mergeWindows(intervals)
     val hasContact = cleanEmail.isNotBlank() || cleanPhone.isNotBlank()
+    // Hours typed by the organizer replace what was guessed, so the guess-related notes no longer apply.
+    val stale = if (change.windows != null) setOf(WARN_INFERRED_DAY, WARN_NO_WHOLE_SHIFT) else emptySet()
     val updatedWarnings = blockingWarnings(name, hasContact, merged.isNotEmpty()) +
-        warnings.filterNot { it in BLOCKING_WARNINGS }
+        warnings.filterNot { it in BLOCKING_WARNINGS || it in stale }
     return copy(displayName = name, email = cleanEmail, phone = cleanPhone,
         windows = merged, warnings = updatedWarnings)
 }
@@ -102,7 +117,11 @@ private fun rebase(saved: PersonReview, fresh: PersonReview, manualWindows: Bool
             fresh.warnings.filterNot { it in BLOCKING_WARNINGS })
 }
 
-class ImportService(private val store: IntakeStore, private val clock: Clock = Clock.systemUTC()) {
+class ImportService(
+    private val store: IntakeStore,
+    private val clock: Clock = Clock.systemUTC(),
+    private val aiClient: AiAvailabilityClient? = null
+) {
     private data class Pending(
         val event: String, val actor: String, val preview: IntakePreview, val manualWindows: Set<String>
     )
@@ -180,6 +199,18 @@ class ImportService(private val store: IntakeStore, private val clock: Clock = C
         return issuesCsv(activePreview(event, actor, previewId).preview)
     }
 
+    // Read-only preview helper: runs AI analysis on unclear availability texts without persisting changes.
+    fun suggestAvailability(event: String, actor: String, previewId: String): AiSuggestResponse {
+        store.requireOrganizer(event, actor)
+        val preview = activePreview(event, actor, previewId).preview
+        val client = aiClient ?: throw IntakeError(
+            "AI_UNAVAILABLE",
+            "Asistentul AI nu este activat pe acest mediu.",
+            HttpURLConnection.HTTP_UNAVAILABLE
+        )
+        return suggestForPreview(preview.people, preview.shifts, client)
+    }
+
     private fun activePreview(event: String, actor: String, previewId: String): Pending {
         val cached = synchronized(pending) { pending[previewId] }
         val valid = cached?.takeIf { it.event == event && it.actor == actor }
@@ -187,6 +218,74 @@ class ImportService(private val store: IntakeStore, private val clock: Clock = C
             throw IntakeError("EXPIRED", "Previzualizarea a expirat. Încărcați din nou fișierele.", CONFLICT)
         }
         return valid
+    }
+
+    fun currentPeople(event: String, actor: String): List<com.project.volunteer.shifts.contracts.Person> {
+        store.requireOrganizer(event, actor)
+        return store.read(event).people()
+    }
+
+    fun updateRoster(
+        event: String,
+        actor: String,
+        request: UpdateRosterRequest
+    ): List<com.project.volunteer.shifts.contracts.Person> {
+        store.requireOrganizer(event, actor)
+        val current = store.read(event)
+        val existingById = current.records.associateBy { it.personId }
+        val updatedRecords = request.people.mapIndexed { idx, item ->
+            val cleanName = item.displayName.trim()
+            if (cleanName.isBlank()) invalid("Completați numele pentru fiecare voluntar.")
+            val cleanEmail = item.email?.trim().orEmpty()
+            val cleanPhone = item.phone?.trim().orEmpty()
+            val cleanPost = item.preferredPost?.trim().orEmpty()
+            val cleanNotes = item.notes?.trim().orEmpty()
+            val cleanShirt = item.shirtSize?.trim()?.uppercase().orEmpty()
+            val cleanAge = item.age?.takeIf { it in 1..MAX_AGE }?.toString().orEmpty()
+            val existing = item.personId?.let { existingById[it] }
+            val windows = item.windows ?: existing?.windows ?: emptyList()
+            val personId = existing?.personId ?: "M-${UUID.randomUUID().toString().take(8)}"
+            val sources = if (existing != null) {
+                if (cleanShirt.isNotEmpty() && existing.sources.isNotEmpty()) {
+                    existing.sources.dropLast(1) + existing.sources.last().copy(shirt = cleanShirt)
+                } else {
+                    existing.sources
+                }
+            } else {
+                listOf(
+                    Signup(
+                        row = idx + 1, timestamp = "", name = cleanName, email = cleanEmail,
+                        phone = cleanPhone, age = cleanAge, availability = "",
+                        preferredPost = cleanPost, shirt = cleanShirt, notes = cleanNotes
+                    )
+                )
+            }
+            PersonReview(
+                personId = personId,
+                displayName = cleanName,
+                email = cleanEmail,
+                phone = cleanPhone,
+                age = cleanAge,
+                shirt = cleanShirt,
+                notes = cleanNotes,
+                preferredPost = cleanPost,
+                availability = existing?.availability.orEmpty(),
+                windows = windows,
+                sources = sources,
+                matches = existing?.matches.orEmpty(),
+                warnings = emptyList()
+            )
+        }
+        val next = IntakeSnapshot(
+            revision = current.revision + 1,
+            shifts = current.shifts,
+            records = updatedRecords,
+            skipped = emptyList(),
+            manualWindows = current.manualWindows,
+            manualSkips = emptySet()
+        )
+        store.save(event, current.revision, next)
+        return next.people()
     }
 
     private fun applyEdits(active: Pending, corrections: List<Correction>): IntakeSnapshot {

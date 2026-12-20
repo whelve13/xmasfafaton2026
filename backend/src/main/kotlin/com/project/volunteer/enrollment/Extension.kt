@@ -22,7 +22,7 @@ fun Enrollment.toEnrollmentResponseApi(): EnrollmentResponseApi {
     return EnrollmentResponseApi(
         id = id ?: error(IllegalStateException("Enrollment ID is null")),
         eventId = eventId,
-        userId = userId,
+        userId = userId ?: guestEmail ?: "",
         status = status.name
     )
 }

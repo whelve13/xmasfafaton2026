@@ -8,7 +8,6 @@ import com.project.volunteer.shifts.intake.MongoIntakeStore
 import com.project.volunteer.shifts.planner.Account
 import com.project.volunteer.shifts.planner.Assignment
 import com.project.volunteer.shifts.planner.AttendanceService
-import com.project.volunteer.shifts.planner.Coordinator
 import com.project.volunteer.shifts.planner.MarkRequest
 import com.project.volunteer.shifts.planner.MongoPlanStore
 import com.project.volunteer.shifts.planner.PlanAccess
@@ -74,7 +73,7 @@ class ReplacementConcurrencyAndMongoTest {
                 val planStore = MongoPlanStore(template)
                 val accounts = FakeAccountsMap(mapOf("coord@example.invalid" to Account("coord", "Cleo")))
                 val kit = PlanKit(intake, planStore)
-                val access = PlanAccess(intake, planStore, accounts, kit)
+                val access = PlanAccess(intake, planStore, accounts, kit, h.memberships)
                 val plans = PlanService(kit, access)
                 val attendance = AttendanceService(kit, access, planStore, { "Demo Event" }, clock)
                 val publication = PublicationService(kit, access, planStore, { "Demo Event" }, clock)
@@ -93,7 +92,7 @@ class ReplacementConcurrencyAndMongoTest {
                         markOf("S1", h.maria.personId, Status.PRESENT),
                         markOf("S1", h.alex.personId, Status.ABSENT)
                     ),
-                    coordinators = listOf(Coordinator("coord", listOf("S1")))
+                    coordinators = listOf(coordinatorGrant("S1"))
                 )
                 planStore.save(h.eventId, 0, 1L, initial)
                 block(MongoEnv(template, intake, planStore, kit, access, plans, attendance, publication, service, h))
@@ -183,7 +182,8 @@ class ReplacementConcurrencyAndMongoTest {
             }
         }
         val raceKit = PlanKit(interceptingIntake, env.planStore)
-        val raceAccess = PlanAccess(interceptingIntake, env.planStore, FakeAccountsMap(emptyMap()), raceKit)
+        val raceAccess =
+            PlanAccess(interceptingIntake, env.planStore, FakeAccountsMap(emptyMap()), raceKit, env.h.memberships)
         val raceService = ReplacementService(raceKit, raceAccess, clock)
 
         val executor = Executors.newSingleThreadExecutor { r -> Thread(r, "confirm-worker") }

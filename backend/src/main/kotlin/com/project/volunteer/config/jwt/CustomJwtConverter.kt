@@ -9,11 +9,11 @@ import org.springframework.security.oauth2.jwt.Jwt
  * Converts a Keycloak-issued JWT into a typed [Principal].
  *
  * Extracts:
- * - `sub`                                    → userId
- * - `email`                                  → email
- * - `given_name`                             → firstName
- * - `family_name`                            → lastName
- * - `roles`        → ROLE_* authorities (custom claim)
+ * - `external_id` → internal userId
+ * - `email` → email
+ * - `given_name` → firstName
+ * - `family_name` → lastName
+ * - `role` → ROLE_* authorities (custom claim)
  */
 class CustomJwtConverter : Converter<Jwt, Principal> {
 

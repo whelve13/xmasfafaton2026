@@ -1,0 +1,15 @@
+﻿ID,Zi,Început,Sfârșit,Post,Minim,Maxim
+T01,Sâmbătă,08:00,12:00,Înregistrare,6,10
+T02,Sâmbătă,08:00,12:00,Logistică,8,12
+T03,Sâmbătă,12:00,16:00,Info-point,5,8
+T04,Sâmbătă,12:00,16:00,Logistică,6,10
+T05,Sâmbătă,12:00,16:00,Înregistrare,4,6
+T06,Sâmbătă,16:00,20:00,Info-point,5,8
+T07,Sâmbătă,16:00,20:00,Logistică,8,12
+T08,Duminică,08:00,12:00,Înregistrare,6,10
+T09,Duminică,08:00,12:00,Logistică,6,10
+T10,Duminică,12:00,16:00,Info-point,5,8
+T11,Duminică,12:00,16:00,Logistică,5,8
+T12,Duminică,16:00,20:00,Info-point,5,8
+T13,Duminică,16:00,20:00,Logistică,8,12
+T14,Duminică,20:00,23:00,Demontare,6,10

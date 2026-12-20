@@ -1,6 +1,7 @@
 <main>
+  <app-shift-workflow-nav [eventId]="currentEventId()" active="import" />
   <header>
-    <span>ORGANIZARE / IMPORT CSV</span>
+    <span>Organizare / Import CSV</span>
     <h1>{{ result() ? labels.done : preview() ? labels.review : labels.title }}</h1>
     <p>
       {{
@@ -14,8 +15,8 @@
   </header>
   @if (result(); as r) {
     <section class="status-panel status-ready" role="status">
-      <h2>{{ r.imported }} voluntari disponibili · {{ r.shifts }} ture</h2>
-      <p>{{ r.added }} noi · {{ r.skipped }} omiși · Versiunea {{ r.revision }}</p>
+      <h2>{{ r.imported }} voluntari disponibili, {{ r.shifts }} ture</h2>
+      <p>{{ r.added }} noi, {{ r.skipped }} omiși, versiunea {{ r.revision }}</p>
       <button type="button" (click)="reset()">Alt import</button>
     </section>
   } @else if (preview(); as d) {
@@ -56,12 +57,37 @@
       <span class="badge badge-warning">{{ labels.status.warning }}: inclus, recomandat de verificat</span>
     </div>
 
+    @if (aiCandidateCount() > 0 || aiMessage()) {
+      <div class="ai-bar">
+        @if (aiCandidateCount() > 0) {
+          <button
+            type="button"
+            class="secondary"
+            [disabled]="busy() || aiBusy()"
+            (click)="analyzeWithAi()"
+          >
+            {{
+              aiBusy()
+                ? labels.actions.analyzingAi
+                : `${labels.actions.analyzeAi} (${aiCandidateCount()})`
+            }}
+          </button>
+        }
+        @if (aiMessage()) {
+          <span class="callout callout-info" role="status">{{ aiMessage() }}</span>
+        }
+      </div>
+    }
+
     @if (d.issues.length) {
       <details class="issues-panel">
         <summary>Observații din fișierele CSV ({{ d.issues.length }})</summary>
+        <button type="button" class="secondary" [disabled]="busy()" (click)="downloadIssues()">
+          Descarcă observațiile (CSV)
+        </button>
         @for (i of d.issues; track $index) {
           <p class="issue-row">
-            <strong>{{ i.file === 'shifts' ? 'Ture' : 'Voluntari' }}, rândul {{ i.row }}</strong> ·
+            <strong>{{ i.file === 'shifts' ? 'Ture' : 'Voluntari' }}, rândul {{ i.row }}</strong>,
             {{ i.message }}
           </p>
         }
@@ -72,8 +98,8 @@
       <summary>{{ labels.stats.shifts }} ({{ validShiftsCount() }})</summary>
       @for (s of d.shifts; track s.shiftId) {
         <p class="shift-row">
-          <strong>{{ s.shiftId }}</strong> · {{ s.day === 'SAT' ? 'Sâmbătă' : 'Duminică' }}
-          {{ s.start }}–{{ s.end }} · {{ s.post }} · {{ s.min }}–{{ s.max }} persoane
+          <strong>{{ s.shiftId }}</strong>, {{ s.day === 'SAT' ? 'Sâmbătă' : 'Duminică' }}
+          {{ s.start }} - {{ s.end }}, {{ s.post }}, {{ s.min }} - {{ s.max }} persoane
         </p>
       }
     </details>
@@ -109,7 +135,7 @@
       </div>
     </div>
 
-    @for (p of shown(); track p.personId) {
+    @for (p of shown(); track p.personId; let idx = $index) {
       @let st = statusOf(p);
       @let blocks = blockingIssues(p);
       @let infos = infoWarnings(p);
@@ -124,6 +150,7 @@
       >
         <summary>
           <div class="summary-top">
+            <span class="person-index">{{ idx + 1 }}</span>
             <strong class="person-name">{{ p.displayName || 'Fără nume' }}</strong>
             <div class="badges">
               @if (st === 'skipped') {
@@ -142,11 +169,19 @@
               @if (p.edited) {
                 <span class="badge badge-edited">{{ labels.status.edited }}</span>
               }
+              @if (p.aiNote) {
+                <span class="badge badge-merge">{{ labels.ai.badge }}</span>
+              }
             </div>
           </div>
           <span class="summary-avail">{{ p.availability || 'Disponibilitate nespecificată' }}</span>
         </summary>
-        <fieldset [disabled]="busy()">
+        <fieldset [disabled]="busy() || aiBusy()">
+          @if (p.aiNote) {
+            <p class="callout callout-info" role="status">
+              <strong>{{ labels.ai.notePrefix }}</strong> {{ p.aiNote }}
+            </p>
+          }
           @if (isPinnedOutsideFilter(p)) {
             <p class="callout callout-info" role="status">{{ labels.headings.pinnedNotice }}</p>
           }
@@ -175,25 +210,25 @@
           }
           @for (source of p.sources; track source.row) {
             <p class="source">
-              <strong>Rând {{ source.row }}</strong> · {{ source.timestamp || 'Fără dată' }} ·
-              {{ source.name || 'Fără nume' }} · {{ source.availability || 'Fără interval' }}
+              <strong>Rând {{ source.row }}</strong>, {{ source.timestamp || 'Fără dată' }},
+              {{ source.name || 'Fără nume' }}, {{ source.availability || 'Fără interval' }}
               @if (source.email) {
-                · {{ source.email }}
+                , {{ source.email }}
               }
               @if (source.phone) {
-                · {{ source.phone }}
+                , {{ source.phone }}
               }
               @if (source.age) {
-                · {{ source.age }} ani
+                , {{ source.age }} ani
               }
               @if (source.preferredPost) {
-                · {{ source.preferredPost }}
+                , {{ source.preferredPost }}
               }
               @if (source.shirt) {
-                · Mărime {{ source.shirt }}
+                , Mărime {{ source.shirt }}
               }
               @if (source.notes) {
-                · {{ source.notes }}
+                , {{ source.notes }}
               }
             </p>
           }
@@ -300,11 +335,11 @@
     <footer>
       <div aria-live="polite">
         <p class="footer-summary">
-          <strong class="text-ready">{{ ready() }} disponibili</strong> ·
+          <strong class="text-ready">{{ ready() }} disponibili</strong>,
           <strong [class.text-blocking]="needsCorrectionCount() > 0">
             {{ needsCorrectionCount() }} necesită corectare
           </strong>
-          · {{ manualSkippedCount() }} omiși manual
+          , {{ manualSkippedCount() }} omiși manual
         </p>
         @if (invalid()) {
           <p class="callout callout-blocking" role="alert">{{ invalidMessage() }}</p>
@@ -319,7 +354,7 @@
         <button type="button" class="secondary" [disabled]="busy()" (click)="reset()">
           Anulați
         </button>
-        <button type="button" [disabled]="busy() || !ready() || invalid()" (click)="save()">
+        <button type="button" [disabled]="busy() || aiBusy() || !ready() || invalid()" (click)="save()">
           {{ busy() ? 'Se salvează…' : labels.confirm }}
         </button>
       </div>
@@ -327,22 +362,32 @@
   } @else {
     <section>
       <div class="files">
-        <label>
-          01 · Voluntari
+        <label class="file-drop-card">
+          01. Voluntari
           <small>Nume complet, email sau telefon și disponibilitate</small>
+          <span class="file-picker-row">
+            <span class="file-picker-btn">{{ 'SHIFT_UI.CHOOSE_FILE' | translate }}</span>
+            <span class="file-picker-name">{{ files().volunteers?.name || ('SHIFT_UI.NO_FILE' | translate) }}</span>
+          </span>
           <input
             #vol
+            class="sr-only"
             type="file"
             accept=".csv,text/csv"
             [disabled]="busy()"
             (change)="pick('volunteers', vol)"
           />
         </label>
-        <label>
-          02 · Ture
+        <label class="file-drop-card">
+          02. Ture
           <small>ID, zi, început, sfârșit, post, minim și maxim</small>
+          <span class="file-picker-row">
+            <span class="file-picker-btn">{{ 'SHIFT_UI.CHOOSE_FILE' | translate }}</span>
+            <span class="file-picker-name">{{ files().shifts?.name || ('SHIFT_UI.NO_FILE' | translate) }}</span>
+          </span>
           <input
             #sh
+            class="sr-only"
             type="file"
             accept=".csv,text/csv"
             [disabled]="busy()"
@@ -350,17 +395,170 @@
           />
         </label>
       </div>
-      <p>CSV UTF-8 · virgulă sau punct și virgulă · maximum 1 MB per fișier</p>
+      <p>CSV UTF-8, virgulă sau punct și virgulă, maximum 1 MB per fișier</p>
       @if (error()) {
         <p class="callout callout-blocking" role="alert">{{ error() }}</p>
       }
       <button
         type="button"
+        class="btn-cluster-outline"
         [disabled]="busy() || !files().volunteers || !files().shifts"
         (click)="load()"
       >
-        {{ busy() ? 'Se verifică…' : 'Verificați fișierele' }}
+        {{ busy() ? ('SHIFT_UI.SAVING' | translate) : ('SHIFT_UI.LOAD_CSV' | translate) }}
       </button>
+    </section>
+
+    <section class="roster-editor-card" aria-label="Imported volunteers table">
+      <div class="roster-editor-head">
+        <div>
+          <h2>{{ 'SHIFT_UI.ROSTER_TITLE' | translate }} ({{ savedRoster().length }})</h2>
+          <p class="roster-editor-sub">{{ 'SHIFT_UI.ROSTER_SUBTITLE' | translate }}</p>
+        </div>
+        <div class="roster-editor-actions">
+          <button type="button" class="btn-cluster-outline" (click)="addManualVolunteer()">
+            + {{ 'SHIFT_UI.ADD_VOLUNTEER' | translate }}
+          </button>
+          <button
+            type="button"
+            class="btn-cluster-primary"
+            [disabled]="rosterSaving()"
+            (click)="saveManualRoster()"
+          >
+            {{ rosterSaving() ? ('SHIFT_UI.SAVING' | translate) : ('SHIFT_UI.UPDATE_BTN' | translate) }}
+          </button>
+        </div>
+      </div>
+
+      @if (rosterMessage()) {
+        <p class="callout callout-success" role="status">{{ 'SHIFT_UI.UPDATED_SUCCESS' | translate }}</p>
+      }
+
+      @if (rosterLoading()) {
+        <p class="roster-empty">{{ 'MY_PROJECTS_NGO.LOADING' | translate }}</p>
+      } @else if (savedRoster().length === 0) {
+        <p class="roster-empty">{{ 'SHIFT_UI.EMPTY_ROSTER' | translate }}</p>
+      } @else {
+        <div class="roster-toolbar">
+          <input
+            type="search"
+            class="roster-search"
+            [placeholder]="'SHIFT_UI.SEARCH_ROSTER' | translate"
+            [attr.aria-label]="'SHIFT_UI.SEARCH_ROSTER' | translate"
+            [value]="rosterSearch()"
+            (input)="setRosterSearch($any($event.target).value)"
+          />
+          <div class="roster-page-meta">
+            <span>{{ filteredRosterRows().length }} / {{ savedRoster().length }}</span>
+            <button type="button" class="btn-row-remove" (click)="toggleRosterShowAll()">
+              {{ rosterShowAll() ? ('SHIFT_UI.SHOW_PAGED' | translate) : ('SHIFT_UI.SHOW_ALL' | translate) }}
+            </button>
+          </div>
+        </div>
+        <div class="roster-table-wrap">
+          <table class="roster-table">
+            <thead>
+              <tr>
+                <th class="col-index">#</th>
+                <th>{{ 'SHIFT_UI.COL_NAME' | translate }}</th>
+                <th class="col-email">{{ 'SHIFT_UI.COL_EMAIL' | translate }}</th>
+                <th>{{ 'SHIFT_UI.COL_PHONE' | translate }}</th>
+                <th>{{ 'SHIFT_UI.COL_POST' | translate }}</th>
+                <th>{{ 'SHIFT_UI.COL_SHIRT' | translate }}</th>
+                <th>{{ 'SHIFT_UI.COL_NOTES' | translate }}</th>
+                <th>{{ 'SHIFT_UI.COL_ACTIONS' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of pagedRosterRows(); track item.originalIndex) {
+                <tr>
+                  <td class="col-index">{{ item.originalIndex + 1 }}</td>
+                  <td>
+                    <input
+                      type="text"
+                      class="cell-input"
+                      [ngModel]="item.row.displayName"
+                      (ngModelChange)="updateRosterField(item.originalIndex, 'displayName', $event)"
+                    />
+                  </td>
+                  <td class="col-email">
+                    <input
+                      type="email"
+                      class="cell-input cell-email"
+                      [ngModel]="item.row.email"
+                      (ngModelChange)="updateRosterField(item.originalIndex, 'email', $event)"
+                    />
+                  </td>
+                  <td>
+                    <input
+                      type="text"
+                      class="cell-input"
+                      [ngModel]="item.row.phone"
+                      (ngModelChange)="updateRosterField(item.originalIndex, 'phone', $event)"
+                    />
+                  </td>
+                  <td>
+                    <input
+                      type="text"
+                      class="cell-input"
+                      [ngModel]="item.row.preferredPost"
+                      (ngModelChange)="updateRosterField(item.originalIndex, 'preferredPost', $event)"
+                    />
+                  </td>
+                  <td>
+                    <select
+                      class="cell-input cell-select"
+                      [ngModel]="item.row.shirtSize"
+                      (ngModelChange)="updateRosterField(item.originalIndex, 'shirtSize', $event)"
+                    >
+                      <option value="">-</option>
+                      <option value="XS">XS</option>
+                      <option value="S">S</option>
+                      <option value="M">M</option>
+                      <option value="L">L</option>
+                      <option value="XL">XL</option>
+                      <option value="XXL">XXL</option>
+                    </select>
+                  </td>
+                  <td>
+                    <input
+                      type="text"
+                      class="cell-input"
+                      [ngModel]="item.row.notes"
+                      (ngModelChange)="updateRosterField(item.originalIndex, 'notes', $event)"
+                    />
+                  </td>
+                  <td>
+                    <button
+                      type="button"
+                      class="btn-row-remove"
+                      (click)="removeManualVolunteer(item.originalIndex)"
+                    >
+                      {{ 'SHIFT_UI.REMOVE' | translate }}
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        @if (!rosterShowAll() && rosterTotalPages() > 1) {
+          <div class="roster-pagination">
+            <button type="button" class="btn-row-remove" [disabled]="rosterPage() === 0" (click)="prevRosterPage()">
+              {{ 'MODERATOR_DASHBOARD.PAGINATION.PREV' | translate }}
+            </button>
+            <span class="roster-page-info">{{ rosterPage() + 1 }} / {{ rosterTotalPages() }}</span>
+            <button
+              type="button"
+              class="btn-row-remove"
+              [disabled]="rosterPage() + 1 >= rosterTotalPages()"
+              (click)="nextRosterPage()"
+            >
+              {{ 'MODERATOR_DASHBOARD.PAGINATION.NEXT' | translate }}
+            </button>
+          </div>
+        }
+      }
     </section>
   }
 </main>

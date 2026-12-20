@@ -1,9 +1,8 @@
 export const USER_ROLES = {
   VOLUNTEER: 'volunteer',
-  NGO: 'ngo', //manages the actual event page
-  MODERATOR: 'moderator', // supposed employee that makes sure the site and event announcements are all fine
-  ADMIN: 'admin', // not used for anything right now
-  COORDINATOR: 'coordinator', // manages absences and shifts
+  NGO: 'ngo', // manages events, shifts, imports, and attendance
+  MODERATOR: 'moderator', // reviews and approves event announcements
+  ADMIN: 'admin',
 } as const;
 
 export type AppUserRole = typeof USER_ROLES[keyof typeof USER_ROLES];
@@ -14,4 +13,5 @@ export type AppUserRole = typeof USER_ROLES[keyof typeof USER_ROLES];
 export const EVENT_MANAGEMENT_ROLES: readonly AppUserRole[] = [
   USER_ROLES.NGO,
   USER_ROLES.MODERATOR,
+  USER_ROLES.ADMIN,
 ] as const;

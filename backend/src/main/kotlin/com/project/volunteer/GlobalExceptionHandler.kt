@@ -8,6 +8,7 @@ import org.springframework.graphql.data.method.annotation.GraphQlExceptionHandle
 import org.springframework.graphql.execution.ErrorType
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
+import org.springframework.security.access.AccessDeniedException
 import org.springframework.web.bind.annotation.ExceptionHandler
 import org.springframework.web.bind.annotation.RestControllerAdvice
 import org.springframework.web.context.request.WebRequest
@@ -77,6 +78,19 @@ class GlobalExceptionHandler {
                     "timestamp" to Instant.now().toString()
                 )
             )
+            .build()
+    }
+
+    /** A denied GraphQL query is a plain FORBIDDEN answer, not an internal error. */
+    @GraphQlExceptionHandler
+    fun handleGraphQlAccessDenied(
+        ex: AccessDeniedException,
+        errorBuilder: GraphqlErrorBuilder<*>
+    ): GraphQLError {
+        log.warn("GraphQL access denied: {}", ex.message)
+        return errorBuilder
+            .errorType(ErrorType.FORBIDDEN)
+            .message("Access denied")
             .build()
     }
 }

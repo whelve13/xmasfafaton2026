@@ -8,7 +8,8 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { TranslatePipe } from '../../../common/pipes/translate-pipe';
 import { TranslationService } from '../../../service/translation.service';
-import { of, switchMap, Observable, forkJoin } from 'rxjs';
+import { from, of, switchMap, Observable, forkJoin } from 'rxjs';
+import { compressImageFile } from '../../../core/utils/image-compressor';
 import { CreateEventGQL } from '../../../core/graphql/services.private';
 import { CreateEventInput, CreateEventStatus, EventCategory, EventDressCode } from '../../../core/graphql/types';
 import { HttpClient } from '@angular/common/http';
@@ -91,7 +92,7 @@ export class AddEvent {
   });
 
   goBack(): void {
-    this.router.navigate(['/']);
+    this.router.navigate(['/administrare-eveniment']);
   }
 
   // convert datetime to ISO for backend
@@ -308,19 +309,23 @@ export class AddEvent {
     }
   }
 
-  // Uploads all attached files in a single batch to the backend
+  // Compresses raster images to WebP in the browser, then uploads the batch to the backend
   private uploadEventFiles(eventId: string, files: File[], type: EventFileType) {
     if (!files || files.length === 0) {
       return of(null); // No files to upload, proceed immediately
     }
 
-    const formData = new FormData();
-    // Appends each file under the 'files' key expected by @RequestPart files: List<MultipartFile>
-    files.forEach((file) => formData.append('files', file));
+    return from(Promise.all(files.map((file) => compressImageFile(file)))).pipe(
+      switchMap((preparedFiles) => {
+        const formData = new FormData();
+        // Appends each file under the 'files' key expected by @RequestPart files: List<MultipartFile>
+        preparedFiles.forEach((file) => formData.append('files', file));
 
-    return this.http.post(
-      `${environment.apiUrl}/v1/events/${eventId}/files/batch?type=${type}`,
-      formData
+        return this.http.post(
+          `${environment.apiUrl}/v1/events/${eventId}/files/batch?type=${type}`,
+          formData
+        );
+      })
     );
   }
 

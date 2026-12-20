@@ -1,0 +1,95 @@
+<section class="cp" aria-label="Edit shifts">
+  <button type="button" class="cp-head" (click)="toggle()" [attr.aria-expanded]="open()">
+    <span>
+      <strong>Shifts</strong>
+      <small>Add, edit or delete shifts, for example to show a shortage</small>
+    </span>
+    <span class="cp-count">{{ shifts().length }} {{ open() ? '▴' : '▾' }}</span>
+  </button>
+
+  @if (open()) {
+    <div class="cp-body">
+      @if (notice()) {
+        <p class="cp-ok" role="status">{{ notice() }}</p>
+      }
+      @if (error()) {
+        <p class="cp-error" role="alert">{{ error() }}</p>
+      }
+      @if (confirmation(); as ask) {
+        <div class="cp-warn" role="alertdialog" aria-label="Confirm removing assignments">
+          <p>{{ ask.message }}</p>
+          <div class="cp-row">
+            <button type="button" class="cp-btn cp-danger" [disabled]="busy()" (click)="confirmDrop()">
+              Yes, continue
+            </button>
+            <button type="button" class="cp-btn cp-ghost" [disabled]="busy()" (click)="cancelDelete(); cancelForm()">
+              Cancel
+            </button>
+          </div>
+        </div>
+      }
+
+      <ul class="cp-list">
+        @for (s of shifts(); track s.shiftId) {
+          <li class="cp-item">
+            <div class="cp-main">
+              <strong>{{ s.post }}</strong>
+              <span>{{ s.day }} {{ s.start }}–{{ s.end }} · {{ s.min }}–{{ s.max }} people · {{ s.shiftId }}</span>
+            </div>
+            @if (deletingId() === s.shiftId && !confirmation()) {
+              <div class="cp-row">
+                <span class="cp-hint">Delete this shift?</span>
+                <button type="button" class="cp-btn cp-danger" [disabled]="busy()" (click)="confirmDelete(s.shiftId)">
+                  Delete
+                </button>
+                <button type="button" class="cp-btn cp-ghost" (click)="cancelDelete()">Keep</button>
+              </div>
+            } @else {
+              <div class="cp-row">
+                <button type="button" class="cp-btn cp-ghost" [disabled]="busy()" (click)="startEdit(s)">Edit</button>
+                <button type="button" class="cp-btn cp-ghost" [disabled]="busy()" (click)="askDelete(s.shiftId)">
+                  Delete
+                </button>
+              </div>
+            }
+          </li>
+        }
+      </ul>
+
+      @if (showForm()) {
+        <form class="cp-form" (submit)="$event.preventDefault(); submit()">
+          <h4>{{ isNew() ? 'New shift' : 'Edit shift ' + editingId() }}</h4>
+          <label>Post
+            <input type="text" maxlength="80" [value]="draft().post" (input)="set('post', $event)" placeholder="Registration" />
+          </label>
+          <label>Day
+            <select [value]="draft().day" (change)="set('day', $event)">
+              <option value="SAT">Saturday</option>
+              <option value="SUN">Sunday</option>
+            </select>
+          </label>
+          <label>Start
+            <input type="time" [value]="draft().start" (input)="set('start', $event)" />
+          </label>
+          <label>End
+            <input type="time" [value]="draft().end" (input)="set('end', $event)" />
+          </label>
+          <label>Minimum
+            <input type="number" min="0" [value]="draft().min" (input)="set('min', $event)" />
+          </label>
+          <label>Maximum
+            <input type="number" min="1" [value]="draft().max" (input)="set('max', $event)" />
+          </label>
+          <div class="cp-row cp-wide">
+            <button type="submit" class="cp-btn cp-primary" [disabled]="busy()">
+              {{ busy() ? 'Saving...' : 'Save shift' }}
+            </button>
+            <button type="button" class="cp-btn cp-ghost" (click)="cancelForm()">Cancel</button>
+          </div>
+        </form>
+      } @else {
+        <button type="button" class="cp-btn cp-primary" [disabled]="busy()" (click)="startCreate()">Add shift</button>
+      }
+    </div>
+  }
+</section>

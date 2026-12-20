@@ -1,7 +1,115 @@
 <main class="my-projects-container">
   <header class="page-header">
     <h1 class="page-title">{{ 'NAV.MY_PROJECTS' | translate }}</h1>
+    <div class="header-links">
+      <a routerLink="/my-shifts" class="header-link-btn primary">
+        <mat-icon>schedule</mat-icon>
+        <span>{{ 'NAV.MY_SHIFTS' | translate }}</span>
+      </a>
+      <a routerLink="/calendar" class="header-link-btn">
+        <mat-icon>calendar_month</mat-icon>
+        <span>{{ 'NAV.CALENDAR' | translate }}</span>
+      </a>
+    </div>
   </header>
+
+  @if (hasAssignedShifts()) {
+    <section class="my-shifts-section" aria-label="My assigned shifts">
+      <div class="my-shifts-header">
+        <div>
+          <h2 class="my-shifts-title">My Assigned Shifts</h2>
+          <p class="my-shifts-subtitle">
+            Download your schedule to Google Calendar, Apple Calendar, or Outlook (includes a 30-min reminder).
+          </p>
+        </div>
+        <button
+          type="button"
+          class="ics-btn ics-btn-primary"
+          [disabled]="downloadingCalendarKey() !== null"
+          (click)="downloadCalendar()"
+        >
+          <mat-icon>{{ isDownloadingCalendar('all') ? 'sync' : 'calendar_month' }}</mat-icon>
+          <span>{{ isDownloadingCalendar('all') ? 'Preparing…' : 'Add all to calendar (.ics)' }}</span>
+        </button>
+      </div>
+
+      @if (calendarError(); as err) {
+        <div class="calendar-error-banner" role="alert">
+          <mat-icon>error_outline</mat-icon>
+          <span>{{ err }}</span>
+          <button
+            type="button"
+            class="calendar-error-close"
+            aria-label="Dismiss error"
+            (click)="calendarError.set(null)"
+          >
+            ×
+          </button>
+        </div>
+      }
+
+      <div class="my-shifts-events">
+        @for (ev of myShifts(); track ev.eventId) {
+          <article class="shift-event-card">
+            <div class="shift-event-top">
+              <div>
+                <h3 class="shift-event-title">{{ ev.title || 'Volunteer event' }}</h3>
+                <span class="shift-event-total">Total hours: {{ ev.total }}</span>
+              </div>
+              <button
+                type="button"
+                class="ics-btn ics-btn-secondary"
+                [disabled]="downloadingCalendarKey() !== null"
+                (click)="downloadCalendar(ev.eventId)"
+              >
+                <mat-icon>{{ isDownloadingCalendar('event:' + ev.eventId) ? 'sync' : 'download' }}</mat-icon>
+                <span>Export event (.ics)</span>
+              </button>
+            </div>
+
+            <ul class="shift-rows">
+              @for (item of ev.shifts; track item.shift.shiftId) {
+                <li class="shift-row">
+                  <div class="shift-row-info">
+                    <strong class="shift-row-post">{{ item.shift.post }}</strong>
+                    <span class="shift-row-time">
+                      {{ shiftDayLabel(item.shift.day) }} · {{ item.shift.start }}–{{ item.shift.end }}
+                    </span>
+                    <span class="shift-status-pill" [attr.data-status]="item.status">
+                      {{ item.status }}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    class="ics-btn ics-btn-ghost"
+                    [disabled]="downloadingCalendarKey() !== null"
+                    (click)="downloadCalendar(ev.eventId, item.shift.shiftId)"
+                  >
+                    <mat-icon>
+                      {{ isDownloadingCalendar(ev.eventId + ':' + item.shift.shiftId) ? 'sync' : 'event' }}
+                    </mat-icon>
+                    <span>Add to calendar</span>
+                  </button>
+                  @if (item.checkInCode) {
+                    <button type="button" class="ics-btn ics-btn-ghost" (click)="toggleQr(ev.eventId + ':' + item.shift.shiftId)">
+                      <mat-icon>qr_code_2</mat-icon>
+                      <span>{{ qrOpenKey() === ev.eventId + ':' + item.shift.shiftId ? 'Hide QR' : 'Check-in QR' }}</span>
+                    </button>
+                    @if (qrOpenKey() === ev.eventId + ':' + item.shift.shiftId) {
+                      <div class="shift-qr">
+                        <app-qr-code [value]="item.checkInCode" [size]="176" label="Check-in QR code for this shift" />
+                        <p>Show this code to the coordinator when you arrive.</p>
+                      </div>
+                    }
+                  }
+                </li>
+              }
+            </ul>
+          </article>
+        }
+      </div>
+    </section>
+  }
 
   @if (isLoading()) {
     <div class="loading-state">
@@ -195,6 +303,14 @@
               <div class="card-footer">
                 <button type="button" class="btn-view-details">
                   {{ 'HOME_AUTH.VIEW_PROJECT' | translate }}
+                </button>
+                <button
+                  type="button"
+                  class="btn-certificate"
+                  (click)="openCertificate(item, $event)"
+                >
+                  <mat-icon>workspace_premium</mat-icon>
+                  <span>{{ 'CERTIFICATE.BTN' | translate }}</span>
                 </button>
               </div>
             </div>
@@ -399,4 +515,8 @@
       </div>
     </div>
   }
+  <app-certificate-preview-modal
+    [data]="certificateModalData()"
+    (close)="closeCertificate()"
+  />
 </main>

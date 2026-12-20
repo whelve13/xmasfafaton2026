@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestPart
@@ -43,6 +44,27 @@ class IntakeController(private val service: ImportService) {
     fun commit(@PathVariable eventId: String, @RequestBody request: CommitRequest,
         principal: java.security.Principal?) =
         service.commit(eventId, actor(principal), request)
+
+    @GetMapping("/roster-data")
+    fun rosterData(@PathVariable eventId: String, principal: java.security.Principal?) =
+        ResponseEntity.ok().cacheControl(CacheControl.noStore())
+            .body(service.currentPeople(eventId, actor(principal)))
+
+    @PutMapping("/roster-data", consumes = [MediaType.APPLICATION_JSON_VALUE])
+    fun updateRosterData(
+        @PathVariable eventId: String,
+        @RequestBody request: UpdateRosterRequest,
+        principal: java.security.Principal?
+    ) = ResponseEntity.ok().cacheControl(CacheControl.noStore())
+        .body(service.updateRoster(eventId, actor(principal), request))
+
+    @PostMapping("/preview/{previewId}/ai-suggest")
+    fun suggestWithAi(
+        @PathVariable eventId: String,
+        @PathVariable previewId: String,
+        principal: java.security.Principal?
+    ): ResponseEntity<AiSuggestResponse> = ResponseEntity.ok().cacheControl(CacheControl.noStore())
+        .body(service.suggestAvailability(eventId, actor(principal), previewId))
 
     // Problems found in this organizer's own preview. Contains no names, contacts, ages, notes or raw answers.
     @GetMapping("/preview/{previewId}/issues.csv")

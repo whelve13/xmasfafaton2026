@@ -156,8 +156,12 @@ internal class ReplacementHarness {
             "elena@example.invalid" to Account("elena-user", "Elena Barbu")
         )
     )
+    // The coordinator account is enrolled in the demo event; its grants are pinned to that enrollment.
+    val memberships = com.project.volunteer.shifts.planner.Memberships { event, userId ->
+        if (event == eventId && userId == "coord") COORD_ENROLLMENT else null
+    }
     val kit = PlanKit(intake, planStore)
-    val access = PlanAccess(intake, planStore, accounts, kit)
+    val access = PlanAccess(intake, planStore, accounts, kit, memberships)
     val plans = PlanService(kit, access)
     val clock: Clock = Clock.fixed(Instant.parse("2026-12-19T09:30:00Z"), ZoneOffset.UTC)
     val attendance = AttendanceService(kit, access, planStore, { "Demo Event" }, clock)
@@ -189,9 +193,14 @@ internal class ReplacementHarness {
                 markOf("S1", alex.personId, Status.PRESENT)
             )
         }
-        val coords = if (includeCoordinator) listOf(Coordinator("coord", listOf("S1"))) else emptyList()
+        val coords = if (includeCoordinator) listOf(coordinatorGrant("S1")) else emptyList()
         val state = PlanState(version = 0, assignments = assignments, attendance = marks, coordinators = coords)
         planStore.save(eventId, 0, intake.read(eventId).revision, state)
         return planStore.read(eventId)
     }
 }
+
+internal const val COORD_ENROLLMENT = "en-coord"
+
+internal fun coordinatorGrant(vararg shiftIds: String) =
+    Coordinator("coord", shiftIds.toList(), enrollmentId = COORD_ENROLLMENT)

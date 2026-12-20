@@ -46,6 +46,18 @@
       </label>
     </div>
 
+    <!-- Public Profile Visibility Toggle -->
+    <div class="toggle-group">
+      <span class="toggle-label">{{ 'PROFILE.SETTINGS.PUBLIC_PROFILE_LABEL' | translate }}</span>
+      <label class="switch">
+        <input type="checkbox" formControlName="publicProfileVisible" />
+        <span class="slider"></span>
+        <span class="switch-status">
+          {{ (form.controls.publicProfileVisible.value ? 'PROFILE.SETTINGS.VISIBILITY_PUBLIC' : 'PROFILE.SETTINGS.VISIBILITY_PRIVATE') | translate }}
+        </span>
+      </label>
+    </div>
+
     <!-- 2FA Toggle -->
     <div class="toggle-group">
       <span class="toggle-label">{{ 'PROFILE.SETTINGS.TWO_FACTOR_LABEL' | translate }}</span>

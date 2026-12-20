@@ -147,7 +147,7 @@ class IssuesExportTest {
 
     @Test fun emptyReportStillHasAHeader() {
         val clean = ImportService(Store())
-        val id = clean.preview("E1", "owner", "name,email,availability\nAna,ana@example.invalid,sat 8-12".toByteArray(),
+        val id = clean.preview("E1", "owner", "name,email,availability\nAna,ana@example.invalid,sat 8-20".toByteArray(),
             "ID,Zi,Început,Sfârșit,Post,Minim,Maxim\nA,Sâmbătă,08:00,20:00,Info,0,2".toByteArray()).previewId
         val text = clean.issuesReport("E1", "owner", id).toString(Charsets.UTF_8)
         assertEquals("\uFEFFFișier,Rând,Tip problemă,Explicație,Corecție sugerată\r\n", text)

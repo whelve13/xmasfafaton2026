@@ -6,7 +6,14 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { firstValueFrom } from 'rxjs';
 
+import { HttpErrorResponse } from '@angular/common/http';
 import { EnrollmentService } from '../../../../service/enrollment.service';
+import {
+  extractIcsFileName,
+  MyEventShifts,
+  MyShiftsService,
+  saveBlobFile,
+} from '../../../../service/my-shifts.service';
 import { TranslatePipe } from '../../../../common/pipes/translate-pipe';
 import {
   GetAllEventsGQL,
@@ -15,6 +22,10 @@ import {
 } from '../../../../core/graphql/services.private';
 import { EventFileType, EnrollmentStatus, EventCategory } from '../../../../core/graphql/types';
 import { environment } from '../../../../../environments/environment';
+import { QrCodeComponent } from '../../../../common/components/qr-code/qr-code';
+import { CertificatePreviewModalComponent } from '../../../../common/components/certificate-preview-modal/certificate-preview-modal.component';
+import { CertificateRenderInput } from '../../../../core/utils/certificate-renderer';
+import { CertificateBuilderService } from '../../../../service/certificate-builder.service';
 
 export const PAGE_SIZE = 6;
 
@@ -35,20 +46,57 @@ type EnrolledEventItem = {
     DatePipe,
     MatIconModule,
     MatProgressSpinnerModule,
-    TranslatePipe
+    TranslatePipe,
+    QrCodeComponent,
+    CertificatePreviewModalComponent
   ],
   templateUrl: './my-projects-vol.html',
   styleUrl: './my-projects-vol.scss',
 })
 export class MyProjectsVolComponent implements OnInit {
   private readonly enrollmentService = inject(EnrollmentService);
+  private readonly myShiftsService = inject(MyShiftsService);
+  private readonly certificateBuilder = inject(CertificateBuilderService);
   private readonly getAllEventsGQL = inject(GetAllEventsGQL);
   private readonly getEventByIdGQL = inject(GetEventByIdGQL);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly isLoading = signal(false);
+  readonly myShifts = signal<MyEventShifts[]>([]);
+  readonly loadingShifts = signal(false);
+  readonly downloadingCalendarKey = signal<string | null>(null);
+  readonly qrOpenKey = signal<string | null>(null);
+
+  toggleQr(key: string): void {
+    this.qrOpenKey.update((current) => (current === key ? null : key));
+  }
+  readonly calendarError = signal<string | null>(null);
+  readonly hasAssignedShifts = computed(() =>
+    this.myShifts().some((ev) => ev.shifts.length > 0)
+  );
   private readonly backendEvents = signal<VolEvent[]>([]);
   readonly selectedEvent = signal<EnrolledEventItem | null>(null);
+  readonly certificateModalData = signal<CertificateRenderInput | null>(null);
+
+  openCertificate(item: EnrolledEventItem, event?: Event): void {
+    event?.stopPropagation();
+    const shiftEvent = this.myShifts().find((s) => s.eventId === item.event.id);
+    const input = this.certificateBuilder.buildInput({
+      eventId: item.event.id,
+      title: item.event.details.title,
+      startTime: item.event.details.startTime,
+      location: item.event.details.location,
+      enrollmentStatus: String(item.enrollmentStatus),
+      verifiedMinutes: shiftEvent?.totalMinutes ?? 0,
+    });
+    if (input) {
+      this.certificateModalData.set(input);
+    }
+  }
+
+  closeCertificate(): void {
+    this.certificateModalData.set(null);
+  }
 
   readonly searchQuery = signal('');
   readonly selectedCategory = signal<EventCategory | 'ALL'>('ALL');
@@ -199,6 +247,84 @@ export class MyProjectsVolComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadData();
+    this.loadMyShifts();
+  }
+
+  loadMyShifts(): void {
+    this.loadingShifts.set(true);
+    this.myShiftsService
+      .getMine()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (items) => {
+          this.myShifts.set(items.filter((ev) => ev.shifts.length > 0));
+          this.loadingShifts.set(false);
+        },
+        error: () => {
+          this.loadingShifts.set(false);
+        },
+      });
+  }
+
+  shiftDayLabel(day: string): string {
+    const upper = day.toUpperCase();
+    if (upper === 'SAT') return 'Saturday';
+    if (upper === 'SUN') return 'Sunday';
+    return day;
+  }
+
+  isDownloadingCalendar(key: string): boolean {
+    return this.downloadingCalendarKey() === key;
+  }
+
+  async downloadCalendar(eventId?: string, shiftId?: string): Promise<void> {
+    const key = eventId && shiftId ? `${eventId}:${shiftId}` : eventId ? `event:${eventId}` : 'all';
+    if (this.downloadingCalendarKey() !== null) return;
+
+    this.downloadingCalendarKey.set(key);
+    this.calendarError.set(null);
+    const fallback = shiftId
+      ? `shift-${shiftId}.ics`
+      : eventId
+        ? 'event-shifts.ics'
+        : 'volunteer-shifts.ics';
+
+    try {
+      const response = await firstValueFrom(this.myShiftsService.downloadIcs(eventId, shiftId));
+      const blob = response.body;
+      if (!blob) {
+        this.calendarError.set('The calendar file was empty. Please try again.');
+        return;
+      }
+      const fileName = extractIcsFileName(response.headers.get('Content-Disposition'), fallback);
+      saveBlobFile(blob, fileName);
+    } catch (err: unknown) {
+      this.calendarError.set(await this.extractCalendarError(err));
+    } finally {
+      this.downloadingCalendarKey.set(null);
+    }
+  }
+
+  private async extractCalendarError(err: unknown): Promise<string> {
+    if (err instanceof HttpErrorResponse) {
+      if (err.error instanceof Blob) {
+        try {
+          const parsed = JSON.parse(await err.error.text()) as { message?: string };
+          if (parsed?.message?.trim()) {
+            return parsed.message.trim();
+          }
+        } catch {
+          // Fall through to generic message.
+        }
+      }
+      if (err.status === 409) {
+        return 'This event is missing a start date for calendar export.';
+      }
+      if (err.status === 404) {
+        return 'No scheduled shifts were found to export.';
+      }
+    }
+    return 'Could not download the calendar file. Please try again.';
   }
 
   async loadData(): Promise<void> {

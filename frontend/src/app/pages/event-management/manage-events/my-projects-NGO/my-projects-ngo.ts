@@ -1,6 +1,8 @@
 import { Component, computed, inject, OnInit, signal, DestroyRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
+import { environment } from '../../../../../environments/environment';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -39,6 +41,7 @@ type NgoEvent = GetEventsCreatedByCurrentUserQuery['getEventsCreatedByCurrentUse
 })
 export class MyProjectsNgoComponent implements OnInit {
   private readonly router = inject(Router);
+  private readonly http = inject(HttpClient);
   private readonly getEventsCreatedByCurrentUserGQL = inject(GetEventsCreatedByCurrentUserGQL);
   private readonly getEventByIdGQL = inject(GetEventByIdGQL);
   private readonly destroyRef = inject(DestroyRef);
@@ -49,18 +52,26 @@ export class MyProjectsNgoComponent implements OnInit {
   readonly selectedStatus = signal<EventStatus | 'ALL'>('ALL');
   readonly selectedCategory = signal<EventCategory | 'ALL'>('ALL');
   readonly previewModalEvent = signal<NgoEvent | null>(null);
+  readonly showTrash = signal(false);
+
+  readonly trashCount = computed(
+    () => this.ngoEvents().filter((e) => e.status === EventStatus.Draft).length
+  );
 
   readonly currentPage = signal<number>(0);
 
-  // Filtered events based on search, category and status
+  // Filtered events based on trash view, search, category and status
   readonly filteredEvents = computed(() => {
     const query = this.searchQuery().trim().toLowerCase();
     const category = this.selectedCategory();
     const status = this.selectedStatus();
+    const inTrash = this.showTrash();
 
     return this.ngoEvents().filter((event) => {
+      const isDraft = event.status === EventStatus.Draft;
+      if (inTrash ? !isDraft : isDraft) return false;
       if (category !== 'ALL' && event.category !== category) return false;
-      if (status !== 'ALL' && event.status !== status) return false;
+      if (!inTrash && status !== 'ALL' && event.status !== status) return false;
       if (query) {
         const d = event.details;
         const text = `${d.title || ''} ${d.description || ''} ${d.location || ''}`.toLowerCase();
@@ -180,6 +191,45 @@ export class MyProjectsNgoComponent implements OnInit {
   }
 
   // Navigation
+  toggleTrashView(): void {
+    this.showTrash.update((v) => !v);
+    this.currentPage.set(0);
+  }
+
+  async moveToTrash(id: string): Promise<void> {
+    try {
+      await firstValueFrom(this.http.post(`${environment.apiUrl}/v1/events/${encodeURIComponent(id)}/trash`, {}));
+      this.ngoEvents.update((list) =>
+        list.map((e) => (e.id === id ? { ...e, status: EventStatus.Draft } : e))
+      );
+    } catch (err) {
+      console.warn('Could not move event to trash:', err);
+    }
+  }
+
+  async recoverEvent(id: string): Promise<void> {
+    try {
+      await firstValueFrom(this.http.post(`${environment.apiUrl}/v1/events/${encodeURIComponent(id)}/recover`, {}));
+      this.ngoEvents.update((list) =>
+        list.map((e) => (e.id === id ? { ...e, status: EventStatus.Published } : e))
+      );
+    } catch (err) {
+      console.warn('Could not recover event:', err);
+    }
+  }
+
+  async deleteEventPermanently(id: string): Promise<void> {
+    if (typeof window !== 'undefined' && !window.confirm('Ștergeți definitiv acest proiect? / Permanently delete this project?')) {
+      return;
+    }
+    try {
+      await firstValueFrom(this.http.delete(`${environment.apiUrl}/v1/events/${encodeURIComponent(id)}`));
+      this.ngoEvents.update((list) => list.filter((e) => e.id !== id));
+    } catch (err) {
+      console.warn('Could not delete event permanently:', err);
+    }
+  }
+
   editEvent(id: string): void {
     this.router.navigate(['/editeaza-eveniment', id]);
   }

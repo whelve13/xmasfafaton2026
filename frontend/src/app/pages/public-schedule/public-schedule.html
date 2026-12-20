@@ -1,0 +1,278 @@
+<div class="schedule-shell">
+  @if (!schedule() && !loading()) {
+    <section class="lookup-hero">
+      <div class="lookup-card">
+        <span class="cluster-badge">Cluster Public Schedule</span>
+        <h1>Open an Event Schedule</h1>
+        <p>Enter the public schedule ID shared by your event organizer to view shifts, coverage, and volunteer hours.</p>
+
+        <form class="lookup-form" (ngSubmit)="loadSchedule()">
+          <input
+            type="text"
+            class="lookup-input"
+            name="publicId"
+            placeholder="Paste schedule ID (e.g. aB3x9K...)"
+            [ngModel]="publicIdInput()"
+            (ngModelChange)="publicIdInput.set($event)"
+          />
+          <button type="submit" class="btn-primary">View Schedule</button>
+        </form>
+
+        @if (errorMessage(); as err) {
+          <div class="error-banner" role="alert">{{ err }}</div>
+        }
+      </div>
+    </section>
+  } @else if (loading()) {
+    <div class="loading-state" aria-busy="true">
+      <div class="pulse-ring"></div>
+      <p>Loading published schedule...</p>
+    </div>
+  } @else if (schedule(); as sched) {
+    <!-- Hero Header -->
+    <header class="schedule-hero">
+      <div class="hero-main">
+        <div class="hero-badges">
+          <span class="cluster-badge">Live Snapshot v{{ sched.version }}</span>
+          <span class="meta-timestamp">Published {{ publishedDateLabel() }}</span>
+        </div>
+        <h1 class="hero-title">{{ sched.title || 'Event Volunteer Schedule' }}</h1>
+      </div>
+
+      <div class="hero-actions">
+        <button type="button" class="hero-btn" [disabled]="refreshing()" (click)="refresh()">
+          {{ refreshing() ? 'Refreshing...' : 'Refresh' }}
+        </button>
+        <button type="button" class="hero-btn" (click)="copyPublicLink()">
+          {{ copiedLink() ? 'Link Copied!' : 'Copy Share Link' }}
+        </button>
+      </div>
+    </header>
+
+    <!-- KPI Strip -->
+    <section class="kpi-strip" aria-label="Schedule Summary">
+      <div class="kpi-card kpi-hours">
+        <span class="kpi-label">Total Volunteer Hours</span>
+        <strong class="kpi-value">{{ sched.totals.workedLabel }}</strong>
+        <span class="kpi-foot">{{ sched.totals.workedMinutes }} min recorded</span>
+      </div>
+
+      <div class="kpi-card">
+        <span class="kpi-label">Minimum Coverage</span>
+        <strong class="kpi-value">{{ requiredFilled() }} / {{ minSeats() }}</strong>
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-fill" [style.width.%]="coveragePercent()"></div>
+        </div>
+        <span class="kpi-foot">{{ totalAssigned() }} / {{ maxSeats() }} seats filled</span>
+      </div>
+
+      <div class="kpi-card" [class.kpi-alert]="sched.totals.missingSeats > 0">
+        <span class="kpi-label">Open Shortages</span>
+        <strong class="kpi-value">{{ sched.totals.missingSeats }}</strong>
+        <span class="kpi-foot">
+          {{ sched.totals.missingSeats === 0 ? 'All minimums covered' : 'Seats still needed' }}
+        </span>
+      </div>
+
+      <div class="kpi-card">
+        <span class="kpi-label">Published Shifts</span>
+        <strong class="kpi-value">{{ sched.totals.shifts }}</strong>
+        <span class="kpi-foot">{{ days().length }} {{ days().length === 1 ? 'day' : 'days' }}</span>
+      </div>
+    </section>
+
+    <!-- Controls Bar -->
+    <section class="controls-bar">
+      <div class="day-tabs" role="tablist" aria-label="Schedule Days">
+        @for (day of days(); track day) {
+          <button
+            type="button"
+            role="tab"
+            class="day-tab"
+            [class.active]="selectedDay() === day"
+            [attr.aria-selected]="selectedDay() === day"
+            (click)="selectedDay.set(day)"
+          >
+            {{ formatDay(day) }}
+          </button>
+        }
+      </div>
+
+      <div class="controls-right">
+        <input
+          type="search"
+          class="search-field"
+          placeholder="Search station or volunteer..."
+          aria-label="Search station or volunteer"
+          [ngModel]="searchQuery()"
+          (ngModelChange)="searchQuery.set($event)"
+        />
+
+        <div class="segmented" role="group" aria-label="Coverage filter">
+          <button type="button" [class.active]="coverageFilter() === 'ALL'" (click)="coverageFilter.set('ALL')">All</button>
+          <button type="button" [class.active]="coverageFilter() === 'SHORTAGE'" (click)="coverageFilter.set('SHORTAGE')">Needs Help</button>
+          <button type="button" [class.active]="coverageFilter() === 'COVERED'" (click)="coverageFilter.set('COVERED')">Covered</button>
+        </div>
+
+        <div class="segmented" role="group" aria-label="View mode">
+          <button type="button" [class.active]="viewMode() === 'timeline'" (click)="viewMode.set('timeline')">Calendar</button>
+          <button type="button" [class.active]="viewMode() === 'agenda'" (click)="viewMode.set('agenda')">Agenda</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main View -->
+    @if (activeDayShifts().length === 0) {
+      <div class="empty-state">No shifts match your current filter on {{ formatDay(selectedDay()) }}.</div>
+    } @else if (viewMode() === 'timeline') {
+      <section class="calendar-board" aria-label="Hourly Calendar Timeline">
+        <div class="time-axis">
+          @for (tick of hourTicks(); track tick) {
+            <div class="time-tick">
+              <span>{{ tick }}</span>
+            </div>
+          }
+        </div>
+
+        <div class="timeline-canvas" [style.minHeight.px]="hourTicks().length * 76">
+          @for (tick of hourTicks(); track tick) {
+            <div class="grid-line"></div>
+          }
+
+          @for (item of positionedShifts(); track item.shift.shiftId) {
+            <button
+              type="button"
+              class="shift-block"
+              [class.is-shortage]="!item.shift.covered"
+              [class.is-selected]="activeShift()?.shiftId === item.shift.shiftId"
+              [style.top.%]="item.topPercent"
+              [style.height.%]="item.heightPercent"
+              [style.left.%]="(item.lane / item.totalLanes) * 100"
+              [style.width.%]="100 / item.totalLanes"
+              (click)="selectShift(item.shift)"
+            >
+              <div class="block-header">
+                <span class="block-post">{{ item.shift.post }}</span>
+                <span class="coverage-pill" [class.shortage]="!item.shift.covered">
+                  {{ item.shift.assigned }}/{{ item.shift.min }} to {{ item.shift.max }}
+                </span>
+              </div>
+              <div class="block-time">{{ item.shift.start }} to {{ item.shift.end }}</div>
+
+              @if (!item.shift.covered) {
+                <div class="shortage-tag">Needs {{ item.shift.missing }} more</div>
+              }
+
+              <div class="avatar-row">
+                @for (vol of item.shift.volunteers; track vol) {
+                  <span class="vol-chip">
+                    <span class="vol-avatar">{{ getInitials(vol) }}</span>
+                    <span class="vol-name">{{ vol }}</span>
+                  </span>
+                }
+              </div>
+            </button>
+          }
+        </div>
+      </section>
+    } @else {
+      <section class="agenda-list" aria-label="Agenda View">
+        @for (shift of activeDayShifts(); track shift.shiftId) {
+          <article class="agenda-card" [class.is-shortage]="!shift.covered" (click)="selectShift(shift)">
+            <div class="agenda-time">
+              <strong>{{ shift.start }}</strong>
+              <span>{{ shift.end }}</span>
+            </div>
+            <div class="agenda-body">
+              <div class="agenda-top">
+                <h3>{{ shift.post }}</h3>
+                <span class="coverage-pill" [class.shortage]="!shift.covered">
+                  {{ shift.assigned }} assigned (min {{ shift.min }} / max {{ shift.max }})
+                </span>
+              </div>
+              @if (!shift.covered) {
+                <p class="shortage-inline">Shortage: needs {{ shift.missing }} more volunteer(s)</p>
+              }
+              <div class="avatar-row">
+                @for (vol of shift.volunteers; track vol) {
+                  <span class="vol-chip">
+                    <span class="vol-avatar">{{ getInitials(vol) }}</span>
+                    <span class="vol-name">{{ vol }}</span>
+                  </span>
+                }
+                @if (shift.volunteers.length === 0) {
+                  <span class="muted-text">No volunteers assigned yet</span>
+                }
+              </div>
+            </div>
+          </article>
+        }
+      </section>
+    }
+
+    <!-- Sticky totals footer (mobile) -->
+    <footer class="sticky-totals" aria-label="Totals">
+      <div>
+        <span class="stat-lbl">Volunteer hours</span>
+        <strong>{{ sched.totals.workedLabel }}</strong>
+      </div>
+      <div>
+        <span class="stat-lbl">Coverage</span>
+        <strong>{{ sched.totals.assignedSeats }}/{{ sched.totals.requiredSeats }}</strong>
+      </div>
+      <div [class.text-shortage]="sched.totals.missingSeats > 0">
+        <span class="stat-lbl">Missing</span>
+        <strong>{{ sched.totals.missingSeats }}</strong>
+      </div>
+    </footer>
+
+    <!-- Shift Detail Drawer -->
+    @if (activeShift(); as detail) {
+      <div class="drawer-backdrop" (click)="closeDrawer()"></div>
+      <aside class="shift-drawer" role="dialog" aria-label="Shift Details">
+        <div class="drawer-head">
+          <div>
+            <span class="cluster-badge">{{ formatDay(detail.day) }}, {{ detail.start }} to {{ detail.end }}</span>
+            <h2>{{ detail.post }}</h2>
+          </div>
+          <button type="button" class="close-btn" (click)="closeDrawer()" aria-label="Close">×</button>
+        </div>
+
+        <div class="drawer-stats">
+          <div>
+            <span class="stat-lbl">Assigned</span>
+            <strong>{{ detail.assigned }}</strong>
+          </div>
+          <div>
+            <span class="stat-lbl">Minimum</span>
+            <strong>{{ detail.min }}</strong>
+          </div>
+          <div>
+            <span class="stat-lbl">Maximum</span>
+            <strong>{{ detail.max }}</strong>
+          </div>
+          <div>
+            <span class="stat-lbl">Status</span>
+            <strong [class.text-shortage]="!detail.covered">
+              {{ detail.covered ? 'Covered' : 'Missing ' + detail.missing }}
+            </strong>
+          </div>
+        </div>
+
+        <h3 class="drawer-sub">Assigned Volunteers</h3>
+        @if (detail.volunteers.length === 0) {
+          <p class="muted-text">No volunteers are assigned to this shift yet.</p>
+        } @else {
+          <ul class="drawer-roster">
+            @for (vol of detail.volunteers; track vol) {
+              <li>
+                <span class="vol-avatar lg">{{ getInitials(vol) }}</span>
+                <span>{{ vol }}</span>
+              </li>
+            }
+          </ul>
+        }
+      </aside>
+    }
+  }
+</div>
