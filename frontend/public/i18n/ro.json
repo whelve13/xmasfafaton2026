@@ -187,7 +187,15 @@
     "LOAD_CSV": "Încarcă și previzualizează CSV",
     "SEARCH_ROSTER": "Caută după nume, email, telefon sau post…",
     "SHOW_ALL": "Arată tot",
-    "SHOW_PAGED": "Paginare (25)"
+    "SHOW_PAGED": "Paginare (25)",
+    "WORKFLOW_ARIA": "Flux de lucru eveniment",
+    "EMPTY_SHIFTS": "Nu există ture salvate încă.",
+    "COL_ID": "ID",
+    "COL_DAY": "Zi",
+    "COL_TIME": "Interval",
+    "COL_SEATS": "Locuri (min–max)",
+    "DAY_SAT": "Sâmbătă",
+    "DAY_SUN": "Duminică"
   },
   "TRASH_UI": {
     "TRASH_BTN": "Coș de gunoi",
@@ -284,7 +292,16 @@
     "EXPLORE_BTN": "Explorează Evenimente",
     "SPOTS_AVAILABLE": "{count} locuri disponibile",
     "UNENROLL_BTN": "Renunță la înscriere",
-    "UNENROLLING": "Se anulează..."
+    "UNENROLLING": "Se anulează...",
+    "SHIFTS_TITLE": "Turele mele alocate",
+    "SHIFTS_SUBTITLE": "Descarcă programul în Google Calendar, Apple Calendar sau Outlook (cu memento de 30 min).",
+    "PREPARING": "Se pregătește…",
+    "EXPORT_ALL_ICS": "Adaugă tot în calendar (.ics)",
+    "TOTAL_HOURS": "Total ore",
+    "EXPORT_EVENT_ICS": "Exportă eveniment (.ics)",
+    "ADD_TO_CALENDAR": "Adaugă în calendar",
+    "HIDE_QR": "Ascunde QR",
+    "SHOW_QR": "QR check-in"
   },
   "MY_PROJECTS_NGO": {
     "BADGE_MODULE": "Modul Administrare ONG",
@@ -349,7 +366,11 @@
       "ALL_CATEGORIES": "Toate categoriile",
       "ALL_STATUSES": "Toate statusurile",
       "RESET_BTN": "Resetează",
-      "APPLY_BTN": "Închide"
+      "APPLY_BTN": "Închide",
+      "ALL": "Toate",
+      "ECOLOGY": "Ecologie",
+      "EDUCATION": "Educație",
+      "ANIMALS": "Animale"
     },
     "VIEW_PROJECT": "Vezi proiectul",
     "EDIT_PROJECT": "Editează evenimentul",
@@ -392,7 +413,8 @@
         "ALREADY_ENROLLED": "Ești deja înscris la acest eveniment.",
         "GENERIC": "A apărut o eroare la înscrierea la eveniment."
       }
-    }
+    },
+    "BOOKMARK_SAVED": "Salvat la favorite"
   },
   "HOME": {
     "TITLE": "Proiecte de Voluntariat în Moldova",
@@ -1427,5 +1449,39 @@
   },
   "COMMON": {
     "CLOSE": "Închide"
+  },
+  "SHIFT_PLAN": {
+    "EYEBROW": "Planificare ture",
+    "TITLE": "Alocare ture",
+    "PLAN_META": "versiunea planului {version}, revizia importului {revision}",
+    "LOADING": "Se încarcă...",
+    "REFRESH": "Reîmprospătează",
+    "AUTO_ASSIGN": "Alocă automat turele",
+    "AUTO_ASSIGNING": "Se alocă...",
+    "EXPORT_CSV": "Exportă orele CSV",
+    "EXPORTING": "Se exportă...",
+    "MIN_COVERAGE": "Acoperire minimă",
+    "SEATS_FILLED": "Locuri ocupate",
+    "FILTER_ALL": "Toate"
+  },
+  "PUBLISH_PANEL": {
+    "TITLE": "Orar public",
+    "LOADING": "Se încarcă...",
+    "PUBLISHED": "Publicat",
+    "WITHDRAWN": "Retras · linkul este offline",
+    "NOT_PUBLISHED": "Nepublicat încă",
+    "RELOAD": "Reîncarcă",
+    "COPY_LINK": "Copiază linkul",
+    "COPIED": "Copiat!",
+    "OPEN": "Deschide",
+    "CHANGES_SINCE": "{count} modificări de la ultima publicare",
+    "SHOW_CHANGES": "Vezi modificările ({count})",
+    "HIDE_CHANGES": "Ascunde",
+    "WORKING": "Se procesează...",
+    "PUBLISH": "Publică orarul",
+    "REPUBLISH": "Republică",
+    "WITHDRAW": "Retrage",
+    "WITHDRAW_WARN": "Linkul public va înceta să funcționeze.",
+    "CONFIRM_WITHDRAW": "Da, retrage"
   }
 }

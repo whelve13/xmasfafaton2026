@@ -1,3 +1,7 @@
+import { registerLocaleData } from '@angular/common';
+import localeRo from '@angular/common/locales/ro';
+import localeEn from '@angular/common/locales/en';
+import localeRu from '@angular/common/locales/ru';
 import {
   ApplicationConfig,
   inject,
@@ -46,6 +50,10 @@ async function initializeAuthentication(): Promise<void> {
     console.error('Failed to load current user:', error);
   }
 }
+
+registerLocaleData(localeRo);
+registerLocaleData(localeEn);
+registerLocaleData(localeRu);
 
 export const appConfig: ApplicationConfig = {
   providers: [

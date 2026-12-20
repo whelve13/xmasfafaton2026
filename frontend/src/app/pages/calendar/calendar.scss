@@ -854,15 +854,15 @@
 .coord-scope-box {
   margin-bottom: 12px;
   padding: 10px 12px;
-  border-radius: 10px;
-  background: #fff7ed;
-  border: 1px solid #fed7aa;
-  color: #7c2d12;
+  border-radius: 8px;
+  background: var(--cl-warning-soft, #fffbeb);
+  border: 1px solid var(--color-warning-border, #fcd34d);
+  color: var(--cl-warning, #b45309);
 
   &.scope-empty {
-    background: #f8fafc;
-    border-color: var(--color-border);
-    color: var(--color-medium-grey);
+    background: var(--surface-subtle, #f5f7fa);
+    border-color: var(--border-color, #e0e0e1);
+    color: var(--text-muted, #4b4c52);
   }
 }
 

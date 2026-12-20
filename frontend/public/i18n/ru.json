@@ -187,7 +187,15 @@
     "LOAD_CSV": "Загрузить CSV",
     "SEARCH_ROSTER": "Поиск по имени, email, телефону или посту…",
     "SHOW_ALL": "Показать все",
-    "SHOW_PAGED": "По 25 строк"
+    "SHOW_PAGED": "По 25 строк",
+    "WORKFLOW_ARIA": "Этапы события",
+    "EMPTY_SHIFTS": "Сохранённых смен пока нет.",
+    "COL_ID": "ID",
+    "COL_DAY": "День",
+    "COL_TIME": "Время",
+    "COL_SEATS": "Места (мин–макс)",
+    "DAY_SAT": "Суббота",
+    "DAY_SUN": "Воскресенье"
   },
   "TRASH_UI": {
     "TRASH_BTN": "Корзина",
@@ -284,7 +292,16 @@
     "EXPLORE_BTN": "Найти мероприятия",
     "SPOTS_AVAILABLE": "{count} доступных мест",
     "UNENROLL_BTN": "Отменить запись",
-    "UNENROLLING": "Отмена записи..."
+    "UNENROLLING": "Отмена записи...",
+    "SHIFTS_TITLE": "Мои смены",
+    "SHIFTS_SUBTITLE": "Скачайте расписание в Google Calendar, Apple Calendar или Outlook (с напоминанием за 30 мин).",
+    "PREPARING": "Подготовка…",
+    "EXPORT_ALL_ICS": "Добавить всё (.ics)",
+    "TOTAL_HOURS": "Всего часов",
+    "EXPORT_EVENT_ICS": "Экспорт (.ics)",
+    "ADD_TO_CALENDAR": "В календарь",
+    "HIDE_QR": "Скрыть QR",
+    "SHOW_QR": "QR-код"
   },
   "MY_PROJECTS_NGO": {
     "BADGE_MODULE": "Модуль управления НКО",
@@ -1432,5 +1449,39 @@
   },
   "COMMON": {
     "CLOSE": "Закрыть"
+  },
+  "SHIFT_PLAN": {
+    "EYEBROW": "Планирование смен",
+    "TITLE": "Назначение смен",
+    "PLAN_META": "версия плана {version}, ревизия импорта {revision}",
+    "LOADING": "Загрузка...",
+    "REFRESH": "Обновить",
+    "AUTO_ASSIGN": "Автораспределение",
+    "AUTO_ASSIGNING": "Распределение...",
+    "EXPORT_CSV": "Экспорт часов CSV",
+    "EXPORTING": "Экспорт...",
+    "MIN_COVERAGE": "Мин. покрытие",
+    "SEATS_FILLED": "Занято мест",
+    "FILTER_ALL": "Все"
+  },
+  "PUBLISH_PANEL": {
+    "TITLE": "Публичное расписание",
+    "LOADING": "Загрузка...",
+    "PUBLISHED": "Опубликовано",
+    "WITHDRAWN": "Отозвано · ссылка неактивна",
+    "NOT_PUBLISHED": "Ещё не опубликовано",
+    "RELOAD": "Обновить",
+    "COPY_LINK": "Копировать",
+    "COPIED": "Скопировано!",
+    "OPEN": "Открыть",
+    "CHANGES_SINCE": "{count} изм. с публикации",
+    "SHOW_CHANGES": "Изменения ({count})",
+    "HIDE_CHANGES": "Скрыть",
+    "WORKING": "Обработка...",
+    "PUBLISH": "Опубликовать",
+    "REPUBLISH": "Обновить публикацию",
+    "WITHDRAW": "Отозвать",
+    "WITHDRAW_WARN": "Публичная ссылка перестанет работать.",
+    "CONFIRM_WITHDRAW": "Да, отозвать"
   }
 }

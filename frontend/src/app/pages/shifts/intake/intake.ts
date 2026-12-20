@@ -154,6 +154,8 @@ export class IntakePage implements OnInit {
   readonly rosterLoading = signal(false);
   readonly rosterSaving = signal(false);
   readonly rosterMessage = signal('');
+  readonly savedShifts = signal<Shift[]>([]);
+  readonly savedTab = signal<'volunteers' | 'shifts'>('volunteers');
   readonly rosterSearch = signal('');
   readonly rosterPage = signal(0);
   readonly rosterShowAll = signal(false);
@@ -206,6 +208,23 @@ export class IntakePage implements OnInit {
 
   ngOnInit(): void {
     this.loadSavedRoster();
+    this.loadSavedShifts();
+  }
+
+  loadSavedShifts(): void {
+    const base = this.base();
+    if (!base) return;
+    this.http
+      .get<{ shifts?: Array<{ shift: Shift }> }>(base + '/plan')
+      .pipe(takeUntilDestroyed(this.destroy))
+      .subscribe({
+        next: (plan) => {
+          this.savedShifts.set((plan?.shifts ?? []).map((sv) => sv.shift));
+        },
+        error: () => {
+          this.savedShifts.set([]);
+        },
+      });
   }
 
   loadSavedRoster(): void {

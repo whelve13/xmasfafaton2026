@@ -2,14 +2,14 @@
   <app-shift-workflow-nav [eventId]="eventId()" active="shifts" />
   <header class="page-header">
     <div class="header-text">
-      <span class="eyebrow">Shift Planning</span>
-      <h1>Shift Assignments</h1>
+      <span class="eyebrow">{{ 'SHIFT_PLAN.EYEBROW' | translate }}</span>
+      <h1>{{ 'SHIFT_PLAN.TITLE' | translate }}</h1>
       @if (plan(); as current) {
         <p class="subtitle">
           @if (eventTitle()) {
             <strong>{{ eventTitle() }}</strong> ·
           }
-          plan version {{ current.version }}, import revision {{ current.revision }}
+          {{ 'SHIFT_PLAN.PLAN_META' | translate: { version: current.version, revision: current.revision } }}
         </p>
       } @else if (eventTitle()) {
         <p class="subtitle">
@@ -25,7 +25,7 @@
         [disabled]="isBusy() || !eventId()"
         (click)="refresh()"
       >
-        {{ loading() ? 'Loading...' : 'Refresh' }}
+        {{ (loading() ? 'SHIFT_PLAN.LOADING' : 'SHIFT_PLAN.REFRESH') | translate }}
       </button>
 
       <button
@@ -36,9 +36,9 @@
       >
         @if (isGenerating()) {
           <span class="spinner" aria-hidden="true"></span>
-          <span>Auto-Assigning...</span>
+          <span>{{ 'SHIFT_PLAN.AUTO_ASSIGNING' | translate }}</span>
         } @else {
-          <span>Auto-Assign Shifts</span>
+          <span>{{ 'SHIFT_PLAN.AUTO_ASSIGN' | translate }}</span>
         }
       </button>
       <button
@@ -47,7 +47,7 @@
         [disabled]="exportingHours() || !plan()"
         (click)="exportHours()"
       >
-        {{ exportingHours() ? 'Exporting...' : 'Export hours CSV' }}
+        {{ (exportingHours() ? 'SHIFT_PLAN.EXPORTING' : 'SHIFT_PLAN.EXPORT_CSV') | translate }}
       </button>
     </div>
   </header>
@@ -132,12 +132,12 @@
       </article>
 
       <article class="stat-card">
-        <span class="stat-label">Acoperire minimă</span>
+        <span class="stat-label">{{ 'SHIFT_PLAN.MIN_COVERAGE' | translate }}</span>
         <strong class="stat-value">{{ requiredFilledCount() }} / {{ minSeatsCount() }}</strong>
       </article>
 
       <article class="stat-card">
-        <span class="stat-label">Locuri ocupate</span>
+        <span class="stat-label">{{ 'SHIFT_PLAN.SEATS_FILLED' | translate }}</span>
         <strong class="stat-value">{{ totalAssignedCount() }} / {{ maxSeatsCount() }}</strong>
       </article>
 
@@ -200,7 +200,7 @@
             [attr.aria-pressed]="dayFilter() === 'all'"
             (click)="dayFilter.set('all')"
           >
-            Toate
+            {{ 'SHIFT_PLAN.FILTER_ALL' | translate }}
           </button>
           @for (d of availableDays(); track d) {
             <button
@@ -210,7 +210,7 @@
               [attr.aria-pressed]="dayFilter() === d"
               (click)="dayFilter.set(d)"
             >
-              {{ d === 'SAT' ? 'Sâmbătă' : d === 'SUN' ? 'Duminică' : d }}
+              {{ d === 'SAT' ? ('SHIFT_UI.DAY_SAT' | translate) : d === 'SUN' ? ('SHIFT_UI.DAY_SUN' | translate) : d }}
             </button>
           }
         }

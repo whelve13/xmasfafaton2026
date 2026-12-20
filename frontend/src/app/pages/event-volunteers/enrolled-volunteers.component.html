@@ -1,4 +1,7 @@
 <main class="volunteers-page container">
+  @if (!fromModeration()) {
+    <app-shift-workflow-nav [eventId]="eventId()" active="volunteers" />
+  }
   <header class="page-header">
     <div class="header-top">
       <a [routerLink]="backUrl()" class="back-link">

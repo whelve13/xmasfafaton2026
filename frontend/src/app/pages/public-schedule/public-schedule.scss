@@ -636,15 +636,15 @@
     min-width: 0;
   }
   .agenda-card {
-    flex-direction: column;
+    grid-template-columns: 1fr;
   }
   .agenda-top {
     flex-wrap: wrap;
     gap: 0.5rem;
   }
   .coverage-pill {
-    font-size: 0.95rem;
-    padding: 0.35rem 0.75rem;
+    font-size: 0.78rem;
+    padding: 0.25rem 0.65rem;
   }
   .sticky-totals {
     display: flex;
