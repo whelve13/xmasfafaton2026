@@ -8,6 +8,7 @@ import { AccessPanelComponent } from '../organizer-console/access-panel';
 import { OrganizerConsoleService } from '../organizer-console/organizer-console.service';
 import { ShiftEditorComponent } from '../organizer-console/shift-editor';
 import { PublishPanelComponent } from '../publish-panel/publish-panel';
+import { TranslatePipe } from '../../../common/pipes/translate-pipe';
 import { ShiftWorkflowNavComponent } from '../shift-workflow-nav.component';
 import {
   computePreferenceMatchRate,
@@ -43,6 +44,7 @@ const CANDIDATE_PREVIEW_LIMIT = 8;
   standalone: true,
   imports: [
     ShiftWorkflowNavComponent,
+    TranslatePipe,
     PublishPanelComponent,
     ShiftEditorComponent,
     AccessPanelComponent,

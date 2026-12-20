@@ -10,8 +10,19 @@ export const serverRoutes: ServerRoute[] = [
     renderMode: RenderMode.Client,
   },
   {
+    path: 'events/:id/**',
+    renderMode: RenderMode.Client,
+  },
+  {
+    path: 'schedule/:publicId',
+    renderMode: RenderMode.Client,
+  },
+  {
+    path: 'eveniment/:id',
+    renderMode: RenderMode.Client,
+  },
+  {
     path: '**',
     renderMode: RenderMode.Prerender,
   },
-
 ];

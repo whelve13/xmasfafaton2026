@@ -379,6 +379,66 @@
       </button>
     </section>
 
+    <div class="saved-tabs" role="tablist">
+      <button
+        type="button"
+        role="tab"
+        class="saved-tab"
+        [class.active]="savedTab() === 'volunteers'"
+        [attr.aria-selected]="savedTab() === 'volunteers'"
+        (click)="savedTab.set('volunteers')"
+      >
+        {{ 'SHIFT_UI.VOLUNTEERS' | translate }} ({{ savedRoster().length }})
+      </button>
+      <button
+        type="button"
+        role="tab"
+        class="saved-tab"
+        [class.active]="savedTab() === 'shifts'"
+        [attr.aria-selected]="savedTab() === 'shifts'"
+        (click)="savedTab.set('shifts')"
+      >
+        {{ 'SHIFT_UI.SHIFTS' | translate }} ({{ savedShifts().length }})
+      </button>
+    </div>
+
+    @if (savedTab() === 'shifts') {
+      <section class="roster-editor-card" [attr.aria-label]="'SHIFT_UI.SHIFTS' | translate">
+        <div class="roster-editor-head">
+          <div>
+            <h2>{{ 'SHIFT_UI.SHIFTS' | translate }} ({{ savedShifts().length }})</h2>
+          </div>
+        </div>
+        @if (savedShifts().length === 0) {
+          <p class="roster-empty">{{ 'SHIFT_UI.EMPTY_SHIFTS' | translate }}</p>
+        } @else {
+          <div class="roster-table-wrap">
+            <table class="roster-table">
+              <thead>
+                <tr>
+                  <th>{{ 'SHIFT_UI.COL_ID' | translate }}</th>
+                  <th>{{ 'SHIFT_UI.COL_DAY' | translate }}</th>
+                  <th>{{ 'SHIFT_UI.COL_TIME' | translate }}</th>
+                  <th>{{ 'SHIFT_UI.COL_POST' | translate }}</th>
+                  <th>{{ 'SHIFT_UI.COL_SEATS' | translate }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (s of savedShifts(); track s.shiftId) {
+                  <tr>
+                    <td><strong>{{ s.shiftId }}</strong></td>
+                    <td>{{ s.day === 'SAT' ? ('SHIFT_UI.DAY_SAT' | translate) : s.day === 'SUN' ? ('SHIFT_UI.DAY_SUN' | translate) : s.day }}</td>
+                    <td style="font-variant-numeric: tabular-nums;">{{ s.start }}–{{ s.end }}</td>
+                    <td>{{ s.post }}</td>
+                    <td style="font-variant-numeric: tabular-nums;">{{ s.min }}–{{ s.max }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </section>
+    } @else {
     <section class="roster-editor-card" aria-label="Imported volunteers table">
       <div class="roster-editor-head">
         <div>
@@ -530,5 +590,6 @@
         }
       }
     </section>
+    }
   }
 </main>

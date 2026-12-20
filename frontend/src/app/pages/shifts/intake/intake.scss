@@ -732,8 +732,40 @@ footer {
   }
 }
 
-.roster-editor-card {
+.saved-tabs {
+  display: inline-flex;
+  gap: 0.35rem;
   margin-top: 1.25rem;
+  padding: 0.25rem;
+  background: #ffffff;
+  border: 1px solid var(--border-color, #e0e0e1);
+  border-radius: 8px;
+}
+
+.saved-tab {
+  min-height: 36px;
+  padding: 0 1rem;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted, #4b4c52);
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover:not(.active) {
+    background: var(--surface-subtle, #f5f7fa);
+    color: var(--text-primary, #0b1641);
+  }
+
+  &.active {
+    background: var(--primary-color, #0067cc);
+    color: #ffffff;
+  }
+}
+
+.roster-editor-card {
+  margin-top: 0.85rem;
   background: #ffffff;
   border: 1px solid var(--border);
   border-radius: 4px;

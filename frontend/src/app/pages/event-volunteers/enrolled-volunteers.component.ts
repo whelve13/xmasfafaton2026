@@ -21,6 +21,7 @@ import { USER_ROLES } from '../../config/roles.config';
 import { AuthService } from '../../service/auth.service';
 import { TranslatePipe } from '../../common/pipes/translate-pipe';
 import { TranslationService } from '../../service/translation.service';
+import { ShiftWorkflowNavComponent } from '../shift-planning/shift-workflow-nav.component';
 import {
   EnrolledVolunteerView,
   EnrolledVolunteersService,
@@ -47,6 +48,7 @@ interface GrantDialogState {
     RouterLink,
     MatIconModule,
     TranslatePipe,
+    ShiftWorkflowNavComponent,
     CoordinatorGrantDialogComponent,
   ],
   templateUrl: './enrolled-volunteers.component.html',
