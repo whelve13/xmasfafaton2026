@@ -1483,5 +1483,30 @@
     "WITHDRAW": "Withdraw",
     "WITHDRAW_WARN": "The public link will stop working.",
     "CONFIRM_WITHDRAW": "Yes, withdraw"
+  },
+  "PUBLIC_SCHEDULE": {
+    "BADGE": "Cluster Public Schedule",
+    "LOOKUP_TITLE": "Open an Event Schedule",
+    "LOOKUP_SUBTITLE": "Enter the public schedule ID shared by your event organizer to view shifts, coverage, and volunteer hours.",
+    "LOOKUP_PLACEHOLDER": "Paste schedule ID (e.g. aB3x9K...)",
+    "VIEW_BTN": "View Schedule",
+    "REFRESH": "Refresh",
+    "REFRESHING": "Refreshing...",
+    "COPY_LINK": "Copy Share Link",
+    "COPIED": "Link Copied!",
+    "TOTAL_HOURS": "Total Volunteer Hours",
+    "MIN_COVERAGE": "Minimum Coverage",
+    "SEATS_FILLED": "seats filled",
+    "OPEN_SHORTAGES": "Open Shortages",
+    "ALL_COVERED": "All minimums covered",
+    "SEATS_NEEDED": "Seats still needed",
+    "PUBLISHED_SHIFTS": "Published Shifts",
+    "DAY_ONE": "day",
+    "DAY_OTHER": "days",
+    "FILTER_ALL": "All",
+    "FILTER_SHORTAGE": "Needs Help",
+    "FILTER_COVERED": "Covered",
+    "VIEW_CALENDAR": "Calendar",
+    "VIEW_AGENDA": "Agenda"
   }
 }

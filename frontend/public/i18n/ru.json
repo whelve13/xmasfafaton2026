@@ -1483,5 +1483,30 @@
     "WITHDRAW": "Отозвать",
     "WITHDRAW_WARN": "Публичная ссылка перестанет работать.",
     "CONFIRM_WITHDRAW": "Да, отозвать"
+  },
+  "PUBLIC_SCHEDULE": {
+    "BADGE": "Публичное расписание Cluster",
+    "LOOKUP_TITLE": "Открыть расписание события",
+    "LOOKUP_SUBTITLE": "Введите публичный ID от организатора, чтобы увидеть смены и часы.",
+    "LOOKUP_PLACEHOLDER": "Вставьте ID (напр. aB3x9K...)",
+    "VIEW_BTN": "Открыть",
+    "REFRESH": "Обновить",
+    "REFRESHING": "Обновление...",
+    "COPY_LINK": "Копировать ссылку",
+    "COPIED": "Скопировано!",
+    "TOTAL_HOURS": "Всего часов",
+    "MIN_COVERAGE": "Мин. покрытие",
+    "SEATS_FILLED": "мест занято",
+    "OPEN_SHORTAGES": "Нехватка мест",
+    "ALL_COVERED": "Минимум закрыт",
+    "SEATS_NEEDED": "Нужны волонтёры",
+    "PUBLISHED_SHIFTS": "Смены",
+    "DAY_ONE": "день",
+    "DAY_OTHER": "дней",
+    "FILTER_ALL": "Все",
+    "FILTER_SHORTAGE": "Нужна помощь",
+    "FILTER_COVERED": "Закрыты",
+    "VIEW_CALENDAR": "Календарь",
+    "VIEW_AGENDA": "Список"
   }
 }

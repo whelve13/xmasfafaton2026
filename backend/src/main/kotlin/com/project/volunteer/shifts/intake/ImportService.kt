@@ -236,15 +236,18 @@ class ImportService(
         val updatedRecords = request.people.mapIndexed { idx, item ->
             val cleanName = item.displayName.trim()
             if (cleanName.isBlank()) invalid("Completați numele pentru fiecare voluntar.")
-            val cleanEmail = item.email?.trim().orEmpty()
-            val cleanPhone = item.phone?.trim().orEmpty()
+            val rawEmail = item.email?.trim().orEmpty()
+            val rawPhone = item.phone?.trim().orEmpty()
+            checkContacts(rawEmail, rawPhone)
+            val cleanEmail = emailKey(rawEmail).orEmpty()
+            val cleanPhone = phoneKey(rawPhone).orEmpty()
             val cleanPost = item.preferredPost?.trim().orEmpty()
             val cleanNotes = item.notes?.trim().orEmpty()
             val cleanShirt = item.shirtSize?.trim()?.uppercase().orEmpty()
             val cleanAge = item.age?.takeIf { it in 1..MAX_AGE }?.toString().orEmpty()
             val existing = item.personId?.let { existingById[it] }
             val windows = item.windows ?: existing?.windows ?: emptyList()
-            val personId = existing?.personId ?: "M-${UUID.randomUUID().toString().take(8)}"
+            val personId = existing?.personId ?: "p_${UUID.randomUUID().toString().replace("-", "").take(12)}"
             val sources = if (existing != null) {
                 if (cleanShirt.isNotEmpty() && existing.sources.isNotEmpty()) {
                     existing.sources.dropLast(1) + existing.sources.last().copy(shirt = cleanShirt)
@@ -273,17 +276,18 @@ class ImportService(
                 windows = windows,
                 sources = sources,
                 matches = existing?.matches.orEmpty(),
-                warnings = emptyList()
+                warnings = existing?.warnings.orEmpty()
             )
         }
         val next = IntakeSnapshot(
             revision = current.revision + 1,
             shifts = current.shifts,
             records = updatedRecords,
-            skipped = emptyList(),
+            skipped = current.skipped.filter { id -> updatedRecords.any { it.personId == id } },
             manualWindows = current.manualWindows,
-            manualSkips = emptySet()
+            manualSkips = current.manualSkips.filter { id -> updatedRecords.any { it.personId == id } }.toSet()
         )
+        next.contacts()
         store.save(event, current.revision, next)
         return next.people()
     }

@@ -69,10 +69,16 @@ class PlanService(private val kit: PlanKit, private val access: PlanAccess) {
         return StrategyComparison(event, plan.state.version, plan.snapshot.revision, strategies)
     }
 
-    // Manual edits and anything with recorded attendance stay put. Everything else is replanned.
+    // Manual edits and anything with recorded attendance stay put. Active replacements occupy
+    // those volunteers' time so regeneration never double-books them.
     private fun propose(plan: Plan, request: GenerateRequest): List<Assignment> {
         val fixed = plan.assignments.filter { (request.keep && it.source == Source.MANUAL) || plan.recorded(it) }
-        return Generator(plan.shifts.values.toList(), plan.people.values.toList(), fixed).run(request.optional)
+        val blocked = plan.replacements
+            .filter { (it.attendance ?: plan.mark(it.shiftId, it.replacementPersonId))?.status != Status.ABSENT }
+            .groupBy({ it.replacementPersonId }, { plan.shifts[it.shiftId] })
+            .mapValues { (_, list) -> list.filterNotNull() }
+        return Generator(plan.shifts.values.toList(), plan.people.values.toList(), fixed, blocked)
+            .run(request.optional)
     }
 
     fun assign(event: String, actor: String, request: SeatRequest): PlanView {

@@ -18,6 +18,14 @@ export const serverRoutes: ServerRoute[] = [
     renderMode: RenderMode.Client,
   },
   {
+    path: 'program/:publicId',
+    renderMode: RenderMode.Client,
+  },
+  {
+    path: 'profil/:userId',
+    renderMode: RenderMode.Client,
+  },
+  {
     path: 'eveniment/:id',
     renderMode: RenderMode.Client,
   },

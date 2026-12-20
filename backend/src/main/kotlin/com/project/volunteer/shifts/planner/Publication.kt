@@ -148,7 +148,10 @@ class PublicationService(
             if (shift == null) 0 else workedMinutes(shift, mark)
         }
         val shifts = p.shifts.sortedWith(compareBy({ it.day }, { it.start }, { it.shiftId })).map { s ->
-            val names = p.roster.filter { it.shiftId == s.shiftId }.mapNotNull { labels[it.personId] }.sorted()
+            val names = allWorked
+                .filter { (shiftId, _) -> shiftId == s.shiftId }
+                .mapNotNull { (_, personId) -> labels[personId] }
+                .sorted()
             val missing = maxOf(0, s.min - names.size)
             PublicShift(
                 s.shiftId, s.day, s.start, s.end, s.post, s.min, s.max, names.size, missing, missing == 0, names

@@ -704,6 +704,7 @@ export class IntakePage implements OnInit {
           this.result.set(result);
           this.committed.emit(result.revision);
           this.loadSavedRoster();
+          this.loadSavedShifts();
         },
         error: (e) => this.failed(e),
       });

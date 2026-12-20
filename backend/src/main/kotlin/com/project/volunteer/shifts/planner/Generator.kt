@@ -9,7 +9,10 @@ private typealias Pair2 = Pair<String, String>
 // person can be moved out of the shift that blocks them when someone else can take that seat.
 // Optional seats are filled afterwards, spread evenly. Every tie breaks on ids.
 internal class Generator(
-    private val shifts: List<Shift>, private val people: List<Person>, fixed: List<Assignment>
+    private val shifts: List<Shift>,
+    private val people: List<Person>,
+    fixed: List<Assignment>,
+    private val blocked: Map<String, List<Shift>> = emptyMap()
 ) {
     private val seats = shifts.associate { it.shiftId to mutableListOf<String>() }
     private val pinned = fixed.map { it.personId to it.shiftId }.toSet()
@@ -47,9 +50,11 @@ internal class Generator(
             val shift = byShift[seat.shiftId]
             val person = byPerson[seat.personId]
             val pinnedSeat = seat.personId to seat.shiftId in pinned
+            val occupied = kept.filter { it.personId == seat.personId }.mapNotNull { byShift[it.shiftId] } +
+                blocked[seat.personId].orEmpty()
             val bad = shift == null || kept.any { it.shiftId == seat.shiftId && it.personId == seat.personId } ||
-                (!pinnedSeat && (person == null || refusal(person, shift, kept.filter { it.personId == seat.personId }
-                    .mapNotNull { byShift[it.shiftId] }, kept.count { it.shiftId == seat.shiftId }) != null))
+                (!pinnedSeat && (person == null || refusal(person, shift, occupied,
+                    kept.count { it.shiftId == seat.shiftId }) != null))
             if (!bad) kept += seat
         }
         return kept.sortedWith(compareBy({ it.shiftId }, { it.personId }))
@@ -57,10 +62,13 @@ internal class Generator(
 
     private fun seated(shift: Shift) = seats.getValue(shift.shiftId).size
 
-    private fun held(personId: String) = shifts.filter { personId in seats.getValue(it.shiftId) }
+    private fun held(personId: String) =
+        shifts.filter { personId in seats.getValue(it.shiftId) } + blocked[personId].orEmpty()
 
     private fun fits(person: Person, shift: Shift) =
-        person.personId to shift.shiftId in able && person.personId !in seats.getValue(shift.shiftId)
+        person.personId to shift.shiftId in able &&
+            person.personId !in seats.getValue(shift.shiftId) &&
+            blocked[person.personId].orEmpty().none { it.shiftId == shift.shiftId }
 
     private fun free(person: Person, shift: Shift) = held(person.personId).none { it.collides(shift) }
 
