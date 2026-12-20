@@ -174,3 +174,32 @@
     }
   }
 }
+
+@media (max-width: 480px) {
+  .card-top-badges {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .ngo-card-body {
+    padding: 1.125rem;
+
+    .card-title {
+      overflow-wrap: anywhere;
+    }
+  }
+
+  .card-meta .meta-row {
+    overflow-wrap: anywhere;
+  }
+
+  .ngo-card-footer {
+    padding: 0.875rem 1.125rem;
+    flex-wrap: wrap;
+
+    .footer-btn {
+      min-height: 44px;
+      flex: 1 1 120px;
+    }
+  }
+}

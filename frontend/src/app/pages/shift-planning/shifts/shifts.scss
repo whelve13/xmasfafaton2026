@@ -15,7 +15,7 @@
 .shifts-page {
   max-width: var(--layout-max-width, 1200px);
   margin: 0 auto;
-  padding: clamp(1rem, 3vw, 2rem) clamp(1rem, 3.5vw, 1.5rem) 3rem;
+  padding: clamp(1rem, 3vw, 2rem) clamp(1rem, 3.5vw, 1.5rem) calc(3rem + var(--safe-area-bottom, 0px));
 }
 
 /* Header */
@@ -810,5 +810,13 @@
   .volunteer-actions {
     width: 100%;
     justify-content: flex-end;
+  }
+
+  .candidate-chip {
+    min-height: 42px;
+  }
+
+  .compact-select {
+    min-height: 44px;
   }
 }

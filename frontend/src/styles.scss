@@ -3,6 +3,8 @@
 
 // Material 3 setup
 html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
   @include mat.theme((
     color: (
       theme-type: light,
@@ -147,6 +149,7 @@ img, video, svg {
 html,
 body {
   overflow-x: hidden;
+  overflow-x: clip;
   width: 100%;
   max-width: 100vw;
 }
@@ -161,6 +164,11 @@ body {
   font-size: var(--font-size-body);
   line-height: var(--line-height-body);
   -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: rgba(0, 103, 204, 0.14);
+
+  @media (max-width: 768px) {
+    background-attachment: scroll;
+  }
 }
 
 h1 {
@@ -245,8 +253,8 @@ p {
   max-width: var(--layout-max-width);
   margin-left: auto;
   margin-right: auto;
-  padding-left: clamp(1.25rem, 3.5vw, 3rem);
-  padding-right: clamp(1.25rem, 3.5vw, 3rem);
+  padding-left: max(clamp(1.25rem, 3.5vw, 3rem), var(--safe-area-left));
+  padding-right: max(clamp(1.25rem, 3.5vw, 3rem), var(--safe-area-right));
   width: 100%;
 }
 
@@ -273,12 +281,14 @@ a.btn-soft {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: var(--btn-height);
+  min-height: var(--btn-height);
   padding: var(--btn-padding);
   border-radius: var(--btn-border-radius);
   font-family: var(--font-family-base);
   font-size: var(--font-size-meta);
   font-weight: 400;
+  line-height: 1.25;
+  text-align: center;
   text-decoration: none;
   cursor: pointer;
   border: 1px solid transparent;
@@ -326,6 +336,27 @@ a.btn-soft {
   }
 }
 
+// Mobile overlay, dialog & horizontal table safeguards (iOS & Android)
+.cdk-overlay-pane {
+  max-width: calc(100vw - 24px - var(--safe-area-left) - var(--safe-area-right));
+}
+
+.mat-mdc-menu-panel {
+  max-width: calc(100vw - 24px) !important;
+}
+
+@media (max-width: 600px) {
+  .mat-mdc-dialog-panel {
+    max-width: calc(100vw - 16px) !important;
+  }
+}
+
+.table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
 // Variant 3: Outline / Tertiary (1px solid #111111 per Design.md)
 .btn-outline {
   background-color: transparent !important;
@@ -346,4 +377,25 @@ a.btn-soft {
   &:hover {
     background-color: var(--color-chalk) !important;
   }
+}
+
+// Mobile overlay, dialog & horizontal table safeguards (iOS & Android)
+.cdk-overlay-pane {
+  max-width: calc(100vw - 24px - var(--safe-area-left) - var(--safe-area-right));
+}
+
+.mat-mdc-menu-panel {
+  max-width: calc(100vw - 24px) !important;
+}
+
+@media (max-width: 600px) {
+  .mat-mdc-dialog-panel {
+    max-width: calc(100vw - 16px) !important;
+  }
+}
+
+.table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }

@@ -204,6 +204,7 @@
 
   .modal-panel {
     max-height: 94vh;
+    max-height: 94dvh;
     border-radius: 20px 20px 0 0;
     max-width: 100%;
   }
@@ -226,7 +227,7 @@
   }
 
   .modal-footer {
-    padding: 1rem 1.25rem;
+    padding: 1rem 1.25rem calc(1rem + var(--safe-area-bottom, 0px));
     flex-direction: column-reverse;
     gap: 0.6rem;
 
