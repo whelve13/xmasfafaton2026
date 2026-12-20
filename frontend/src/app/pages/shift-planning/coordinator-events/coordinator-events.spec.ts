@@ -93,6 +93,19 @@ describe('coordinator dashboard', () => {
     expect(links[0].getAttribute('href')).toBe('/events/e1/check-in');
   });
 
+  it('never shows the raw event id when the title is missing', async () => {
+    const fixture = TestBed.createComponent(CoordinatorEventsComponent);
+    fixture.detectChanges();
+    http.expectOne('/api/v1/shifts/coordinated').flush([
+      { eventId: '6b26fb92a1b9291005672edf', title: '  ', allShifts: true, shiftIds: [], planReady: false },
+    ]);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const heading: string = fixture.nativeElement.querySelector('h2').textContent;
+    expect(heading).toContain('COORDINATOR.DASHBOARD.UNTITLED');
+    expect(heading).not.toContain('6b26fb92');
+  });
+
   it('uses a preset list without asking the server again', () => {
     const fixture = TestBed.createComponent(CoordinatorEventsComponent);
     fixture.componentRef.setInput('preset', [ready]);

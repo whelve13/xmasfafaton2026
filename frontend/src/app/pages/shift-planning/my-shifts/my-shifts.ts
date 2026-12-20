@@ -109,7 +109,7 @@ export class MyShiftsComponent implements OnInit {
     const attendanceStatus = hasPresent ? 'PRESENT' : hasLate ? 'LATE' : 'PENDING';
     const input = this.certificateBuilder.buildInput({
       eventId: ev.eventId,
-      title: ev.title || `Event ${ev.eventId}`,
+      title: ev.title?.trim() || this.i18n.translate('COORDINATOR.DASHBOARD.UNTITLED'),
       startTime: ev.startDate ?? null,
       location: ev.location ?? null,
       attendanceStatus,

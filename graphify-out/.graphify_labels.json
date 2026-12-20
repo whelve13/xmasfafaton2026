@@ -54,11 +54,9 @@
   "109": "EventFile",
   "110": "event/Extension.kt",
   "112": "EventFileType",
-  "114": "keycloak/gradlew",
   "115": "index.js",
   "116": "EventFileType",
   "119": "ErrorCode",
-  "120": "Local development (Windows)",
   "121": "Event",
   "122": "EventStatus",
   "124": "Event",
@@ -82,10 +80,5 @@
   "149": "UserRole",
   "150": "User",
   "163": "Enrollment",
-  "166": "xmasfafaton2026 · Volunteer · local development",
-  "173": "Volunteerio",
-  "174": "Git rules",
-  "176": "ApplicationTests.kt",
-  "189": "Agent instructions",
-  "205": "CLAUDE.md"
+  "176": "ApplicationTests.kt"
 }

@@ -1266,7 +1266,8 @@
       "MANAGED_SHIFTS": "Managed shifts",
       "ATTENDANCE": "Attendance",
       "STAFFING_COVERAGE": "Coverage",
-      "CHECKED_IN_OF": "{present} of {total}"
+      "CHECKED_IN_OF": "{present} of {total}",
+      "UNTITLED": "Untitled event"
     },
     "MY_SHIFTS": {
       "PERSONAL": "Personal shifts",

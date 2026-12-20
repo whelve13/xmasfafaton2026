@@ -164,7 +164,7 @@ class AttendanceService(
         val total = shifts.sumOf { it.minutes }
         MyEvent(
             event,
-            meta.title ?: titles(event),
+            titleOf(event, meta),
             shifts,
             total,
             durationText(total),
@@ -217,7 +217,7 @@ class AttendanceService(
         val grant = access.grantOf(event, actor) ?: return@mapNotNull null
         val meta = eventMeta(event)
         val ids = if (grant.allShifts) emptyList() else grant.shiftIds.distinct().sorted()
-        val card = CoordinatedEvent(event, meta.title ?: titles(event), grant.allShifts, ids,
+        val card = CoordinatedEvent(event, titleOf(event, meta), grant.allShifts, ids,
             meta.startDate?.toString(), meta.location)
         val plan = runCatching { kit.load(event) }.getOrNull() ?: return@mapNotNull card
         val scoped = plan.shifts.values.filter { grant.allShifts || it.shiftId in grant.shiftIds }
@@ -226,6 +226,10 @@ class AttendanceService(
         card.copy(planReady = true, shiftCount = scoped.size, nextShift = nextShift(live, meta),
             coverage = summary(live))
     }.sortedWith(compareBy({ it.startDate ?: "9999" }, { it.title.orEmpty().lowercase() }, { it.eventId }))
+
+    // A blank title from the event lookup must not hide a usable one, and the card must never show the id.
+    private fun titleOf(event: String, meta: CalendarEventMeta): String? =
+        meta.title?.takeIf { it.isNotBlank() } ?: titles(event)?.takeIf { it.isNotBlank() }
 
     private fun liveCoverage(plan: Plan, shift: Shift): LiveCoverageView = computeLiveCoverage(
         CoverageInput(plan.event, shift, plan.assignments, plan.state.attendance, plan.replacements, plan.labels,
@@ -262,7 +266,7 @@ class AttendanceService(
     }
 
     fun capabilities(event: String, actor: String): EventCapabilities {
-        val title = { eventMeta(event).title ?: titles(event) }
+        val title = { titleOf(event, eventMeta(event)) }
         return when (access.roleOf(event, actor)) {
             Role.ORGANIZER -> EventCapabilities(event, title(), Role.ORGANIZER, true, emptyList(),
                 recordAttendance = true, scanCodes = true, coverAbsences = true, approveSwaps = true,

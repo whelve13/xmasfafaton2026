@@ -96,7 +96,7 @@
         <article class="event-card">
           <div class="event-head">
             <div>
-              <h2>{{ ev.title || 'Event ' + ev.eventId }}</h2>
+              <h2>{{ ev.title?.trim() || ('COORDINATOR.DASHBOARD.UNTITLED' | translate) }}</h2>
               <span class="event-sub">{{ shiftCountLabel(ev.shifts.length) }}</span>
             </div>
             <div class="event-head-right">
