@@ -5,7 +5,6 @@
   background-color: rgba(243, 247, 252, 0.9);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  border-bottom: 1px solid rgba(11, 22, 65, 0.08);
 
   .header-toolbar {
     background-color: transparent;
@@ -21,18 +20,16 @@
 .toolbar-content {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
+  gap: 24px;
   width: 100%;
-  max-width: 1754px;
-  margin: 0 auto;
-  padding: 0 48px;
-
-  @media (max-width: 1024px) {
-    padding: 0 24px;
-  }
+  max-width: none;
+  margin: 0;
+  padding: 0 16px;
 
   @media (max-width: 768px) {
-    padding: 0 16px;
+    gap: 12px;
+    padding: 0 12px;
   }
 }
 
@@ -57,7 +54,7 @@
 .nav-links {
   display: flex;
   align-items: center;
-  justify-content: space-evenly;
+  justify-content: flex-start;
   gap: 8px;
 
   .nav-link {
@@ -131,6 +128,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
+  margin-left: auto;
 
   @media (max-width: 768px) {
     gap: 8px;

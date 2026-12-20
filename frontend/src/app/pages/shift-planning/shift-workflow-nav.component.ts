@@ -47,8 +47,7 @@ export type ShiftWorkflowStep = 'import' | 'shifts' | 'check-in';
       margin-bottom: 1.5rem;
       background: var(--color-white, #ffffff);
       border: 1px solid var(--color-subtle-edge, #e0e0e1);
-      border-radius: 8px;
-      box-shadow: 0 2px 8px rgba(11, 22, 65, 0.03);
+      border-radius: 4px;
     }
 
     .workflow-tab {
@@ -56,7 +55,7 @@ export type ShiftWorkflowStep = 'import' | 'shifts' | 'check-in';
       align-items: center;
       min-height: 38px;
       padding: 0 1rem;
-      border-radius: 6px;
+      border-radius: 4px;
       font-family: var(--font-family-base, 'Inter', sans-serif);
       font-size: 0.85rem;
       font-weight: 600;
