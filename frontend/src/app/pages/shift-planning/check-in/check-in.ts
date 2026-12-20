@@ -168,7 +168,9 @@ export class CheckInComponent implements OnInit, OnDestroy {
     const { key, params } = scopeLabel(caps);
     return this.i18n.translate(key, params);
   });
-  readonly coverageNow = computed(() => this.coverage()?.expectedEffectiveStaffing ?? 0);
+  readonly missingCheckIns = computed(() =>
+    Math.max(0, (this.coverage()?.minRequired ?? 0) - this.checkedInCount())
+  );
   readonly checkedInCount = computed(() => {
     const cov = this.coverage();
     if (!cov) return 0;
