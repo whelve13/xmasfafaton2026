@@ -452,4 +452,59 @@ describe('IntakePage', () => {
     page.setFilter('ready');
     expect(page.shown().map((p) => p.personId)).not.toContain('p_both');
   });
+
+  it('requests AI availability suggestions, applies windows, and submits them on commit', () => {
+    const fixture = loadRichPreview();
+    const page = fixture.componentInstance;
+    expect(page.aiCandidateCount()).toBe(2);
+
+    page.analyzeWithAi();
+    const req = http.expectOne(path + '/preview/rich/ai-suggest');
+    expect(req.request.method).toBe('POST');
+    req.flush({
+      model: 'qwen/qwen3-1.7b',
+      analyzedCount: 2,
+      suggestions: [
+        {
+          personId: 'p_block_only',
+          status: 'OK',
+          windows: [{ day: 'SAT', start: '09:00', end: '12:00' }],
+          reason: 'Sâmbătă dimineața',
+        },
+        {
+          personId: 'p_both',
+          status: 'AMBIGUOUS_REVIEW',
+          windows: [],
+          reason: 'Vineri este în afara zilelor evenimentului.',
+        },
+      ],
+    });
+    fixture.detectChanges();
+
+    const clara = page.people().find((p) => p.personId === 'p_block_only')!;
+    const dan = page.people().find((p) => p.personId === 'p_both')!;
+    expect(clara.windows).toEqual([{ day: 'SAT', start: '09:00', end: '12:00' }]);
+    expect(clara.edited).toBe(true);
+    expect(clara.aiNote).toBe('Sâmbătă dimineața');
+    expect(dan.windows).toEqual([]);
+    expect(dan.edited).toBe(false);
+    expect(dan.aiNote).toBe('Vineri este în afara zilelor evenimentului.');
+    expect(page.ready()).toBe(3);
+    expect(page.aiMessage()).toContain('AI a analizat 2 voluntari');
+
+    page.save();
+    const commitReq = http.expectOne(path + '/import');
+    expect(commitReq.request.body.corrections).toEqual([
+      {
+        personId: 'p_block_only',
+        skip: false,
+        displayName: 'Clara Missing',
+        email: 'clara@example.invalid',
+        phone: '',
+        windows: [{ day: 'SAT', start: '09:00', end: '12:00' }],
+      },
+    ]);
+    commitReq.flush({ revision: 2, imported: 3, added: 1, skipped: 1, shifts: 2 });
+    loadRoster();
+  });
 });

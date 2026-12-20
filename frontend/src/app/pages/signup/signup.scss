@@ -1,5 +1,6 @@
 .signup-page {
   min-height: 100vh;
+  min-height: 100dvh;
   background-color: var(--color-light-grey);
 }
 
@@ -8,11 +9,7 @@
   background-color: var(--color-white);
   border-bottom: 1px solid rgba(0, 0, 0, 0.08);
   position: sticky;
-  top: 72px;
-
-  @media (max-width: 768px) {
-    top: 64px;
-  } // Sticks directly below the 72px navbar when scrolling
+  top: calc(80px + var(--safe-area-top, 0px));
   z-index: 10;
   width: 100%; // Spans the full length of the screen
 

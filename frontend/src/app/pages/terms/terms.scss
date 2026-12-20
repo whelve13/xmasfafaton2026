@@ -1,5 +1,6 @@
 .legal-page {
   min-height: 100vh;
+  min-height: 100dvh;
   background-color: var(--color-light-grey, #f4f5f4);
   color: var(--color-dark-grey, #3a3a3a);
   font-family: var(--font-family-base, 'Inter', sans-serif);
@@ -92,12 +93,16 @@
       align-items: center;
       gap: 8px;
       font-size: 0.875rem;
+      line-height: 1.35;
+      text-align: left;
+      max-width: 100%;
       color: rgba(255, 255, 255, 0.8);
       background: rgba(0, 0, 0, 0.18);
-      padding: 6px 14px;
+      padding: 8px 14px;
       border-radius: 20px;
 
       mat-icon {
+        flex-shrink: 0;
         font-size: 16px;
         width: 16px;
         height: 16px;
@@ -118,12 +123,7 @@
   background: #ffffff;
   border-bottom: 1px solid #e2e8e4;
   position: sticky;
-  top: 0;
-  top: 72px;
-
-  @media (max-width: 768px) {
-    top: 64px;
-  }
+  top: calc(80px + var(--safe-area-top, 0px));
   z-index: 20;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
 
@@ -154,6 +154,12 @@
     &::-webkit-scrollbar {
       display: none;
     }
+
+    @media (max-width: 768px) {
+      flex-wrap: wrap;
+      overflow-x: visible;
+      gap: 6px;
+    }
   }
 
   .tab-btn {
@@ -170,6 +176,14 @@
     cursor: pointer;
     white-space: nowrap;
     transition: all 0.2s ease;
+
+    @media (max-width: 768px) {
+      min-height: 44px;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      white-space: normal;
+      text-align: left;
+    }
 
     mat-icon {
       font-size: 20px;

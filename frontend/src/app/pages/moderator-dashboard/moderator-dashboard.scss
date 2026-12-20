@@ -2,6 +2,7 @@
   display: block;
   background-color: #f6f9fd;
   min-height: 100vh;
+  min-height: 100dvh;
   color: var(--color-ink, #0b1641);
 }
 
@@ -822,6 +823,7 @@
 
   .modal-panel {
     max-height: 94vh;
+    max-height: 94dvh;
     border-radius: 18px 18px 0 0;
 
     .modal-body {
@@ -835,11 +837,27 @@
     .modal-footer {
       flex-direction: column-reverse;
       gap: 8px;
+      padding-bottom: calc(14px + var(--safe-area-bottom, 0px));
 
       button {
         width: 100%;
+        min-height: 44px;
         justify-content: center;
       }
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .event-card .card-actions {
+    grid-template-columns: 1fr 1fr;
+
+    button {
+      min-height: 44px;
+    }
+
+    button:last-child {
+      grid-column: 1 / -1;
     }
   }
 }

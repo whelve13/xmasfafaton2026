@@ -64,6 +64,18 @@ interface Preview {
 interface Editable extends Review {
   skip: boolean;
   edited: boolean;
+  aiNote?: string;
+}
+interface AiSuggestion {
+  personId: string;
+  status: 'OK' | 'INFERRED_REVIEW' | 'AMBIGUOUS_REVIEW';
+  windows: Slot[];
+  reason: string;
+}
+interface AiSuggestResponse {
+  suggestions: AiSuggestion[];
+  analyzedCount: number;
+  model: string;
 }
 interface Result {
   revision: number;
@@ -119,6 +131,8 @@ export class IntakePage implements OnInit {
   readonly people = signal<Editable[]>([]);
   readonly result = signal<Result | null>(null);
   readonly busy = signal(false);
+  readonly aiBusy = signal(false);
+  readonly aiMessage = signal('');
   readonly error = signal('');
   readonly filter = signal<IntakeFilter>('all');
   readonly search = signal('');
@@ -339,6 +353,15 @@ export class IntakePage implements OnInit {
     () => this.people().filter((p) => p.sources.length > 1).length,
   );
   readonly manualSkippedCount = computed(() => this.people().filter((p) => p.skip).length);
+  readonly aiCandidateCount = computed(
+    () =>
+      this.people().filter(
+        (p) =>
+          !p.skip &&
+          (p.availability ?? '').trim().length > 0 &&
+          (p.windows.length === 0 || p.warnings.some((w) => w.includes('Disponibilitate dedusă'))),
+      ).length,
+  );
 
   readonly filterOptions = computed(() => [
     { id: 'all' as const, label: this.labels.filters.all, count: this.uniqueCount() },
@@ -612,6 +635,7 @@ export class IntakePage implements OnInit {
           this.search.set('');
           this.openIds.set(new Set());
           this.pinnedEdits.set({});
+          this.aiMessage.set('');
           this.busy.set(false);
         },
         error: (e) => this.failed(e),
@@ -685,6 +709,45 @@ export class IntakePage implements OnInit {
       });
   }
 
+  analyzeWithAi() {
+    const d = this.preview();
+    const base = this.base();
+    if (!base || !d || this.busy() || this.aiBusy() || !this.aiCandidateCount()) return;
+    this.aiBusy.set(true);
+    this.aiMessage.set('');
+    this.error.set('');
+    this.http
+      .post<AiSuggestResponse>(`${base}/preview/${encodeURIComponent(d.previewId)}/ai-suggest`, {})
+      .pipe(takeUntilDestroyed(this.destroy))
+      .subscribe({
+        next: (res) => {
+          const byId = new Map((res.suggestions ?? []).map((s) => [s.personId, s]));
+          let applied = 0;
+          let clarify = 0;
+          this.people.update((rows) =>
+            rows.map((row) => {
+              const s = byId.get(row.personId);
+              if (!s) return row;
+              if (s.windows && s.windows.length > 0) {
+                applied += 1;
+                return { ...row, windows: s.windows, edited: true, aiNote: s.reason || s.status };
+              }
+              clarify += 1;
+              return { ...row, aiNote: s.reason || 'Necesită clarificare.' };
+            }),
+          );
+          this.aiBusy.set(false);
+          this.aiMessage.set(
+            `AI a analizat ${res.analyzedCount} voluntari: ${applied} intervale sugerate, ${clarify} necesită clarificare.`,
+          );
+        },
+        error: (e) => {
+          this.aiBusy.set(false);
+          this.failed(e);
+        },
+      });
+  }
+
   downloadIssues() {
     const d = this.preview();
     const base = this.base();
@@ -713,6 +776,8 @@ export class IntakePage implements OnInit {
   reset() {
     this.files.set({});
     this.error.set('');
+    this.aiMessage.set('');
+    this.aiBusy.set(false);
     this.people.set([]);
     this.preview.set(null);
     this.result.set(null);

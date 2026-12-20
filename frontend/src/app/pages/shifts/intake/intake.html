@@ -57,6 +57,28 @@
       <span class="badge badge-warning">{{ labels.status.warning }}: inclus, recomandat de verificat</span>
     </div>
 
+    @if (aiCandidateCount() > 0 || aiMessage()) {
+      <div class="ai-bar">
+        @if (aiCandidateCount() > 0) {
+          <button
+            type="button"
+            class="secondary"
+            [disabled]="busy() || aiBusy()"
+            (click)="analyzeWithAi()"
+          >
+            {{
+              aiBusy()
+                ? labels.actions.analyzingAi
+                : `${labels.actions.analyzeAi} (${aiCandidateCount()})`
+            }}
+          </button>
+        }
+        @if (aiMessage()) {
+          <span class="callout callout-info" role="status">{{ aiMessage() }}</span>
+        }
+      </div>
+    }
+
     @if (d.issues.length) {
       <details class="issues-panel">
         <summary>Observații din fișierele CSV ({{ d.issues.length }})</summary>
@@ -147,11 +169,19 @@
               @if (p.edited) {
                 <span class="badge badge-edited">{{ labels.status.edited }}</span>
               }
+              @if (p.aiNote) {
+                <span class="badge badge-merge">{{ labels.ai.badge }}</span>
+              }
             </div>
           </div>
           <span class="summary-avail">{{ p.availability || 'Disponibilitate nespecificată' }}</span>
         </summary>
-        <fieldset [disabled]="busy()">
+        <fieldset [disabled]="busy() || aiBusy()">
+          @if (p.aiNote) {
+            <p class="callout callout-info" role="status">
+              <strong>{{ labels.ai.notePrefix }}</strong> {{ p.aiNote }}
+            </p>
+          }
           @if (isPinnedOutsideFilter(p)) {
             <p class="callout callout-info" role="status">{{ labels.headings.pinnedNotice }}</p>
           }
@@ -324,7 +354,7 @@
         <button type="button" class="secondary" [disabled]="busy()" (click)="reset()">
           Anulați
         </button>
-        <button type="button" [disabled]="busy() || !ready() || invalid()" (click)="save()">
+        <button type="button" [disabled]="busy() || aiBusy() || !ready() || invalid()" (click)="save()">
           {{ busy() ? 'Se salvează…' : labels.confirm }}
         </button>
       </div>

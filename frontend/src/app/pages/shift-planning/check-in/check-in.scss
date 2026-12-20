@@ -1,7 +1,7 @@
 .checkin-page {
   max-width: 720px;
   margin: 0 auto;
-  padding: 1rem 0.875rem 5rem;
+  padding: 1rem 0.875rem calc(5rem + var(--safe-area-bottom, 0px));
   font-family: inherit;
   color: var(--text-primary, #111827);
 }
@@ -788,5 +788,38 @@
 @media (max-width: 599px) {
   .cover-btn {
     width: 100%;
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 480px) {
+  .checkin-page {
+    padding: 0.75rem 0.75rem calc(4rem + var(--safe-area-bottom, 0px));
+  }
+
+  .hours-pill {
+    width: 100%;
+    align-items: flex-start;
+  }
+
+  .action-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.4rem;
+  }
+
+  .action-btn {
+    padding: 0 0.25rem;
+    font-size: 0.85rem;
+  }
+
+  .filter-chip,
+  .reset-btn,
+  .undo-btn {
+    min-height: 44px;
+  }
+
+  .late-controls {
+    flex-direction: column;
+    align-items: stretch;
   }
 }

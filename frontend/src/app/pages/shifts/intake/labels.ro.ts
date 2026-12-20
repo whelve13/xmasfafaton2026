@@ -49,6 +49,12 @@ export const INTAKE_RO = {
   },
   actions: {
     finishEditing: 'Finalizează editarea',
+    analyzeAi: 'Analizează cu AI',
+    analyzingAi: 'Se analizează cu AI…',
+  },
+  ai: {
+    badge: 'Sugerat de AI',
+    notePrefix: 'Notă AI:',
   },
   headings: {
     blocking: 'Corectare obligatorie (blocant)',

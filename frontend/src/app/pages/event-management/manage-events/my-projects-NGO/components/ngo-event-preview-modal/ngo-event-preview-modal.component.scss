@@ -212,3 +212,44 @@
     background: var(--color-blue-deep, #00398f);
   }
 }
+
+@media (max-width: 600px) {
+  .modal-backdrop {
+    padding: 0;
+    align-items: flex-end;
+  }
+
+  .modal-panel {
+    max-height: 94vh;
+    max-height: 94dvh;
+    border-radius: 20px 20px 0 0;
+    max-width: 100%;
+  }
+
+  .modal-hero {
+    height: 180px;
+    padding: 1rem 1.25rem;
+  }
+
+  .modal-close-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .modal-body {
+    padding: 1.15rem 1.25rem;
+  }
+
+  .modal-footer {
+    padding: 1rem 1.25rem calc(1rem + var(--safe-area-bottom, 0px));
+    flex-direction: column-reverse;
+    gap: 0.6rem;
+
+    .btn-outline,
+    .btn-primary {
+      width: 100%;
+      min-height: 44px;
+      justify-content: center;
+    }
+  }
+}
