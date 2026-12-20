@@ -5,7 +5,7 @@
             <td style="vertical-align: middle;">
                 <img
                     class="logo"
-                    src="cid:appLogo"
+                    src="$appLogoSrc"
                     alt="Cluster"
                     width="36"
                     height="36"

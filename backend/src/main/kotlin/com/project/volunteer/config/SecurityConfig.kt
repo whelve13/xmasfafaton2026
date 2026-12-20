@@ -56,6 +56,7 @@ class SecurityConfig {
                     .requestMatchers(
                         HttpMethod.GET,
                         "/api/v1/files/**",
+                        "/api/v1/public/email-assets/**",
                         "/api/v1/public/schedule/*",
                         "/api/v1/public/profiles/*",
                         "/api/v1/public/profiles/*/projects/*"
